@@ -66,10 +66,10 @@
       'Qualquer conjurador com a magia Detect Thoughts, ou um pergaminho dela. Lance em um NPC durante um diálogo quando o jogo oferecer.', 48.4),
     T('escapologist', 'bronze', 'Escapologist', "Break out of prison after being arrested - aren't you daring?",
       'Fuja da prisão depois de ser preso. Que ousadia!', false, '3', [],
-      'No Ato III, deixe a Flaming Fist prender alguém do grupo (por crime ou se entregando) e escape da prisão de Wyrm’s Rock.', 25.2),
+      'No Ato III, deixe a Flaming Fist prender alguém do grupo (por crime ou se entregando) e escape da prisão de Wyrm’s Rock. A entrada do Wyrmway fica nessa prisão, então dá para emendar com o Crash Landing.', 25.2),
     T('outsourcing', 'bronze', 'Outsourcing', 'Recruit a hireling. You can befriend them or use them as cannon-fodder - we won\'t judge.',
       'Contrate um mercenário. Pode fazer amizade ou usar como bucha de canhão, sem julgamentos.', false, 'qualquer', [],
-      'Fale com Withers no acampamento e contrate um mercenário (hireling).', 13.0),
+      'Depois do nível 3, fale com o Withers no acampamento e contrate um mercenário (hireling).', 13.0),
     T('jack-of-all-trades', 'bronze', 'Jack-of-all-Trades', 'Multiclass into every class in one playthrough without asking Withers to change your character.',
       'Faça multiclasse em todas as classes numa campanha, sem pedir ao Withers para refazer o personagem.', false, 'qualquer', ['ACUMULATIVO'],
       'Vale qualquer personagem jogável, inclusive companheiros e mercenários. Espalhe as 12 classes pelo grupo ao subir de nível, sem usar o respec do Withers. Para garantir, adicione também as classes iniciais como multiclasse em outro personagem. Não funciona no Explorer, que desliga a multiclasse.', 2.1),
@@ -99,7 +99,7 @@
       'Leia todo livro, carta e diário que encontrar. Sai naturalmente para quem explora.', 30.6),
     T('punch-drunk', 'bronze', 'Punch Drunk', 'Defeat twenty opponents while drunk - down them.',
       'Derrote vinte oponentes enquanto estiver bêbado.', false, 'qualquer', ['ACUMULATIVO'],
-      'Basta o personagem estar bêbado no golpe final. No Ato II, os corvos amaldiçoados que surgem ao mexer no corvo morto nas Terras Amaldiçoadas têm 1 PV: com uma magia de área contínua (Spirit Guardians), sai rápido.', 1.9),
+      'Basta o personagem estar bêbado no golpe final. No Ato II, os corvos amaldiçoados que surgem ao mexer no corvo morto nas Terras Amaldiçoadas (X: 29, Y: 118) têm 1 PV: com uma magia de área contínua (Spirit Guardians), sai rápido.', 1.9),
 
     // ---------- Ato I ----------
     T('devils-in-the-details', 'bronze', "Devil's in the Details", 'Defeat Commander Zhalk on the nautiloid.',
@@ -107,7 +107,7 @@
       'No prólogo, a luta com Zhalk termina sozinha depois de alguns turnos. Para o troféu, mate-o antes. Recarregue o autosave se não der.', 27.1),
     T('two-hands', 'bronze', 'You Have Two Hands for a Reason', 'Pet Scratch and the owlbear cub at the same time - the greatest joy an adventurer could ask for.',
       'Faça carinho no Scratch e no filhote de urso-coruja ao mesmo tempo.', true, '2', ['PERDÍVEL'],
-      'No Ato I, recrute o cachorro Scratch e, na caverna do urso-coruja, poupe o filhote. Quando os dois estiverem no acampamento, faça carinho num deles com o outro do lado.', 20.9),
+      'No Ato I, recrute o Scratch e, na caverna do urso-coruja, poupe o filhote; depois de um Descanso Longo ele aparece no Acampamento Goblin, onde você o convida. O limite para recrutá-lo é entrar na Colônia Ilitíade, no fim do Ato II. Com os dois no acampamento, faça carinho num deles com o outro do lado.', 20.9),
     T('rude-crude', 'bronze', 'Rude, Crude, and Full of Attitude', 'Find and summon the quasit Shovel. Or is her name... Fork? Maybe Basket?',
       'Encontre e invoque a quasit Shovel. Ou o nome dela é... Fork? Basket?', true, '1', ['PERDÍVEL'],
       'Pegue o Pergaminho de Invocar Quasit (Scroll of Summon Quasit) no porão do boticário da Vila Arruinada, no Ato I, e use.', 11.6),
@@ -130,7 +130,7 @@
       'Na prisão de Moonrise Towers, liberte todos os refugiados tieflings e os gnomos das profundezas e tire todo mundo vivo.', 19.6),
     T('she-cannot-be-caged', 'bronze', 'She Cannot Be Caged!', 'Rescue Sazza from the Emerald Grove, Goblin Camp, and Moonrise Towers in one playthrough.',
       'Resgate a Sazza no Bosque Esmeralda, no Acampamento Goblin e em Moonrise Towers numa campanha.', true, '2', ['PERDÍVEL'],
-      'Três passos. Ato I: liberte Sazza da prisão do Bosque e escolte-a para fora. No Acampamento Goblin, defenda-a diante de Minthara. Ato II: em Moonrise Towers, quando os goblins forem julgados, mande soltá-los.', 2.6),
+      'Três passos. Ato I: liberte a Sazza no Bosque e escolte-a para fora. No Acampamento Goblin, defenda-a diante da Minthara. Atenção: se os três líderes goblins morrerem, a Sazza morre junto; nocauteie a Minthara sem matar. Ato II: em Moonrise Towers, quando os goblins forem julgados, mande soltá-los.', 2.6),
     T('penny-pincher', 'bronze', 'Penny Pincher', 'Defeat the Toll Collector without her using gold against you - excellent budgeting.',
       'Derrote a Cobradora do Pedágio sem que ela use ouro contra você.', false, '2', ['CHEFE', 'PERDÍVEL'],
       'Gerringothe Thorm, no Pedágio de Reithwin. Deixe o ouro do grupo no acampamento e recolha as pilhas de ouro do prédio antes da luta. Outra opção é chegar por trás e empurrá-la pela janela.', 19.0),
@@ -142,7 +142,7 @@
       'Fase final da luta com Ketheric Thorm, no fim do Ato II. Guarde dano alto para a segunda fase e mate os necromitas ou o Apóstolo antes que ele os devore.', 22.8),
     T('to-bloom', 'bronze', 'To Bloom in Darkest Night', 'Gift Shadowheart a night orchid - her favourite flower. Always knew she was a softie.',
       'Dê uma orquídea noturna à Shadowheart, a flor favorita dela.', true, '2', ['PERDÍVEL'],
-      'Há Night Orchids na caverna ao lado do Claustro do Abraço Sombrio, no Ato II. Leve uma e dê de presente à Shadowheart.', 20.3),
+      'No Ato I, pergunte à Shadowheart sobre os interesses dela: sem essa conversa, a opção de presente não aparece. No Ato II, há uma Night Orchid no Campo de Batalha Arruinado, a nordeste da Last Light Inn. Leve e entregue a ela.', 20.3),
 
     // ---------- Ato III ----------
     T('murder-in-baldurs-gate', 'bronze', "Murder in Baldur's Gate", "Coat the streets of Baldur's Gate in blood - become an Unholy Assassin of Bhaal.",
@@ -171,10 +171,10 @@
       'Faz parte da missão pessoal do Gale (The Wizard of Waterdeep). Mantenha-o no grupo e atenda os pedidos dele sobre o orbe. Não conferimos o momento exato em que o troféu sai.', 34.8),
     T('lich-queens-wrath', 'bronze', "The Lich-Queen's Wrath", 'Ally with Voss against the githyanki God-Queen. Good luck.',
       'Alie-se a Voss contra a Rainha-Deusa githyanki. Boa sorte.', true, '3', ['PERDÍVEL'],
-      'Ligado à missão pessoal da Lae’zel. Quando chegar a hora, fique contra Vlaakith e aceite a aliança com Voss.', 28.7),
+      'Não mate o Kith’rak Voss quando ele aparecer (Ato I e no acampamento, no fim do Ato II). No Ato III, a Lae’zel precisa recusar a oferta da Vlaakith; depois, no Sharess’ Caress, siga o plano do Voss para libertar o Orpheus e alie-se a ele.', 28.7),
     T('hot-date', 'bronze', 'Hot Date', "Go on a date with Karlach - now that's playing with fire.",
       'Saia num encontro com a Karlach. Isso é brincar com fogo.', true, '3', ['ROMANCE', 'PERDÍVEL'],
-      'Evento de acampamento do Ato III (A Night at the Town) para quem está em romance com Karlach.', 4.9),
+      'Evento de acampamento do Ato III. Exige romance com a Karlach, que por um bug só começa na noite da festa dos tieflings no Ato I, e duas melhorias no motor dela com o Dammon (Ato I e Ato II, cada uma gasta um Infernal Iron).', 4.9),
     T('just-a-nibble', 'bronze', 'Just a Nibble', 'Let Astarion bite you at night - ouch.',
       'Deixe o Astarion morder você à noite. Ai.', true, '1', ['PERDÍVEL'],
       'Num Descanso Longo do Ato I, Astarion tenta morder você enquanto dorme. Deixe.', 40.7),
@@ -189,38 +189,235 @@
       'Sai ao terminar o jogo. Veja o checklist “Refugiados tieflings” abaixo, ato por ato.', 4.2),
   ];
 
+  // Roteiro completo. Cada passo: [id, texto, troféus ligados]. Os IDs são a chave do progresso salvo:
+  // não mude um ID publicado. Capítulos com "aviso" marcam pontos sem volta.
   const roteiro = [
     {
       titulo: 'Zerada 1: Tático, herói, completista',
-      resumo: 'Um personagem não Dark Urge, no Tactician. É a zerada mais longa: história, quase todos os perdíveis, romances e três finais com um save antes da escolha final.',
-      passos: [
-        ['z1-dificuldade', 'Começar a campanha no Tactician e nunca baixar a dificuldade.'],
-        ['z1-zhalk', 'Prólogo: matar Zhalk antes de a luta acabar sozinha.'],
-        ['z1-ato1', 'Ato I: Sazza (Bosque e Acampamento Goblin), defender o Bosque, Scratch, filhote de urso-coruja, Matriarca, Grymforge, Shovel, Monastério Rosymorn.'],
-        ['z1-ato2', 'Ato II: prisão de Moonrise com todos vivos, Sazza solta, Last Light Inn de pé, Cobradora, Cirurgião, orquídea, Mizora, Ketheric sem necromitas.'],
-        ['z1-ato3', 'Ato III: Imperador, Karlach, Voss, Ansur, Gortash sem armadilhas, Orin durante o cântico, fuga da prisão.'],
-        ['z1-save', 'Antes da conversa no Prisma Astral, fazer um save manual.'],
-        ['z1-finais', 'Final: herói (destruir o cérebro). Recarregar para controlar o cérebro e para virar devorador de mentes.'],
+      resumo: 'Personagem próprio ou de origem, menos o Dark Urge, no Tactician. É a zerada longa: história completa, quase todos os perdíveis, os romances e três finais. Jogue com o grupo bonzinho: salve todo mundo que der.',
+      capitulos: [
+        {
+          titulo: 'Antes de começar',
+          passos: [
+            ['z1-dificuldade', 'Crie a campanha no Tactician e não baixe a dificuldade em momento nenhum.', ['critical-hit']],
+            ['z1-classes', 'Planeje o grupo para o Jack-of-all-Trades: as 12 classes precisam aparecer como multiclasse ao subir de nível, espalhadas entre você, companheiros e mercenários. Anote quem pega o quê. Nunca use o respec do Withers num personagem que já fez parte disso.', ['jack-of-all-trades']],
+            ['z1-saves', 'Crie o hábito de fazer save manual antes de cada chefe com troféu. Recarregar é permitido no Tactician.', []],
+          ],
+        },
+        {
+          titulo: 'Pelo caminho, sem pressa',
+          continuo: true, // vale a zerada inteira: não entra no “Você está aqui”
+          passos: [
+            ['z1-livros', 'Leia todo livro, carta e diário que achar. São 100 diferentes.', ['bookworm']],
+            ['z1-descansos', 'Faça quatro Descansos Longos completos.', ['bedrolls-and-breakfast']],
+            ['z1-bebida', 'Uma vez, faça o Descanso Longo usando só bebida alcoólica como suprimento.', ['bottoms-up']],
+            ['z1-antecedentes', 'Cumpra objetivos de antecedente (os que dão Inspiração) até somar dez.', ['roleplayer']],
+            ['z1-musica', 'Equipe um instrumento e use Perform perto de NPCs até juntar 100 de ouro em gorjetas.', ['busker']],
+            ['z1-combate', 'Em combates fáceis: mate com soco, empurre alguém de um penhasco e use um inimigo como arma improvisada (não vale arremessar).', ['fists-of-fury', 'shove-off', 'kill-two-birds']],
+            ['z1-surto', 'Com um Guerreiro de nível 5 ou mais: ataque extra, Surto de Ação e ataque bônus somam cinco ataques num turno.', ['action-surge']],
+          ],
+        },
+        {
+          titulo: 'Prólogo: o nautiloide',
+          passos: [
+            ['z1-zhalk', 'Na ponte de comando, mate o Comandante Zhalk antes de a luta acabar sozinha. Se não der, recarregue o autosave da entrada da ponte.', ['devils-in-the-details']],
+            ['z1-nautiloide', 'Assuma o controle do nautiloide e escape.', ['descent-from-avernus']],
+          ],
+        },
+        {
+          titulo: 'Ato I: praia, cripta e Bosque Esmeralda',
+          passos: [
+            ['z1-companheiros', 'Recrute Shadowheart, Astarion, Gale e Lae’zel perto do local da queda.', []],
+            ['z1-withers', 'Na Dank Crypt, abra o sarcófago escondido e liberte o Withers. Ele vai para o acampamento.', []],
+            ['z1-sazza-1', 'No Bosque, impeça Arka de atirar na Sazza (fique na frente ou passe no teste) e liberte-a da prisão.', ['she-cannot-be-caged']],
+            ['z1-sazza-2', 'Escolte a Sazza para fora do Bosque. Se alguém flagrar, passe no teste de Enganação, Persuasão ou Intimidação (CD 15). Não entregue a Sazza.', ['she-cannot-be-caged']],
+            ['z1-arabella', 'No Santuário Interno, convença Kagha a poupar Arabella.', ['leave-no-one-behind']],
+            ['z1-rolan', 'Ajude os tieflings e convença Rolan a ficar com os outros refugiados.', ['leave-no-one-behind']],
+            ['z1-kagha', 'Investigue Kagha (o bilhete das Sombras) para cancelar o Rito dos Espinhos. Se o rito terminar, os tieflings vão embora e o Leave No One Behind morre aqui.', ['leave-no-one-behind']],
+            ['z1-karlach', 'Recrute Wyll e Karlach. Nunca mate Karlach: o Loophole e o Hot Date dependem dela viva.', ['hot-date', 'loophole']],
+            ['z1-scratch', 'Na Floresta, acalme o cachorro Scratch ao lado do dono morto e chame-o para o acampamento. Ele chega no próximo Descanso Longo.', ['fetch-quest', 'two-hands']],
+          ],
+        },
+        {
+          titulo: 'Ato I: Vila Arruinada e arredores',
+          passos: [
+            ['z1-shovel', 'No porão do boticário da Vila Arruinada, pegue o Scroll of Summon Quasit e use para invocar a Shovel.', ['rude-crude']],
+            ['z1-ferro-1', 'No porão da forja da Vila Arruinada há um baú com Infernal Iron. Guarde para o motor da Karlach.', ['hot-date']],
+            ['z1-matriarca', 'Desça às Whispering Depths (poço da vila). Em furtividade, destrua os ovos das plataformas mais distantes e mate a Matriarca antes que algum ninho choque.', ['pest-control']],
+            ['z1-urso', 'Na caverna do urso-coruja, veja a cena com a mãe e poupe o filhote. Ele aparece no Acampamento Goblin e depois no seu acampamento.', ['two-hands']],
+            ['z1-pa', 'Arrume uma pá (Shovel) e passe a cavar todo monte de terra que a Percepção revelar.', ['dig-for-victory']],
+          ],
+        },
+        {
+          titulo: 'Ato I: Acampamento Goblin',
+          passos: [
+            ['z1-sazza-3', 'Encontre a Sazza na ponte de madeira do acampamento: ela libera a entrada. Não mate os guardas antes disso.', ['she-cannot-be-caged']],
+            ['z1-sazza-4', 'No Shattered Sanctum, defenda a Sazza diante da Minthara.', ['she-cannot-be-caged']],
+            ['z1-filhote-camp', 'Convide o filhote de urso-coruja para o seu acampamento (no Acampamento Goblin, depois de um Descanso Longo).', ['two-hands']],
+            ['z1-halsin', 'Liberte o druida Halsin.', ['leave-no-one-behind']],
+            ['z1-lideres', 'Derrube Dror Ragzlin e Priestess Gut, e NOCAUTEIE a Minthara sem matar (ataques não letais). Se os três líderes morrerem, a Sazza morre junto.', ['she-cannot-be-caged', 'leave-no-one-behind']],
+            ['z1-ferro-2', 'Pegue o Infernal Iron nos baús de tesouro do Dror Ragzlin.', ['hot-date']],
+          ],
+        },
+        {
+          titulo: 'Ato I: a festa do Bosque',
+          passos: [
+            ['z1-festa', 'Volte ao Bosque e participe da festa dos tieflings. Confira que todos da lista do checklist “Refugiados tieflings” estão vivos.', ['leave-no-one-behind']],
+            ['z1-karlach-romance', 'Na noite da festa, aceite o flerte da Karlach. Por um bug, esse evento só acontece nessa noite: perca e o Hot Date some.', ['hot-date']],
+            ['z1-motor-1', 'Leve a Karlach e um Infernal Iron ao Dammon, no Bosque: primeira melhoria do motor.', ['hot-date']],
+            ['z1-bolinha', 'Depois de um tempo no acampamento, o Scratch traz uma bolinha. Pegue (teste de Força, Prestidigitação ou Lidar com Animais) e jogue para ele buscar.', ['fetch-quest']],
+            ['z1-astarion', 'Num Descanso Longo do Ato I, Astarion tenta morder você enquanto dorme. Deixe.', ['just-a-nibble']],
+            ['z1-orquidea-conversa', 'Converse com a Shadowheart e pergunte sobre os interesses dela. Sem isso, você não consegue dar a orquídea no Ato II.', ['to-bloom']],
+          ],
+        },
+        {
+          titulo: 'Ato I: Underdark e Grymforge',
+          passos: [
+            ['z1-gnomos', 'Salve o gnomo Barcus Wroot e, na Grymforge, os gnomos escravizados. Ajuda a convencer o Wulbren no Ato II.', ['under-lock-and-key']],
+            ['z1-forja-acesso', 'Abra caminho até a Forja Adamantina (Get Past the Rubble, com runepowder).', []],
+            ['z1-forja', 'Pegue um molde e minério de mitral (dois veios perto da forja). Coloque o mitral no cadinho e o molde na câmara, baixe a plataforma, abra a válvula de lava e acione a alavanca.', ['forged']],
+            ['z1-grym', 'Quando o Grym aparecer, não use o martelo da forja. Ele é imune a dano até ficar Superaquecido na lava: atraia-o para a lava (ele persegue quem o atacou) e bata com dano de concussão.', ['a-grym-fate']],
+          ],
+        },
+        {
+          titulo: 'Ato I: Monastério Rosymorn',
+          aviso: 'Só pegue a trilha da Mountain Pass DEPOIS de resolver o Bosque: entrar na trilha do monastério encerra o Rito dos Espinhos.',
+          passos: [
+            ['z1-crest', 'No monastério, junte maça, martelo de guerra e machado de batalha e coloque nas mesas certas (Seed: martelo, Stockhold: maça, Vaseid: machado) para ganhar o Dawnmaster’s Crest.', ['taking-blood']],
+            ['z1-sangue', 'Desça até a Crèche Y’llek, resolva as estátuas e use o Crest no altar para levar o Sangue de Lathander com segurança.', ['taking-blood']],
+          ],
+        },
+        {
+          titulo: 'Ato I: fechando o ato',
+          aviso: 'Entrar nas Terras Amaldiçoadas leva ao Ato II. Ainda dá para voltar ao Ato I depois, até a Shadowfell (Ato II).',
+          passos: [
+            ['z1-tadpole', 'Consuma um girino e libere um poder ilitíade.', ['expand-your-mind']],
+            ['z1-detect', 'Use Detectar Pensamentos num NPC (magia ou pergaminho).', ['no-penny-required']],
+            ['z1-alquimia', 'Faça três receitas diferentes na Alquimia.', ['homebrewer']],
+            ['z1-hireling', 'Depois do nível 3, contrate um mercenário com o Withers.', ['outsourcing']],
+            ['z1-gale-orbe', 'Mantenha o Gale no grupo e atenda os pedidos dele sobre o orbe. O troféu sai ao longo da missão pessoal dele (não conferimos o momento exato).', ['repairing-the-weave']],
+            ['z1-voss', 'Se encontrar o Kith’rak Voss, evite matá-lo: ele é peça do The Lich-Queen’s Wrath no Ato III.', ['lich-queens-wrath']],
+            ['z1-sair', 'Siga para as Terras Amaldiçoadas (pela Mountain Pass ou pelo Underdark).', ['the-plot-thickens']],
+          ],
+        },
+        {
+          titulo: 'Ato II: chegada e Last Light Inn',
+          passos: [
+            ['z1-rolan-2', 'No Campo de Batalha Arruinado, salve Rolan.', ['leave-no-one-behind']],
+            ['z1-orquidea', 'Pegue a Night Orchid a nordeste da Last Light Inn, no Campo de Batalha Arruinado, e dê à Shadowheart.', ['to-bloom']],
+            ['z1-carinho', 'Com o Scratch e o filhote no acampamento, faça carinho em um deles com o outro do lado.', ['two-hands']],
+            ['z1-ox', 'Se brigar com o Strange Ox, proteja o Dammon.', ['leave-no-one-behind']],
+            ['z1-isobel', 'Ao falar com a Isobel, o Marcus aparece. Fique do lado dela e não deixe ninguém da pousada morrer. Se a Isobel cair, a pousada cai.', ['leave-no-one-behind']],
+            ['z1-motor-2', 'Leve a Karlach e outro Infernal Iron ao Dammon na pousada: segunda melhoria do motor. (No Ato II há ferro no Mason’s Guild de Reithwin.)', ['hot-date']],
+            ['z1-alfira', 'Converse com os tieflings da pousada para iniciar o resgate de Moonrise.', ['leave-no-one-behind']],
+          ],
+        },
+        {
+          titulo: 'Ato II: Reithwin',
+          passos: [
+            ['z1-arabella-2', 'Complete Find Arabella’s Parents (Arabella fica perto do cemitério de Reithwin).', ['leave-no-one-behind']],
+            ['z1-cirurgiao', 'Na Casa de Cura, se a conversa com Malus Thorm virar combate, mate-o antes do turno dele. Save antes.', ['non-invasive-procedure']],
+            ['z1-pedagio', 'Antes do Pedágio: deixe todo o ouro no acampamento e recolha as pilhas de ouro do prédio. Mate a Gerringothe sem que ela use ouro (ou empurre-a pela janela).', ['penny-pincher']],
+            ['z1-corvos', 'Beba antes e mexa no corvo morto caído nas Terras Amaldiçoadas (X: 29, Y: 118): os corvos amaldiçoados têm 1 PV. Vinte abates bêbado e pronto.', ['punch-drunk']],
+          ],
+        },
+        {
+          titulo: 'Ato II: Moonrise Towers',
+          passos: [
+            ['z1-sazza-5', 'Na sala de audiência, quando os goblins forem julgados, mande soltá-los.', ['she-cannot-be-caged']],
+            ['z1-prisao-1', 'Na prisão, fale com os tieflings (Cal, Danis, Lakrissa, Lia) e convença o Wulbren.', ['under-lock-and-key', 'leave-no-one-behind']],
+            ['z1-prisao-2', 'Para não perder ninguém, limpe a prisão antes: a diretora (Warden) e os guardas, sem alarmar o resto da torre.', ['under-lock-and-key']],
+            ['z1-prisao-3', 'Dê ao Wulbren uma arma de concussão (o martelo dele fica acima do escritório da Warden), espere a fuga e ajude a quebrar as correntes do barco. Todos precisam embarcar.', ['under-lock-and-key', 'leave-no-one-behind']],
+            ['z1-prisao-4', 'Volte à Last Light Inn e fale com a Alfira.', ['leave-no-one-behind']],
+          ],
+        },
+        {
+          titulo: 'Ato II: Gauntlet of Shar',
+          aviso: 'Entrar na Shadowfell é o ponto sem volta do Ato II: o Ato I fecha de vez. Faça Moonrise inteira antes.',
+          passos: [
+            ['z1-nightsong', 'Na Shadowfell, convença a Shadowheart a poupar a Nightsong. Se a Nightsong morrer, a Isobel e a pousada caem.', ['leave-no-one-behind']],
+          ],
+        },
+        {
+          titulo: 'Ato II: Ketheric e a Colônia',
+          passos: [
+            ['z1-ketheric', 'Na batalha final contra Ketheric Thorm, guarde dano para a segunda fase e mate o Apóstolo de Myrkul antes que ele consuma um necromita.', ['no-free-lunches']],
+            ['z1-mizora', 'Na Colônia Ilitíade, encontre Mizora presa num casulo. Exija o fim do contrato do Wyll antes de soltá-la (Intimidação ou História, CD 16).', ['loophole']],
+            ['z1-zevlor', 'Resgate o Zevlor na Colônia.', ['leave-no-one-behind']],
+            ['z1-filhote-limite', 'Ponto limite para o filhote de urso-coruja: ele precisa estar no acampamento antes de você entrar na Colônia.', ['two-hands']],
+            ['z1-voss-camp', 'Quando o Voss aparecer no acampamento, não ataque: aceite encontrá-lo em Baldur’s Gate.', ['lich-queens-wrath']],
+            ['z1-ato2-fim', 'Saia de Wyrm’s Lookout para Rivington.', ['the-city-awaits']],
+          ],
+        },
+        {
+          titulo: 'Ato III: Rivington e Wyrm’s Crossing',
+          passos: [
+            ['z1-vlaakith', 'Quando a Vlaakith aparecer no acampamento, a Lae’zel precisa recusar a oferta dela.', ['lich-queens-wrath']],
+            ['z1-voss-3', 'No Sharess’ Caress (Wyrm’s Crossing), recuse o contrato do Raphael, siga o plano do Voss, pegue o Orphic Hammer na House of Hope e alie-se a ele.', ['lich-queens-wrath']],
+            ['z1-hot-date', 'Com o romance e as duas melhorias do motor, a Karlach chama para o encontro num Descanso Longo do Ato III (ponto de exclamação nela).', ['hot-date']],
+          ],
+        },
+        {
+          titulo: 'Ato III: Wyrm’s Rock',
+          passos: [
+            ['z1-preso', 'Deixe a Flaming Fist prender um personagem (cometa um crime ou se entregue) e fuja da prisão de Wyrm’s Rock.', ['escapologist']],
+            ['z1-wyrmway', 'A entrada do Wyrmway fica dentro da própria prisão. Faça as provações de Balduran.', []],
+            ['z1-ansur', 'Contra Ansur, espere ele levantar voo e derrube-o no ar.', ['crash-landing']],
+          ],
+        },
+        {
+          titulo: 'Ato III: Cidade Baixa',
+          passos: [
+            ['z1-imperador-1', 'Ao chegar perto da Elfsong Tavern, faça Visit the Emperor’s Old Hideout (porão da taverna).', ['mind-blown']],
+            ['z1-imperador-2', 'Na cena seguinte, aceite as investidas do Imperador.', ['mind-blown']],
+            ['z1-rolan-3', 'Na Sorcerous Sundries, se lutar com o Lorroakan, o Rolan não pode morrer.', ['leave-no-one-behind']],
+            ['z1-mol', 'Fale com a Mol na Guildhall e mantenha-a viva na briga com os Zhentarim.', ['leave-no-one-behind']],
+            ['z1-orin', 'No Templo de Bhaal, concentre o dano na Orin durante o cântico dos cultistas.', ['first-blood']],
+            ['z1-gortash', 'Em Wyrm’s Rock, desarme ou desvie das armadilhas do salão do trono e derrote o Gortash sem ativar nenhuma.', ['fancy-footwork']],
+          ],
+        },
+        {
+          titulo: 'Ato III: o final',
+          aviso: 'Entrar na Morphic Pool é o ponto sem volta do Ato III. Faça um save manual ANTES e nunca grave por cima dele.',
+          passos: [
+            ['z1-save', 'Save manual antes da Morphic Pool.', []],
+            ['z1-dragao', 'Na Cidade Alta, derrube o Dragão Vermelho Dominado.', ['interfectorem-draconis']],
+            ['z1-heroi', 'Destrua o Netherbrain com as Netherstones. Final de herói.', ['hero-of-the-forgotten-realms', 'alls-well', 'critical-hit', 'leave-no-one-behind']],
+            ['z1-controle', 'Recarregue o save e, desta vez, use as Netherstones para controlar o Netherbrain.', ['absolute-power-corrupts']],
+            ['z1-ceremorfose', 'Recarregue de novo. Na conversa com o Imperador e o Orpheus, faça o seu personagem principal aceitar virar devorador de mentes e vença assim.', ['ceremorphosis']],
+          ],
+        },
       ],
     },
     {
       titulo: 'Zerada 2: Dark Urge, o caminho de Bhaal',
-      resumo: 'Origem Dark Urge, em qualquer dificuldade (no Explorer não dá multiclasse). Serve para os troféus de Bhaal e para o que é crueldade demais para a zerada 1.',
-      passos: [
-        ['z2-slayer', 'Ganhar a forma Slayer (Isobel, companheiro no Ato II, ou aceitar Bhaal após Orin).'],
-        ['z2-tribunal', 'Ato III: virar Assassino Profano de Bhaal no Tribunal.'],
-        ['z2-bhaal', 'Aceitar Bhaal e, no fim, reivindicar o Netherbrain em nome dele.'],
-        ['z2-faltou', 'Recuperar o que ficou para trás na zerada 1.'],
+      resumo: 'Origem Dark Urge, em qualquer dificuldade (no Explorer não dá multiclasse, mas isso aqui não precisa). Dá para correr a história e focar no que é exclusivo do Urge ou maldoso demais para a zerada 1.',
+      capitulos: [
+        {
+          titulo: 'O roteiro do Urge',
+          passos: [
+            ['z2-slayer', 'Ganhe a forma Slayer: matando a Isobel ou o companheiro mais próximo no Ato II, ou aceitando Bhaal depois de enfrentar a Orin no Ato III.', ['embrace-your-urge']],
+            ['z2-tribunal', 'No Ato III, faça Impress the Murder Tribunal: leve uma mão decepada ao Tribunal sob Candulhallow’s Tombstones e cumpra o pedido do Sarevok, que inclui matar a hollyphant Valeria.', ['murder-in-baldurs-gate']],
+            ['z2-bhaal', 'Depois da Orin, aceite Bhaal de novo como seu pai.', ['sins-of-the-father']],
+            ['z2-final', 'No final, reivindique o Netherbrain em nome de Bhaal.', ['sins-of-the-father']],
+            ['z2-faltou', 'Pegue aqui o que escapou na zerada 1 (os perdíveis de combate e os acumulativos podem ser refeitos).', []],
+          ],
+        },
       ],
     },
     {
       titulo: 'Zerada 3: Honour Mode',
-      resumo: 'Um save só, sem recarregar. Use a build e a rota que você já conhece e não tente troféus arriscados aqui.',
-      passos: [
-        ['z3-build', 'Escolher uma build testada e o grupo.'],
-        ['z3-zerar', 'Zerar sem perder o grupo inteiro.'],
-      ],
+      resumo: 'Um save só, chefes com ações lendárias e regras mais duras. Se o grupo inteiro cair, a campanha vira Custom e o troféu se perde. Não tente troféu arriscado aqui.',
       nota: 'Dá para juntar as zeradas 2 e 3 jogando o Honour com o Dark Urge, mas um erro custa a campanha inteira.',
+      capitulos: [
+        {
+          titulo: 'Sobrevivência',
+          passos: [
+            ['z3-build', 'Escolha um grupo e builds que você já testou nas zeradas anteriores.', []],
+            ['z3-zerar', 'Zere o jogo sem perder o grupo inteiro em combate.', ['foehammer']],
+          ],
+        },
+      ],
     },
   ];
 
@@ -254,6 +451,7 @@
         ['s2', 'Escoltar Sazza para fora do Bosque. Se alguém vir, passe nos testes.'],
         ['s3', 'Acampamento Goblin: não matar os guardas antes de ela falar com eles.'],
         ['s4', 'Shattered Sanctum: defender Sazza diante de Minthara.'],
+        ['s4b', 'Derrubar os líderes nocauteando a Minthara sem matar. Se os três morrerem, a Sazza morre.'],
         ['s5', 'Moonrise Towers: no julgamento dos goblins, mandar soltá-los.'],
       ],
     },
@@ -278,7 +476,7 @@
     plataforma: 'PS5',
     estudio: 'Larian Studios',
     ano: 2023,
-    chamada: 'Três zeradas, quatro finais e um save só. O guia completo da platina mais rara do RPG.',
+    chamada: 'Três zeradas, quatro finais e um save só. O caminho completo, área por área, até a platina.',
     cores: { a: '#c8102e', b: '#ffd400', c: '#1a1a1a' },
     ficha: {
       'Troféus': '54 + platina',

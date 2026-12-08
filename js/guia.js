@@ -25,10 +25,21 @@
 
   const dataBR = ms => new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const pctBR = n => String(n).replace('.', ',') + '%';
-  const checkbox = (id, texto) => {
+  const PREF_CAPS = 'detonado-pref-capitulos-' + slug;
+  let capsAbertos = null;
+  try { capsAbertos = JSON.parse(localStorage.getItem(PREF_CAPS)); } catch (e) { capsAbertos = null; }
+  const trofeuPorId = id => J.trofeus.find(t => t.id === id);
+  const chips = ids => (ids && ids.length) ? `<span class="chips">${ids.map(tid => {
+    const t = trofeuPorId(tid);
+    return t ? `<a class="chip" data-g="${t.grau}" href="#t-${t.id}" data-ir="${t.id}">${esc(t.nome)}</a>` : '';
+  }).join('')}</span>` : '';
+  const checkbox = (id, texto, trofeus) => {
     const marcado = progresso.checks(slug)[id] ? 'checked' : '';
-    return `<li><label><input type="checkbox" data-check="${esc(id)}" ${marcado}><span>${esc(texto)}</span></label></li>`;
+    return `<li id="p-${esc(id)}"><label><input type="checkbox" data-check="${esc(id)}" ${marcado}><span>${esc(texto)}</span></label>${chips(trofeus)}</li>`;
   };
+  const feitosDe = ids => ids.filter(id => progresso.checks(slug)[id]).length;
+  const contador = ids => `<span class="contador" data-ids="${ids.join(' ')}">${feitosDe(ids)}/${ids.length}</span>`;
+  const passosDa = z => z.capitulos.flatMap(c => c.passos);
 
   // ---------- esqueleto fixo ----------
   raiz.innerHTML = `
@@ -66,8 +77,9 @@
           <h2 id="roteiro-t">O <em>roteiro</em> da platina</h2>
           <div class="box dica" style="margin-bottom:28px">
             <span class="rotulo">Antes de começar</span>
-            <p style="margin:6px 0 0">Esta é a rota sugerida pela redação, não uma regra do jogo. Os finais se excluem entre si, por isso o save manual antes da escolha final economiza uma zerada inteira. No Honour Mode não existe essa saída: é um save só.</p>
+            <p style="margin:6px 0 0">Esta é a rota sugerida pela redação, não uma regra do jogo. Siga na ordem: cada capítulo é uma área do jogo, e as faixas vermelhas marcam os pontos sem volta. Os finais se excluem entre si, por isso o save manual antes da Morphic Pool economiza uma zerada inteira. No Honour Mode não existe essa saída: é um save só.</p>
           </div>
+          <div class="box proximo" id="proximo" aria-live="polite"></div>
           <div class="etapas" id="etapas"></div>
         </section>
         <section id="perdiveis" aria-labelledby="perdiveis-t">
@@ -108,19 +120,61 @@
       <p><b>${p.feitos} de ${p.total}</b> troféus.<br>${p.pct === 100 ? 'Platinado! Pode emoldurar.' : `Faltam ${p.total - p.feitos}.`}</p>`;
   }
 
+  // Próximo passo: o primeiro item não marcado, na ordem do roteiro.
+  function proximoPasso() {
+    for (const [zi, z] of J.roteiro.entries()) {
+      for (const [ci, c] of z.capitulos.entries()) {
+        if (c.continuo) continue;
+        for (const p of c.passos) if (!progresso.checks(slug)[p[0]]) return { zi, ci, z, c, p };
+      }
+    }
+    return null;
+  }
+  function desenharProximo() {
+    const el = document.getElementById('proximo');
+    const nx = proximoPasso();
+    el.innerHTML = nx
+      ? `<span class="rotulo">Você está aqui</span>
+         <p class="onde">${esc(nx.z.titulo)} · ${esc(nx.c.titulo)}</p>
+         <p class="oque">${esc(nx.p[1])}</p>
+         <button class="btn" type="button" data-continuar="${esc(nx.p[0])}" data-cap="${nx.zi}-${nx.ci}">Ir para este passo</button>`
+      : `<span class="rotulo">Fim da linha</span><p class="oque">Roteiro inteiro marcado. Confira a lista de troféus.</p>`;
+  }
+  function capAberto(chave, c) {
+    if (capsAbertos && chave in capsAbertos) return capsAbertos[chave];
+    const nx = proximoPasso();
+    return !!nx && `${nx.zi}-${nx.ci}` === chave;
+  }
   function desenharRoteiro() {
-    document.getElementById('etapas').innerHTML = J.roteiro.map((e, i) => {
-      const feitos = e.passos.filter(([id]) => progresso.checks(slug)[id]).length;
+    document.getElementById('etapas').innerHTML = J.roteiro.map((z, zi) => {
+      const ids = passosDa(z).map(p => p[0]);
       return `<article class="etapa">
-        <div class="num" aria-hidden="true">${i + 1}</div>
+        <div class="num" aria-hidden="true">${zi + 1}</div>
         <div>
-          <h3>${esc(e.titulo)} <span class="contador">${feitos}/${e.passos.length}</span></h3>
-          <p>${esc(e.resumo)}</p>
-          <ul class="checks">${e.passos.map(([id, txt]) => checkbox(id, txt)).join('')}</ul>
-          ${e.nota ? `<p class="nota">${esc(e.nota)}</p>` : ''}
+          <h3>${esc(z.titulo)} ${contador(ids)}</h3>
+          <p>${esc(z.resumo)}</p>
+          ${z.capitulos.map((c, ci) => {
+            const chave = `${zi}-${ci}`;
+            const cids = c.passos.map(p => p[0]);
+            return `<details class="capitulo" data-cap="${chave}" ${capAberto(chave, c) ? 'open' : ''}>
+              <summary><span class="cap-num">${zi + 1}.${ci + 1}</span> <span class="cap-titulo">${esc(c.titulo)}</span> ${contador(cids)}</summary>
+              ${c.continuo ? '<p class="nota">Vale a zerada inteira: vá marcando conforme acontecer.</p>' : ''}
+              ${c.aviso ? `<p class="sem-volta"><b>Ponto sem volta</b> ${esc(c.aviso)}</p>` : ''}
+              <ul class="checks">${c.passos.map(([id, txt, tr]) => checkbox(id, txt, tr)).join('')}</ul>
+            </details>`;
+          }).join('')}
+          ${z.nota ? `<p class="nota">${esc(z.nota)}</p>` : ''}
         </div>
       </article>`;
     }).join('');
+    desenharProximo();
+  }
+  function atualizarContadores() {
+    document.querySelectorAll('.contador[data-ids]').forEach(el => {
+      const ids = el.dataset.ids.split(' ');
+      el.textContent = `${feitosDe(ids)}/${ids.length}`;
+    });
+    desenharProximo();
   }
 
   function desenharPerdiveis() {
@@ -183,11 +237,10 @@
   function desenharChecklists() {
     const c = progresso.checks(slug);
     document.getElementById('lista-checklists').innerHTML = J.checklists.map(cl => {
-      const feitos = cl.itens.filter(([id]) => c[id]).length;
       const tr = J.trofeus.find(x => x.id === cl.trofeu);
       return `<article class="box">
         <span class="rotulo">${esc(cl.titulo)}</span>
-        <p style="margin:8px 0 6px;font-size:14px">Para <a href="#t-${cl.trofeu}" data-ir="${cl.trofeu}">${esc(tr ? tr.nome : cl.trofeu)}</a> <span class="contador">${feitos}/${cl.itens.length}</span></p>
+        <p style="margin:8px 0 6px;font-size:14px">Para <a href="#t-${cl.trofeu}" data-ir="${cl.trofeu}">${esc(tr ? tr.nome : cl.trofeu)}</a> ${contador(cl.itens.map(i => i[0]))}</p>
         <ul class="checks">${cl.itens.map(([id, txt]) => checkbox(id, txt)).join('')}</ul>
         <p style="margin:8px 0 0;font-size:13px">Conferido em <a href="${esc(cl.fonte)}" target="_blank" rel="noopener">${esc(cl.fonte.replace('https://', ''))}</a></p>
       </article>`;
@@ -224,6 +277,14 @@
       conferirPlatina();
       return;
     }
+    const cont = e.target.closest('[data-continuar]');
+    if (cont) {
+      const det = document.querySelector(`details[data-cap="${cont.dataset.cap}"]`);
+      if (det) det.open = true;
+      const li = document.getElementById('p-' + cont.dataset.continuar);
+      if (li) { li.scrollIntoView({ block: 'center' }); li.classList.add('piscar'); setTimeout(() => li.classList.remove('piscar'), 1600); const inp = li.querySelector('input'); if (inp) inp.focus({ preventScroll: true }); }
+      return;
+    }
     const r = e.target.closest('[data-revelar]');
     if (r) { revelados.add(r.dataset.revelar); desenharTrofeus(); return; }
     const f = e.target.closest('[data-filtro]');
@@ -233,6 +294,17 @@
       // o troféu está escondido pelo filtro: volta para "todos"
       filtro = 'todos'; desenharFiltros(); desenharTrofeus();
     }
+  });
+  // Lembra os capítulos que a pessoa abriu ou fechou (só cliques, não a abertura automática).
+  raiz.addEventListener('click', e => {
+    const sum = e.target.closest('details[data-cap] > summary');
+    if (!sum) return;
+    const d = sum.parentElement;
+    setTimeout(() => {
+      capsAbertos = capsAbertos || {};
+      capsAbertos[d.dataset.cap] = d.open;
+      localStorage.setItem(PREF_CAPS, JSON.stringify(capsAbertos));
+    }, 0);
   });
   raiz.addEventListener('change', e => {
     if (e.target.id === 'ver-ocultos') {
@@ -248,18 +320,9 @@
   document.addEventListener('detonado:progresso', e => {
     desenharProgresso(); desenharPerdiveis(); desenharTrofeus();
     const ativo = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.check;
+    // Mudança local num checkbox: só os contadores. Mudança da nuvem ou de outra aba: redesenha tudo.
     if (e.detail.origem !== 'local' || !ativo) { desenharRoteiro(); desenharChecklists(); }
-    else {
-      // atualiza só os contadores
-      document.querySelectorAll('.etapa').forEach((el, i) => {
-        const e2 = J.roteiro[i]; const n = e2.passos.filter(([id]) => progresso.checks(slug)[id]).length;
-        el.querySelector('.contador').textContent = `${n}/${e2.passos.length}`;
-      });
-      document.querySelectorAll('#lista-checklists .box').forEach((el, i) => {
-        const cl = J.checklists[i]; const n = cl.itens.filter(([id]) => progresso.checks(slug)[id]).length;
-        el.querySelector('.contador').textContent = `${n}/${cl.itens.length}`;
-      });
-    }
+    else atualizarContadores();
   });
 
   if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }, 50);

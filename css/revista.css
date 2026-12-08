@@ -355,3 +355,37 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .capa-titulo { margin-top: 210px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- roteiro completo: capítulos, próximo passo, chips ---------- */
+.proximo { margin: 0 0 30px; background: #e7f6ff; }
+.proximo > .rotulo { background: var(--ciano); }
+.proximo .onde { margin: 6px 0 2px; font-family: var(--fonte-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.proximo .oque { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+.capitulo { border-top: 3px solid var(--tinta); margin-top: 6px; }
+.capitulo:last-of-type { border-bottom: 3px solid var(--tinta); }
+.capitulo > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 4px;
+  font-family: var(--fonte-titulo); font-size: 21px; text-transform: uppercase; letter-spacing: .01em;
+}
+.capitulo > summary::-webkit-details-marker { display: none; }
+.capitulo > summary::after { content: '+'; margin-left: auto; font-size: 26px; line-height: 1; }
+.capitulo[open] > summary::after { content: '–'; }
+.capitulo > summary:hover { background: var(--amarelo); }
+.cap-num { font-family: var(--fonte-mono); font-size: 12px; font-weight: 700; background: var(--tinta); color: var(--papel); padding: 2px 6px; }
+.capitulo .contador { margin-left: 0; }
+.capitulo .checks { margin-bottom: 12px; }
+.sem-volta { margin: 2px 0 10px; padding: 8px 12px; background: var(--vermelho); color: #fff; font-size: 15px; transform: rotate(-.4deg); }
+.sem-volta b { font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; margin-right: 6px; background: var(--tinta); padding: 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: -2px 0 8px 36px; }
+.chip {
+  --g: var(--bronze);
+  font-family: var(--fonte-mono); font-size: 11px; text-decoration: none; padding: 1px 6px 1px 4px;
+  border: 1.5px solid var(--g); background: #fff; display: inline-flex; align-items: center; gap: 4px;
+}
+.chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--g); }
+.chip[data-g="prata"] { --g: var(--prata); }
+.chip[data-g="ouro"] { --g: var(--ouro); }
+.chip[data-g="platina"] { --g: var(--platina); }
+.chip:hover { background: var(--amarelo); }
+.checks li.piscar { animation: piscar 1.6s ease-out; }
+@keyframes piscar { 0%, 40% { background: var(--amarelo); } 100% { background: transparent; } }
