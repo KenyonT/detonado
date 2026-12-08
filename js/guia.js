@@ -40,6 +40,10 @@
   const feitosDe = ids => ids.filter(id => progresso.checks(slug)[id]).length;
   const contador = ids => `<span class="contador" data-ids="${ids.join(' ')}">${feitosDe(ids)}/${ids.length}</span>`;
   const passosDa = z => z.capitulos.flatMap(c => c.passos);
+  const temBuilds = Array.isArray(J.builds) && J.builds.length > 0;
+  const PREF_BUILD = 'detonado-pref-build-' + slug;
+  const idsBuild = b => [...b.niveis.map(x => `b-${b.id}-${x.n}`), ...b.itens.map((_, i) => `b-${b.id}-i${i + 1}`)];
+  let buildAtual = temBuilds ? (J.builds.find(b => location.hash === '#build-' + b.id) || J.builds.find(b => b.id === localStorage.getItem(PREF_BUILD)) || J.builds[0]).id : null;
 
   // ---------- esqueleto fixo ----------
   raiz.innerHTML = `
@@ -69,7 +73,8 @@
         <a href="#perdiveis">2. Perdíveis</a>
         <a href="#trofeus">3. Troféus</a>
         <a href="#checklists">4. Checklists</a>
-        <a href="#fontes">5. Fontes</a>
+        ${temBuilds ? '<a href="#builds">5. Builds do grupo</a>' : ''}
+        <a href="#fontes">${temBuilds ? 6 : 5}. Fontes</a>
       </nav>
       <div class="conteudo">
         <section id="roteiro" aria-labelledby="roteiro-t">
@@ -102,8 +107,18 @@
           <h2 id="checklists-t">Checklists de <em>campo</em></h2>
           <div class="etapas" id="lista-checklists"></div>
         </section>
-        <section id="fontes" aria-labelledby="fontes-t">
+        ${temBuilds ? `<section id="builds" aria-labelledby="builds-t">
           <span class="kicker">Parte 5</span>
+          <h2 id="builds-t">Builds do <em>grupo</em></h2>
+          <div class="box dica" style="margin-bottom:22px">
+            <span class="rotulo">Como ler</span>
+            <p style="margin:6px 0 0">${esc(J.buildsIntro || '')}</p>
+          </div>
+          <div class="abas" role="tablist" aria-label="Escolha o personagem" id="abas-builds"></div>
+          <div class="painel-build" role="tabpanel" id="painel-build" aria-live="polite"></div>
+        </section>` : ''}
+        <section id="fontes" aria-labelledby="fontes-t">
+          <span class="kicker">Parte ${temBuilds ? 6 : 5}</span>
           <h2 id="fontes-t">Fontes</h2>
           <p class="fontes">Nomes e descrições oficiais em inglês vêm da lista de conquistas da Steam. Tipo de troféu e porcentagem no PSN vêm do PlatPursuit. As traduções e as dicas são da redação, conferidas nas páginas abaixo.</p>
           <ul class="fontes">${J.fontes.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>
@@ -247,7 +262,76 @@
     }).join('');
   }
 
-  function tudo() { desenharProgresso(); desenharRoteiro(); desenharPerdiveis(); desenharFiltros(); desenharTrofeus(); desenharChecklists(); }
+  // ---------- builds dos companheiros ----------
+  function desenharAbas() {
+    if (!temBuilds) return;
+    document.getElementById('abas-builds').innerHTML = J.builds.map(b => {
+      const ids = idsBuild(b);
+      const sel = b.id === buildAtual;
+      return `<button type="button" role="tab" class="aba" id="aba-${b.id}" data-build="${b.id}" aria-selected="${sel}" aria-controls="painel-build" tabindex="${sel ? 0 : -1}">
+        <span class="aba-nome">${esc(b.nome)}</span>
+        <span class="aba-info">${esc(NOME_ATO[b.ato] || '')} · ${contador(ids)}</span>
+      </button>`;
+    }).join('');
+    // No celular as abas rolam de lado: deixa a escolhida à vista.
+    const box = document.getElementById('abas-builds'), sel = document.getElementById('aba-' + buildAtual);
+    if (box.scrollWidth > box.clientWidth && sel) box.scrollLeft = sel.offsetLeft - box.offsetLeft - 8;
+  }
+  function desenharBuild() {
+    if (!temBuilds) return;
+    const b = J.builds.find(x => x.id === buildAtual);
+    const c = progresso.checks(slug);
+    const nivelIds = b.niveis.map(x => `b-${b.id}-${x.n}`);
+    const itemIds = b.itens.map((_, i) => `b-${b.id}-i${i + 1}`);
+    const proximo = b.niveis.find(x => !c[`b-${b.id}-${x.n}`]);
+    const painel = document.getElementById('painel-build');
+    painel.setAttribute('aria-labelledby', 'aba-' + b.id);
+    painel.innerHTML = `
+      <header class="build-topo">
+        <div>
+          <span class="kicker">${esc(NOME_ATO[b.ato] || '')} · ${esc(b.papel)}</span>
+          <h3>${esc(b.nome)}</h3>
+          <p class="build-troca"><span>Vem como</span> ${esc(b.origem)} <b aria-hidden="true">→</b> <span>Build</span> <strong>${esc(b.build)}</strong></p>
+        </div>
+        ${proximo ? `<p class="build-proximo"><span>Próximo nível</span><b>${proximo.n}</b></p>` : '<p class="build-proximo pronto"><span>Build</span><b>✓</b></p>'}
+      </header>
+      <dl class="build-ficha">
+        <dt>Como recrutar</dt><dd>${esc(b.recruta)}</dd>
+        <dt>Atributos</dt><dd>${esc(b.atributos)}</dd>
+        <dt>A ideia</dt><dd>${esc(b.resumo)}</dd>
+      </dl>
+      ${b.aviso ? `<div class="box alerta"><span class="rotulo">Atenção</span><p style="margin:6px 0 0">${esc(b.aviso)}</p></div>` : ''}
+      <h4 class="build-sub">Nível a nível ${contador(nivelIds)}</h4>
+      <ol class="niveis">${b.niveis.map(x => {
+        const id = `b-${b.id}-${x.n}`;
+        return `<li id="p-${id}" class="nivel${c[id] ? ' feito' : ''}${proximo === x ? ' agora' : ''}">
+          <label>
+            <input type="checkbox" data-check="${id}" ${c[id] ? 'checked' : ''} aria-label="Nível ${x.n} feito">
+            <span class="nivel-n" aria-hidden="true">${x.n}</span>
+            <span class="nivel-txt">
+              <b>${esc(x.ganha)}</b>
+              <span class="escolha">${esc(x.escolha)}</span>
+              ${x.magias.length ? `<span class="magias">${x.magias.map(m => `<span class="magia">${esc(m)}</span>`).join('')}</span>` : ''}
+            </span>
+          </label>
+        </li>`;
+      }).join('')}</ol>
+      <h4 class="build-sub">Equipamento, na ordem em que aparece ${contador(itemIds)}</h4>
+      <ul class="checks itens-build">${b.itens.map((it, i) => {
+        const id = `b-${b.id}-i${i + 1}`;
+        return `<li id="p-${id}"><label><input type="checkbox" data-check="${id}" ${c[id] ? 'checked' : ''}><span><span class="tag">${esc(NOME_ATO[it.ato] || it.ato)}</span> <b>${esc(it.item)}</b>: ${esc(it.porque)} <small>Onde: ${esc(it.onde)}.</small></span></label></li>`;
+      }).join('')}</ul>
+      ${b.variacao ? `<div class="box"><span class="rotulo">Outro caminho</span><p style="margin:6px 0 0">${esc(b.variacao)}</p></div>` : ''}`;
+  }
+  function selecionarBuild(id, focar) {
+    buildAtual = id;
+    localStorage.setItem(PREF_BUILD, id);
+    history.replaceState(null, '', '#build-' + id);
+    desenharAbas(); desenharBuild();
+    if (focar) document.getElementById('aba-' + id).focus();
+  }
+
+  function tudo() { desenharProgresso(); desenharRoteiro(); desenharPerdiveis(); desenharFiltros(); desenharTrofeus(); desenharChecklists(); desenharAbas(); desenharBuild(); }
   tudo();
 
   // ---------- platina automática ----------
@@ -285,6 +369,8 @@
       if (li) { li.scrollIntoView({ block: 'center' }); li.classList.add('piscar'); setTimeout(() => li.classList.remove('piscar'), 1600); const inp = li.querySelector('input'); if (inp) inp.focus({ preventScroll: true }); }
       return;
     }
+    const ab = e.target.closest('[data-build]');
+    if (ab) { selecionarBuild(ab.dataset.build); return; }
     const r = e.target.closest('[data-revelar]');
     if (r) { revelados.add(r.dataset.revelar); desenharTrofeus(); return; }
     const f = e.target.closest('[data-filtro]');
@@ -316,14 +402,39 @@
     const ch = e.target.closest('[data-check]');
     if (ch) progresso.alternarCheck(slug, ch.dataset.check, ch.checked);
   });
+  // Setas do teclado trocam de personagem nas abas.
+  raiz.addEventListener('keydown', e => {
+    const ab = e.target.closest('[data-build]');
+    if (!ab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const i = J.builds.findIndex(b => b.id === ab.dataset.build), n = J.builds.length;
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
+    selecionarBuild(J.builds[j].id, true);
+  });
   // Redesenha só o que depende do progresso, para não perder o foco do teclado nos checkboxes.
   document.addEventListener('detonado:progresso', e => {
     desenharProgresso(); desenharPerdiveis(); desenharTrofeus();
     const ativo = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.check;
     // Mudança local num checkbox: só os contadores. Mudança da nuvem ou de outra aba: redesenha tudo.
-    if (e.detail.origem !== 'local' || !ativo) { desenharRoteiro(); desenharChecklists(); }
-    else atualizarContadores();
+    if (e.detail.origem !== 'local' || !ativo) { desenharRoteiro(); desenharChecklists(); desenharAbas(); desenharBuild(); }
+    else {
+      atualizarContadores();
+      // Marca de nível nas builds: atualiza destaque do "próximo nível" sem perder o foco.
+      if (ativo.startsWith('b-')) {
+        const li = document.activeElement.closest('.nivel');
+        if (li) li.classList.toggle('feito', document.activeElement.checked);
+        const b = J.builds.find(x => x.id === buildAtual);
+        const prox = b && b.niveis.find(x => !progresso.checks(slug)[`b-${b.id}-${x.n}`]);
+        document.querySelectorAll('.nivel.agora').forEach(el => el.classList.remove('agora'));
+        if (prox) { const el = document.getElementById(`p-b-${b.id}-${prox.n}`); if (el) el.classList.add('agora'); }
+        const tp = document.querySelector('.build-proximo');
+        if (tp) { tp.classList.toggle('pronto', !prox); tp.innerHTML = prox ? `<span>Próximo nível</span><b>${prox.n}</b>` : '<span>Build</span><b>✓</b>'; }
+      }
+    }
   });
 
-  if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }, 50);
+  if (location.hash) setTimeout(() => {
+    const alvo = location.hash.startsWith('#build-') ? '#builds' : location.hash;
+    const el = document.querySelector(alvo); if (el) el.scrollIntoView();
+  }, 50);
 })();
