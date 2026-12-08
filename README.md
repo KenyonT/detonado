@@ -1,0 +1,62 @@
+# Detonado
+
+Guias de platina e de 100% com cara de revista de games dos anos 90. Cada guia é uma "edição": capa, roteiro em zeradas, quadro de perdíveis, troféus comentados um por um e checklists. Você marca o que já pegou; com login, o progresso vai junto para qualquer aparelho.
+
+## Regra da casa
+
+- Jogo com troféus ganha **guia de platina**, com a lista oficial de troféus.
+- Jogo sem troféus ganha **guia de 100%**, com objetivos de conclusão. Nada de troféu inventado.
+- Cada guia cita as fontes da lista oficial e das dicas na seção "Fontes".
+
+## Estrutura
+
+```
+detonado/
+├── index.html              # capa da revista, sumário e "Minha estante"
+├── guia.html               # página de um guia (guia.html?jogo=<slug>)
+├── css/revista.css         # todo o visual
+├── js/
+│   ├── comum.js            # progresso no localStorage, cabeçalho, rodapé, D20, avisos
+│   ├── conta.js            # login (Google ou e-mail) e sincronização com o Firestore
+│   ├── capa.js             # monta a página inicial
+│   ├── guia.js             # monta a página do guia
+│   ├── firebase-config.js  # configuração pública do app Web do Firebase
+│   └── jogos/              # um arquivo por guia
+└── assets/favicon.svg
+```
+
+O site é estático, sem etapa de build. Para testar, sirva a pasta com qualquer servidor local, por exemplo `python3 -m http.server`, e abra `http://localhost:8000`.
+
+Os scripts são carregados com `?v=` no endereço. Ao mudar um arquivo, aumente esse número nas duas páginas para o navegador não usar a versão em cache.
+
+## Adicionar um guia
+
+1. Crie `js/jogos/<slug>.js` seguindo `baldurs-gate-3.js`: `trofeus`, `roteiro`, `checklists`, `ficha`, `cores` e `fontes`.
+2. Os nomes e descrições dos troféus ficam em inglês, exatamente como na lista oficial. A tradução vai em `pt`.
+3. Use as tags da casa: `HISTÓRIA`, `PERDÍVEL`, `FINAL`, `DIFICULDADE`, `CHEFE`, `ROMANCE`, `ACUMULATIVO`, `COMBATE` e as específicas do jogo (como `DARK URGE`).
+4. Carregue o arquivo em `index.html` e `guia.html`, antes de `conta.js`.
+5. Os IDs dos troféus e dos itens de checklist são a chave do progresso salvo. Não mude um ID depois de publicado.
+
+Guias de 100% (jogos sem troféus) ainda não têm um formato próprio. Quando o primeiro chegar, a ideia é usar `tipo: '100'` com objetivos no lugar dos troféus.
+
+## Login e sincronização
+
+`js/conta.js` usa o Firebase Authentication (Google ou e-mail e senha) e guarda o progresso no Firestore, no documento `detonado/{uid}`. O app Web é o mesmo do projeto `retroprofiles`, que já autoriza o domínio `kenyont.github.io`. Os dados ficam numa coleção separada e não se misturam com os do RetroProfiles.
+
+No primeiro login em um aparelho, o progresso local é juntado com o da conta: troféus ficam com a data mais antiga e os checklists são unidos. Depois disso, vale a versão mais recente, e os outros aparelhos conectados recebem a mudança na hora. Ao sair, o progresso some daquele navegador e continua na conta.
+
+Sem `window.DETONADO_FIREBASE` (troque por `null` em `js/firebase-config.js`), o site funciona só com o progresso do navegador.
+
+### Regra do Firestore
+
+No console do Firebase, em **Firestore Database → Rules**, acrescente este bloco às regras que já existem, dentro de `match /databases/{database}/documents`:
+
+```
+match /detonado/{uid} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+}
+```
+
+Sem essa regra, o login funciona, mas o botão da conta mostra "Erro ao salvar" e o progresso fica só no navegador.
+
+Se o site for publicado em outro domínio, adicione-o em **Authentication → Settings → Authorized domains**.

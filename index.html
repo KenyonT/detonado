@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detonado: guias de platina e 100%</title>
+  <meta name="description" content="Guias de platina e de 100% em português, com roteiro, perdíveis e checklist que sincroniza entre aparelhos.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/revista.css?v=1">
+</head>
+<body>
+  <main>
+    <div class="capa" id="edicoes">
+      <a class="capa-principal" id="capa-destaque" href="#"></a>
+      <div class="lateral">
+        <section class="sumario" aria-labelledby="sumario-t">
+          <span class="kicker">Nesta edição</span>
+          <h2 id="sumario-t">Sumário</h2>
+          <ol id="sumario"></ol>
+        </section>
+        <aside class="box dica">
+          <span class="rotulo">Regra da casa</span>
+          <p style="margin:6px 0 0">Jogo com troféus ganha guia de <b>platina</b>. Jogo sem troféus ganha guia de <b>100%</b>. Aqui só entram troféus oficiais, nada de conquista inventada.</p>
+        </aside>
+      </div>
+    </div>
+
+    <section class="secao" id="estante" aria-labelledby="estante-t">
+      <span class="kicker">Sua coleção</span>
+      <h2 id="estante-t">Minha estante</h2>
+      <div class="estante" id="lista-estante"></div>
+    </section>
+
+    <section class="secao" id="manifesto" aria-labelledby="manifesto-t">
+      <span class="kicker">Carta ao leitor</span>
+      <h2 id="manifesto-t">Por que Detonado?</h2>
+      <div class="manifesto">
+        <p>Lembra de abrir a revista no meio da fase, com o controle no colo, procurando o mapa do segredo? O Detonado quer ser isso, só que com checkbox.</p>
+        <p>Cada guia é uma edição: abre com uma capa, mostra o roteiro em zeradas, avisa em vermelho o que dá para perder e termina com a lista de troféus comentada, um por um.</p>
+        <p>Você marca o que já pegou e o progresso fica salvo no navegador. Entrando com uma conta, ele vai junto para o celular, o PC e onde mais você abrir o site.</p>
+        <p>Troféus ocultos chegam borrados para não estragar a história. Clique quando quiser ver.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/firebase-config.js?v=1"></script>
+  <script src="js/comum.js?v=1"></script>
+  <script src="js/jogos/baldurs-gate-3.js?v=1"></script>
+  <script src="js/conta.js?v=1"></script>
+  <script src="js/capa.js?v=1"></script>
+</body>
+</html>
