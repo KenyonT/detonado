@@ -18,7 +18,8 @@
   const GRAU = { bronze: ['B', 'Bronze'], prata: ['P', 'Prata'], ouro: ['O', 'Ouro'], platina: ['★', 'Platina'] };
   const PREF_SPOILER = 'detonado-pref-ocultos';
   const platina = J.trofeus.find(t => t.grau === 'platina');
-  const semPlatina = J.trofeus.filter(t => t.grau !== 'platina');
+  const ehExtra = t => !!(J.extras && J.extras[t.id]);
+  const semPlatina = J.trofeus.filter(t => t.grau !== 'platina' && !ehExtra(t));
   const revelados = new Set();
   let filtro = 'todos';
   let mostrarOcultos = localStorage.getItem(PREF_SPOILER) === '1';
@@ -82,7 +83,7 @@
           <h2 id="roteiro-t">O <em>roteiro</em> da platina</h2>
           <div class="box dica" style="margin-bottom:28px">
             <span class="rotulo">Antes de começar</span>
-            <p style="margin:6px 0 0">Esta é a rota sugerida pela redação, não uma regra do jogo. Siga na ordem: cada capítulo é uma área do jogo, e as faixas vermelhas marcam os pontos sem volta. Os finais se excluem entre si, por isso o save manual antes da Morphic Pool economiza uma zerada inteira. No Honour Mode não existe essa saída: é um save só.</p>
+            <p style="margin:6px 0 0">Esta é a rota sugerida pela redação, não uma regra do jogo. Siga na ordem: cada capítulo é uma área do jogo, e as faixas vermelhas marcam os pontos sem volta. Os finais se excluem entre si, por isso o save manual antes da Morphic Pool economiza uma zerada inteira. A platina pede só o Tactician: o Honour Mode (troféu Foehammer) fica num grupo extra do PSN e não conta.</p>
           </div>
           <div class="box proximo" id="proximo" aria-live="polite"></div>
           <div class="etapas" id="etapas"></div>
@@ -98,7 +99,7 @@
         </section>
         <section id="trofeus" aria-labelledby="trofeus-t">
           <span class="kicker">Parte 3</span>
-          <h2 id="trofeus-t">Os <em>${J.trofeus.length}</em> troféus, um por um</h2>
+          <h2 id="trofeus-t">Os <em>${semPlatina.length + 1}</em> troféus, um por um${J.trofeus.length > semPlatina.length + 1 ? ` <small class="extra-h">+ ${J.trofeus.length - semPlatina.length - 1} extra fora da platina</small>` : ''}</h2>
           <div class="filtros" role="group" aria-label="Filtrar troféus" id="filtros"></div>
           <div class="lista" id="lista-trofeus"></div>
         </section>
@@ -139,7 +140,7 @@
   function proximoPasso() {
     for (const [zi, z] of J.roteiro.entries()) {
       for (const [ci, c] of z.capitulos.entries()) {
-        if (c.continuo) continue;
+        if (c.continuo || z.extra) continue;
         for (const p of c.passos) if (!progresso.checks(slug)[p[0]]) return { zi, ci, z, c, p };
       }
     }

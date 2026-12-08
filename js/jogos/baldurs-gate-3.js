@@ -1,5 +1,6 @@
 // Baldur's Gate 3 — guia de platina (PS5).
-// Lista oficial: 54 troféus + platina. Nomes e descrições em inglês copiados da página pública de
+// Lista oficial: 53 troféus + platina no grupo principal, e o Foehammer (Honour Mode) num grupo à parte,
+// que no PSN não conta para a platina (grupos conferidos no PlatPursuit em 08/12/2026). Nomes e descrições em inglês copiados da página pública de
 // conquistas da Steam (app 1086940); tipo de cada troféu e % do PSN vêm do PlatPursuit (NPWR36088_00),
 // consultados em 08/12/2026. As traduções para português são do Detonado, não da Larian.
 // Nada aqui é troféu inventado: se a lista oficial mudar, atualize a partir dessas fontes.
@@ -10,7 +11,7 @@
   const trofeus = [
     T('platina', 'platina', "Pride of Baldur's Gate", "Collect every trophy in Baldur's Gate III - no easy task.",
       'Conquiste todos os troféus de Baldur’s Gate III. Não é pouca coisa.', false, 'fim', [],
-      'Sai sozinha quando os outros 54 estiverem na conta. Lembre que o Foehammer exige uma zerada inteira no Honour Mode.', 0.8),
+      'Sai sozinha quando os outros 53 do grupo principal estiverem na conta. O Foehammer (Honour Mode) fica num grupo à parte e não conta para a platina.', 0.8),
 
     // ---------- História ----------
     T('descent-from-avernus', 'bronze', 'Descent From Avernus', 'Take control of the nautiloid and escape the Hells.',
@@ -43,10 +44,10 @@
     // ---------- Dificuldade ----------
     T('critical-hit', 'ouro', 'Critical Hit', 'Complete the game in Tactician mode.',
       'Termine o jogo no modo Tático (Tactician).', false, 'fim', ['DIFICULDADE'],
-      'Escolha Tactician ao criar a campanha e não baixe a dificuldade. O roteiro abaixo não conta com o Honour Mode liberando este troféu: não achamos confirmação confiável disso.', 2.9),
+      'Escolha Tactician ao criar a campanha e não baixe a dificuldade. É a única exigência de dificuldade da platina. Não achamos confirmação confiável de que zerar no Honour Mode também libera este troféu, então o roteiro faz a zerada 1 no Tactician.', 2.9),
     T('foehammer', 'ouro', 'Foehammer', 'Complete the game in Honour mode.',
-      'Termine o jogo no Honour Mode.', false, 'fim', ['DIFICULDADE'],
-      'Um único save, chefes com ações lendárias e regras mais duras. Se o grupo inteiro cair, a campanha vira modo Custom e o troféu se perde. Faça por último, já conhecendo o jogo.', 1.2),
+      'Termine o jogo no Honour Mode.', false, 'fim', ['DIFICULDADE', 'FORA DA PLATINA'],
+      'Não conta para a platina: no PSN ele fica num grupo à parte (“Honour mode”), como troféu extra. Só vale para quem quer os 100%. Um único save, chefes com ações lendárias e regras mais duras. Se o grupo inteiro cair, a campanha vira modo Custom e o troféu se perde.', 1.2),
 
     // ---------- Acumulativos e qualquer momento ----------
     T('roleplayer', 'bronze', 'Roleplayer', 'Complete ten background goals in a single playthrough - you are one with your character.',
@@ -406,9 +407,10 @@
       ],
     },
     {
-      titulo: 'Zerada 3: Honour Mode',
-      resumo: 'Um save só, chefes com ações lendárias e regras mais duras. Se o grupo inteiro cair, a campanha vira Custom e o troféu se perde. Não tente troféu arriscado aqui.',
-      nota: 'Dá para juntar as zeradas 2 e 3 jogando o Honour com o Dark Urge, mas um erro custa a campanha inteira.',
+      titulo: 'Extra: Honour Mode (fora da platina)',
+      extra: true,
+      resumo: 'Opcional. O Foehammer fica num grupo à parte e não conta para a platina: a platina sai ao fim das zeradas 1 e 2. Só faça esta se quiser os 100%. Um save só, chefes com ações lendárias e regras mais duras. Se o grupo inteiro cair, a campanha vira Custom e o troféu se perde. Não tente troféu arriscado aqui.',
+      nota: 'Quem quiser os 100% pode jogar a zerada 2 (Dark Urge) já no Honour Mode, mas um erro custa a campanha inteira.',
       capitulos: [
         {
           titulo: 'Sobrevivência',
@@ -476,18 +478,21 @@
     plataforma: 'PS5',
     estudio: 'Larian Studios',
     ano: 2023,
-    chamada: 'Três zeradas, quatro finais e um save só. O caminho completo, área por área, até a platina.',
+    chamada: 'Duas zeradas, quatro finais e um Tactician. O caminho completo, área por área, até a platina.',
     cores: { a: '#c8102e', b: '#ffd400', c: '#1a1a1a' },
     ficha: {
-      'Troféus': '54 + platina',
+      'Troféus': '53 + platina',
+      'Extra': 'Foehammer (Honour Mode), fora da platina',
       'Ocultos': '29',
-      'Zeradas': '3 (dá para fazer em 2)',
-      'Exige': 'Tactician e Honour Mode',
+      'Zeradas': '2',
+      'Exige': 'Tactician',
       'Platina no PSN': '0,8%',
     },
     // Em lista para manter a ordem (chaves numéricas de objeto vão para o começo em JS).
     atos: [['prologo', 'Prólogo'], ['1', 'Ato I'], ['2', 'Ato II'], ['3', 'Ato III'], ['fim', 'Final'], ['qualquer', 'A qualquer momento']],
     trofeus, roteiro, checklists,
+    // Troféus de grupos extras (DLC/atualização) não contam para a platina nem para a porcentagem.
+    extras: { foehammer: 'Honour mode' },
     fontes: [
       ['Lista oficial de conquistas (Steam)', 'https://steamcommunity.com/stats/1086940/achievements'],
       ['Tipos e raridade no PSN (PlatPursuit)', 'https://platpursuit.com/games/NPWR36088_00/'],

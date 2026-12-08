@@ -457,3 +457,7 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .nivel label { grid-template-columns: 24px 36px 1fr; gap: 8px; }
   .nivel-n { font-size: 32px; }
 }
+
+/* troféus fora da platina (grupos extras do PSN) */
+.tag[data-t="FORA DA PLATINA"] { background: var(--tinta); color: #fff; border-style: dashed; border-color: #fff; outline: 2px solid var(--tinta); }
+.extra-h { display: block; font-family: var(--fonte-mono); font-size: 13px; letter-spacing: .04em; color: var(--tinta); margin-top: 4px; }

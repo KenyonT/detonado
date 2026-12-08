@@ -1,5 +1,7 @@
 // DETONADO — página inicial: capa da edição em destaque, sumário e estante com o progresso.
 (function () {
+  // Conta só o grupo principal (com a platina): troféus extras de DLC/atualização ficam de fora.
+  const naPlatina = j => j.trofeus.filter(x => !(j.extras && j.extras[x.id])).length;
   const { progresso, esc, d20, cabecalho, rodape } = window.Detonado;
   cabecalho();
   rodape();
@@ -23,13 +25,13 @@
       <div class="selo">${destaque.tipo === 'platina' ? 'Platina<br>passo a<br>passo' : '100%<br>completo'}</div>
       <h1 class="capa-titulo">${esc(destaque.titulo)}</h1>
       <p class="capa-chamada">${esc(destaque.chamada)}</p>
-      <div class="codigo-barras"><span></span>${esc(tipoTxt(destaque))} · ${destaque.trofeus.length} troféus</div>`;
+      <div class="codigo-barras"><span></span>${esc(tipoTxt(destaque))} · ${naPlatina(destaque)} troféus</div>`;
   }
 
   // sumário
   document.getElementById('sumario').innerHTML = jogos.map(j => `
       <li><div><a href="${link(j)}"><strong>${esc(j.titulo)}</strong></a>
-        <small>${esc(tipoTxt(j))} · ${esc(j.plataforma)} · ${j.trofeus.length} troféus</small></div></li>`).join('') +
+        <small>${esc(tipoTxt(j))} · ${esc(j.plataforma)} · ${naPlatina(j)} troféus</small></div></li>`).join('') +
     `<li class="em-breve"><div><strong>Próxima edição</strong><small>Em produção na redação</small></div></li>`;
 
   // estante

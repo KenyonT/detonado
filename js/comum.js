@@ -61,9 +61,11 @@
       return out;
     },
     percentual(dados) {
-      const total = dados.trofeus.length;
+      // Só o grupo principal (com a platina) entra na conta; troféus extras ficam de fora.
+      const lista = dados.trofeus.filter(x => !(dados.extras && dados.extras[x.id]));
+      const total = lista.length;
       const t = jogo(dados.slug).t;
-      const feitos = dados.trofeus.filter(x => t[x.id]).length;
+      const feitos = lista.filter(x => t[x.id]).length;
       return { feitos, total, pct: total ? Math.round((feitos / total) * 100) : 0 };
     },
   };
