@@ -243,6 +243,7 @@
           titulo: 'Ato I: Vila Arruinada e arredores',
           passos: [
             ['z1-shovel', 'No porão do boticário da Vila Arruinada, pegue o Scroll of Summon Quasit e use para invocar a Shovel.', ['rude-crude']],
+            ['z1-barcus', 'Gnomo amarrado no moinho (Barcus Wroot): resolva ANTES de sair da superfície, porque se você deixar o mapa com ele ainda preso, ele morre. Derrote ou convença os goblins do Fezzerk, entre na torre do moinho e puxe a alavanca Brake (freio). Nunca a Release: ela arremessa o gnomo longe e mata.', []],
             ['z1-ferro-1', 'No porão da forja da Vila Arruinada há um baú com Infernal Iron. Guarde para o motor da Karlach.', ['hot-date']],
             ['z1-matriarca', 'Desça às Whispering Depths (poço da vila). Em furtividade, destrua os ovos das plataformas mais distantes e mate a Matriarca antes que algum ninho choque.', ['pest-control']],
             ['z1-urso', 'Na caverna do urso-coruja, veja a cena com a mãe e poupe o filhote. Ele aparece no Acampamento Goblin e depois no seu acampamento.', ['two-hands']],
@@ -274,7 +275,7 @@
         {
           titulo: 'Ato I: Underdark e Grymforge',
           passos: [
-            ['z1-gnomos', 'Salve o gnomo Barcus Wroot e, na Grymforge, os gnomos escravizados. Ajuda a convencer o Wulbren no Ato II.', ['under-lock-and-key']],
+            ['z1-gnomos', 'Na Grymforge, liberte os gnomos escravizados pelos duergar do Nere. Se o Barcus sobreviveu ao moinho, ele está entre eles: solte-o de novo e chame para o acampamento.', []],
             ['z1-forja-acesso', 'Abra caminho até a Forja Adamantina (Get Past the Rubble, com runepowder).', []],
             ['z1-forja', 'Pegue um molde e minério de mitral (dois veios perto da forja). Coloque o mitral no cadinho e o molde na câmara, baixe a plataforma, abra a válvula de lava e acione a alavanca.', ['forged']],
             ['z1-grym', 'Quando o Grym aparecer, não use o martelo da forja. Ele é imune a dano até ficar Superaquecido na lava: atraia-o para a lava (ele persegue quem o atacou) e bata com dano de concussão.', ['a-grym-fate']],
