@@ -131,31 +131,64 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- capa (index) ---------- */
 .capa {
   max-width: 1180px; margin: 28px auto 0; padding: 0 clamp(12px, 3vw, 28px);
-  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px;
+  display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 44px;
 }
+/* A banca: a capa em pé (3:4), com as edições anteriores empilhadas por trás. */
+.banca { position: relative; width: 100%; max-width: 520px; justify-self: center; padding: 0 0 18px; }
+.capa-atras { position: absolute; inset: 0 0 18px; }
+.capa-velha {
+  position: absolute; inset: 0; border: 4px solid var(--tinta); background: var(--cor); color: #fff;
+  transform: translate(calc(14px + var(--i) * 12px), calc(10px + var(--i) * 8px)) rotate(calc(3deg + var(--i) * 2deg));
+  z-index: calc(-1 - var(--i)); box-shadow: 4px 4px 0 var(--tinta); padding: 14px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end;
+}
+.capa-velha span { font-family: var(--fonte-titulo); font-size: 40px; line-height: 1; color: var(--amarelo); opacity: .9; }
+.capa-velha small { font-family: var(--fonte-mono); font-size: 11px; text-transform: uppercase; }
 .capa-principal {
-  position: relative; overflow: hidden;
+  container-type: inline-size;
+  position: relative; overflow: hidden; display: block; aspect-ratio: 3 / 4;
   border: 4px solid var(--tinta); box-shadow: 8px 8px 0 var(--tinta);
-  background: var(--vermelho); color: #fff; min-height: 560px; padding: 22px;
-  display: flex; flex-direction: column; text-decoration: none;
+  background: var(--vermelho); color: #fff; text-decoration: none;
 }
+/* retícula de impressão e um brilho de papel couché */
 .capa-principal::before {
-  content: ''; position: absolute; inset: 0; opacity: .35;
+  content: ''; position: absolute; inset: 0; opacity: .35; z-index: 0;
   background-image: radial-gradient(#000 26%, transparent 29%); background-size: 9px 9px;
   mask-image: linear-gradient(160deg, transparent 30%, #000 85%);
 }
-.capa-principal > * { position: relative; }
-.capa-cabeca { display: flex; justify-content: space-between; align-items: flex-start; font-family: var(--fonte-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
-.logo-gigante {
-  font-family: var(--fonte-titulo); font-size: clamp(64px, 11vw, 132px); line-height: .82; margin: 6px 0 0;
-  color: var(--amarelo); text-shadow: 5px 5px 0 var(--tinta); letter-spacing: -.01em;
+.capa-principal::after {
+  content: ''; position: absolute; inset: 0; z-index: 9; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 70%, rgba(0,0,0,.18) 100%);
 }
-.capa-titulo { font-family: var(--fonte-titulo); font-size: clamp(40px, 6vw, 72px); line-height: .9; margin: auto 0 10px; text-transform: uppercase; text-shadow: 3px 3px 0 var(--tinta); max-width: 11ch; }
-.capa-chamada { font-size: 19px; max-width: 32ch; background: var(--tinta); padding: 8px 12px; margin: 0; }
-.capa-d20 { position: absolute; right: -70px; top: 230px; width: min(330px, 52%); opacity: .95; filter: drop-shadow(6px 6px 0 rgba(0,0,0,.6)); }
-.capa-principal .selo { position: absolute; right: 26px; bottom: 96px; z-index: 2; }
-.codigo-barras { display: flex; align-items: flex-end; gap: 10px; margin-top: 14px; font-family: var(--fonte-mono); font-size: 11px; }
-.codigo-barras span { display: block; height: 34px; width: 110px; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 3px, #fff 3px 4px, transparent 4px 7px, #fff 7px 10px, transparent 10px 11px); }
+.capa-principal:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--tinta); }
+.capa-cabeca {
+  position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; justify-content: space-between;
+  padding: 2cqw 4cqw; background: var(--tinta); font-family: var(--fonte-mono); font-size: max(10px, 2.3cqw); text-transform: uppercase; letter-spacing: .1em;
+}
+.logo-gigante {
+  position: absolute; z-index: 1; top: 9.5cqw; left: 3cqw; right: 3cqw; text-align: center;
+  font-family: var(--fonte-titulo); font-size: 23.5cqw; line-height: .9; color: var(--amarelo);
+  text-shadow: 1cqw 1cqw 0 var(--tinta); letter-spacing: -.01em;
+}
+.capa-faixa {
+  position: absolute; z-index: 3; top: 33cqw; left: 0; right: 0; text-align: center;
+  font-family: var(--fonte-mono); font-weight: 700; font-size: max(10px, 2.4cqw); letter-spacing: .14em; text-transform: uppercase;
+}
+.capa-d20 { position: absolute; z-index: 2; right: -12cqw; top: 40cqw; width: 70cqw; filter: drop-shadow(1.4cqw 1.4cqw 0 rgba(0,0,0,.6)); }
+.capa-linhas { position: absolute; z-index: 4; left: 4cqw; top: 40cqw; width: 40cqw; list-style: none; margin: 0; padding: 0; display: grid; gap: 2.4cqw; }
+.capa-linhas li { border-left: 1.2cqw solid var(--amarelo); padding-left: 2.4cqw; text-shadow: .5cqw .5cqw 0 var(--tinta); }
+.capa-linhas b { display: block; font-family: var(--fonte-titulo); font-weight: 400; font-size: 9cqw; line-height: .9; }
+.capa-linhas span { display: block; font-family: var(--fonte-mono); font-weight: 700; font-size: 2.6cqw; text-transform: uppercase; line-height: 1.2; }
+.capa-principal .selo { position: absolute; z-index: 5; right: 4cqw; top: 82cqw; width: 22cqw; font-size: 3.8cqw; padding: 3cqw; }
+.capa-pe { position: absolute; z-index: 4; left: 4cqw; right: 30cqw; bottom: 4cqw; }
+.capa-titulo { font-family: var(--fonte-titulo); font-weight: 400; font-size: 9.5cqw; line-height: .9; margin: 0 0 2cqw; text-transform: uppercase; text-shadow: .8cqw .8cqw 0 var(--tinta); }
+.capa-chamada { font-size: max(12px, 3cqw); line-height: 1.3; background: var(--tinta); padding: 1.6cqw 2.4cqw; margin: 0; }
+.codigo-barras {
+  position: absolute; z-index: 4; right: 4cqw; bottom: 4cqw; background: #fff; color: var(--tinta);
+  padding: 1.6cqw 2cqw 1cqw; display: grid; gap: .6cqw; justify-items: center; border: 2px solid var(--tinta);
+}
+.codigo-barras span { display: block; height: 9cqw; width: 20cqw; background: repeating-linear-gradient(90deg, var(--tinta) 0 2px, transparent 2px 3px, var(--tinta) 3px 4px, transparent 4px 7px, var(--tinta) 7px 10px, transparent 10px 11px); }
+.codigo-barras small { font-family: var(--fonte-mono); font-size: 1.9cqw; letter-spacing: .04em; text-transform: uppercase; }
 
 .lateral { display: flex; flex-direction: column; gap: 26px; }
 .sumario h2, .secao h2 {
@@ -332,6 +365,7 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 
 @media (max-width: 900px) {
   .capa { grid-template-columns: 1fr; }
+  .banca { justify-self: start; width: calc(100% - 30px); }
   .abertura-in { grid-template-columns: 1fr; }
   .abertura .d20 { right: -60px; }
   .miolo { grid-template-columns: minmax(0, 1fr); }
@@ -349,10 +383,6 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .trofeu.ganho::after { right: 10px; top: auto; bottom: 64px; font-size: 22px; }
   .etapa { grid-template-columns: 56px 1fr; }
   .etapa .num { font-size: 64px; }
-  .capa-principal { min-height: 520px; }
-  .capa-d20 { top: 110px; right: -50px; width: 58%; }
-  .capa-principal .selo { width: 96px; font-size: 15px; top: 150px; bottom: auto; right: auto; left: 18px; }
-  .capa-titulo { margin-top: 210px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 

@@ -693,6 +693,7 @@
     ano: 2026,
     chamada: 'O remake de Switch 2 de ponta a ponta: 36 corações, 100 Skulltulas, 13 músicas e o novo Hall of Fallen Foes.',
     cores: { a: '#17643a', b: '#e8b923', c: '#0f2a1c' },
+    capaLinhas: [['36', 'Heart Pieces'], ['100', 'Gold Skulltulas'], ['13', 'músicas']],
     ficha: {
       'Lançamento': '5 de novembro de 2026',
       'Troféus': 'Nenhum: o Switch não tem',

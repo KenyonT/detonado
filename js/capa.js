@@ -19,13 +19,20 @@
     capa.style.background = destaque.cores.a;
     capa.setAttribute('aria-label', `${tipoTxt(destaque)}: ${destaque.titulo}`);
     capa.innerHTML = `
-      <div class="capa-cabeca"><span>Nº ${String(destaque.edicao).padStart(2, '0')} · ${esc(mes)}</span><span>${esc(destaque.plataforma)} · R$ 0,00</span></div>
+      <div class="capa-cabeca"><span>Nº ${String(destaque.edicao).padStart(2, '0')}</span><span>${esc(mes)}</span><span>${esc(destaque.plataforma)}</span><span>R$ 0,00</span></div>
       <div class="logo-gigante" aria-hidden="true">DETONADO</div>
+      <div class="capa-faixa">${esc(tipoTxt(destaque))} · do começo ao fim</div>
       <div class="capa-d20">${arte(destaque, destaque.cores.b)}</div>
+      ${(destaque.capaLinhas || []).length ? `<ul class="capa-linhas">${destaque.capaLinhas.map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
       <div class="selo">${destaque.tipo === 'platina' ? 'Platina<br>passo a<br>passo' : '100%<br>completo'}</div>
-      <h1 class="capa-titulo">${esc(destaque.titulo)}</h1>
-      <p class="capa-chamada">${esc(destaque.chamada)}</p>
-      <div class="codigo-barras"><span></span>${esc(tipoTxt(destaque))} · ${naPlatina(destaque)} ${unidade(destaque)}</div>`;
+      <div class="capa-pe">
+        <h1 class="capa-titulo">${esc(destaque.titulo)}</h1>
+        <p class="capa-chamada">${esc(destaque.chamada)}</p>
+      </div>
+      <div class="codigo-barras"><span></span><small>${naPlatina(destaque)} ${unidade(destaque)}</small></div>`;
+    // Edições anteriores aparecem por trás, como a pilha da banca.
+    document.getElementById('capa-atras').innerHTML = jogos.slice(1, 3).map((j, i) =>
+      `<div class="capa-velha" style="--cor:${j.cores.a};--i:${i}"><span>DETONADO</span><small>Nº ${String(j.edicao).padStart(2, '0')} · ${esc(j.tituloCurto || j.titulo)}</small></div>`).join('');
   }
 
   // sumário
