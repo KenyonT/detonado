@@ -11,28 +11,81 @@
   const tipoTxt = j => (j.tipo === 'platina' ? 'Guia de platina' : 'Guia de 100%');
   const mes = new Date().toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '').toUpperCase();
 
-  // capa
-  const destaque = jogos[0];
+  // capa: a edição da frente e a pilha por trás. As setas trocam qual fica na frente.
   const capa = document.getElementById('capa-destaque');
-  if (destaque) {
-    capa.href = link(destaque);
-    capa.style.background = destaque.cores.a;
-    capa.setAttribute('aria-label', `${tipoTxt(destaque)}: ${destaque.titulo}`);
+  const atras = document.getElementById('capa-atras');
+  let atual = 0;
+  function montarCapa() {
+    const d = jogos[atual];
+    capa.href = link(d);
+    capa.style.background = d.cores.a;
+    capa.setAttribute('aria-label', `Edição ${d.edicao}, ${tipoTxt(d)}: ${d.titulo}`);
     capa.innerHTML = `
-      <div class="capa-cabeca"><span>Nº ${String(destaque.edicao).padStart(2, '0')}</span><span>${esc(mes)}</span><span>${esc(destaque.plataforma)}</span><span>R$ 0,00</span></div>
+      <div class="capa-cabeca"><span>Nº ${String(d.edicao).padStart(2, '0')}</span><span>${esc(mes)}</span><span>${esc(d.plataforma)}</span><span>R$ 0,00</span></div>
       <div class="logo-gigante" aria-hidden="true">DETONADO</div>
-      <div class="capa-faixa">${esc(tipoTxt(destaque))} · do começo ao fim</div>
-      <div class="capa-d20">${arte(destaque, destaque.cores.b)}</div>
-      ${(destaque.capaLinhas || []).length ? `<ul class="capa-linhas">${destaque.capaLinhas.map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
-      <div class="selo">${destaque.tipo === 'platina' ? 'Platina<br>passo a<br>passo' : '100%<br>completo'}</div>
+      <div class="capa-faixa">${esc(tipoTxt(d))} · do começo ao fim</div>
+      <div class="capa-d20">${arte(d, d.cores.b)}</div>
+      ${(d.capaLinhas || []).length ? `<ul class="capa-linhas">${d.capaLinhas.map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
+      <div class="selo">${d.tipo === 'platina' ? 'Platina<br>passo a<br>passo' : '100%<br>completo'}</div>
       <div class="capa-pe">
-        <h1 class="capa-titulo">${esc(destaque.titulo)}</h1>
-        <p class="capa-chamada">${esc(destaque.chamada)}</p>
+        <h1 class="capa-titulo">${esc(d.titulo)}</h1>
+        <p class="capa-chamada">${esc(d.chamada)}</p>
       </div>
-      <div class="codigo-barras"><span></span><small>${naPlatina(destaque)} ${unidade(destaque)}</small></div>`;
-    // Edições anteriores aparecem por trás, como a pilha da banca.
-    document.getElementById('capa-atras').innerHTML = jogos.slice(1, 3).map((j, i) =>
+      <div class="codigo-barras"><span></span><small>${naPlatina(d)} ${unidade(d)}</small></div>`;
+    // As outras edições aparecem por trás, na ordem em que vêm depois da da frente.
+    const resto = [];
+    for (let k = 1; k < Math.min(jogos.length, 3); k++) resto.push(jogos[(atual + k) % jogos.length]);
+    atras.innerHTML = resto.map((j, i) =>
       `<div class="capa-velha" style="--cor:${j.cores.a};--i:${i}"><span>DETONADO</span><small>Nº ${String(j.edicao).padStart(2, '0')} · ${esc(j.tituloCurto || j.titulo)}</small></div>`).join('');
+    const pos = document.getElementById('capa-pos');
+    if (pos) pos.textContent = `${atual + 1} de ${jogos.length}`;
+  }
+
+  // Animação: a capa da frente sai para o lado e a de baixo sobe. Sem animação se a pessoa pediu menos movimento.
+  const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+  let trocando = false;
+  function trocar(passo) {
+    if (trocando || jogos.length < 2) return;
+    atual = (atual + passo + jogos.length) % jogos.length;
+    if (semMovimento.matches) { montarCapa(); return; }
+    trocando = true;
+    const lado = passo > 0 ? 'dir' : 'esq';
+    capa.classList.add('saindo-' + lado);
+    setTimeout(() => {
+      capa.classList.remove('saindo-' + lado);
+      montarCapa();
+      capa.classList.add('entrando-' + lado);
+      setTimeout(() => { capa.classList.remove('entrando-' + lado); trocando = false; }, 340);
+    }, 260);
+  }
+
+  if (jogos.length) {
+    montarCapa();
+    if (jogos.length > 1) {
+      const banca = document.querySelector('.banca');
+      banca.insertAdjacentHTML('beforeend', `
+        <button type="button" class="seta-capa esq" aria-label="Edição de cima" data-passo="-1"><span aria-hidden="true">‹</span></button>
+        <button type="button" class="seta-capa dir" aria-label="Ver a edição de baixo" data-passo="1"><span aria-hidden="true">›</span></button>
+        <p class="capa-pos" id="capa-pos" aria-live="polite">${atual + 1} de ${jogos.length}</p>`);
+      banca.addEventListener('click', e => {
+        const b = e.target.closest('[data-passo]');
+        if (b) trocar(Number(b.dataset.passo));
+      });
+      banca.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); trocar(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); trocar(-1); }
+      });
+      // No celular, arrastar o dedo para o lado também troca.
+      let x0 = null;
+      capa.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+      capa.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50) { trocar(dx < 0 ? 1 : -1); capa.dataset.arrastou = '1'; setTimeout(() => delete capa.dataset.arrastou, 400); }
+      });
+      // Um arrasto não deve abrir o guia.
+      capa.addEventListener('click', e => { if (capa.dataset.arrastou) e.preventDefault(); });
+    }
   }
 
   // sumário

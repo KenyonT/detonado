@@ -503,3 +503,41 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 .grupo-fonte { margin: 8px 0 0; font-size: 13px; overflow-wrap: anywhere; }
 .onde-cap { display: block; font-family: var(--fonte-mono); font-size: 11px; opacity: .7; margin-top: 1px; }
 .checks .tag { margin-right: 2px; }
+
+/* setas da banca: trocam a capa da frente pela de baixo */
+.seta-capa {
+  position: absolute; z-index: 20; top: calc(50% - 9px); transform: translateY(-50%);
+  width: 52px; height: 52px; display: grid; place-items: center; cursor: pointer;
+  background: var(--amarelo); color: var(--tinta); border: 3px solid var(--tinta); box-shadow: 4px 4px 0 var(--tinta);
+  font-family: var(--fonte-titulo); font-size: 40px; line-height: 1; padding: 0 0 4px;
+  transition: transform .12s, box-shadow .12s;
+}
+.seta-capa.esq { left: -26px; }
+.seta-capa.dir { right: -26px; }
+.seta-capa:hover { transform: translateY(-50%) scale(1.08) rotate(-4deg); }
+.seta-capa:active { transform: translateY(calc(-50% + 3px)); box-shadow: 1px 1px 0 var(--tinta); }
+.seta-capa:focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; }
+.capa-pos { position: absolute; left: 0; right: 0; bottom: -14px; margin: 0; text-align: center; font-family: var(--fonte-mono); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.banca { margin-bottom: 14px; }
+
+.capa-principal.saindo-dir { animation: capa-sai-dir .26s ease-in forwards; }
+.capa-principal.saindo-esq { animation: capa-sai-esq .26s ease-in forwards; }
+.capa-principal.entrando-dir { animation: capa-entra-dir .34s cubic-bezier(.2, 1.3, .4, 1); }
+.capa-principal.entrando-esq { animation: capa-entra-esq .34s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes capa-sai-dir { to { transform: translateX(-55%) rotate(-9deg); opacity: 0; } }
+@keyframes capa-sai-esq { to { transform: translateX(55%) rotate(9deg); opacity: 0; } }
+@keyframes capa-entra-dir { from { transform: translate(18px, 12px) rotate(4deg) scale(.96); filter: brightness(.75); } to { transform: none; filter: none; } }
+@keyframes capa-entra-esq { from { transform: translateX(-45%) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.capa-atras .capa-velha { transition: transform .3s; }
+
+@media (max-width: 600px) {
+  /* no celular as setas descem para baixo da capa, para não cobrir as chamadas */
+  .banca { margin-bottom: 64px; }
+  .seta-capa { top: auto; bottom: -58px; transform: none; width: 46px; height: 46px; font-size: 34px; }
+  .seta-capa:hover { transform: none; }
+  .seta-capa:active { transform: translateY(3px); }
+  .seta-capa.esq { left: 0; }
+  .seta-capa.dir { right: 0; }
+  .capa-pos { bottom: -42px; }
+}
+@media (max-width: 900px) { .capa { overflow-x: clip; } }
