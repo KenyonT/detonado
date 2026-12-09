@@ -21,7 +21,8 @@
     capa.style.background = d.cores.a;
     capa.setAttribute('aria-label', `Edição ${d.edicao}, ${tipoTxt(d)}: ${d.titulo}`);
     capa.innerHTML = `
-      <div class="capa-cabeca"><span>Nº ${String(d.edicao).padStart(2, '0')}</span><span>${esc(mes)}</span><span>${esc(d.plataforma)}</span><span>R$ 0,00</span></div>
+      <div class="capa-cabeca"><span>${esc(mes)}</span><span>${esc(d.plataforma)}</span><span>R$ 0,00</span></div>
+      <div class="num-ed"><small>Nº</small><b>${String(d.edicao).padStart(2, '0')}</b></div>
       <div class="logo-gigante" aria-hidden="true">DETONADO</div>
       <div class="capa-faixa">${esc(tipoTxt(d))} · do começo ao fim</div>
       <div class="capa-d20">${arte(d, d.cores.b)}</div>

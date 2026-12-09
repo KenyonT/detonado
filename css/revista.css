@@ -161,21 +161,31 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: linear-gradient(115deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 70%, rgba(0,0,0,.18) 100%);
 }
 .capa-principal:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--tinta); }
+/* linha miúda de data, plataforma e preço, solta sobre a cor da capa */
 .capa-cabeca {
-  position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; justify-content: space-between;
-  padding: 2cqw 4cqw; background: var(--tinta); font-family: var(--fonte-mono); font-size: max(10px, 2.3cqw); text-transform: uppercase; letter-spacing: .1em;
+  position: absolute; z-index: 3; top: 2.2cqw; left: 5cqw; right: 20cqw; display: flex; gap: 3cqw;
+  font-family: var(--fonte-mono); font-weight: 700; font-size: max(9px, 2cqw); text-transform: uppercase; letter-spacing: .1em;
+  text-shadow: .3cqw .3cqw 0 var(--tinta);
 }
+/* selo com o número da edição, colado ao lado do logo */
+.num-ed {
+  position: absolute; z-index: 3; top: 6cqw; right: 4cqw; width: 13cqw; padding: 1cqw 0 1.4cqw;
+  background: var(--amarelo); color: var(--tinta); border: .7cqw solid var(--tinta); box-shadow: .8cqw .8cqw 0 var(--tinta);
+  text-align: center; font-family: var(--fonte-titulo); line-height: .9; transform: rotate(4deg);
+}
+.num-ed small { display: block; font-family: var(--fonte-mono); font-size: 2.2cqw; font-weight: 700; }
+.num-ed b { display: block; font-weight: 400; font-size: 9.5cqw; }
 .logo-gigante {
-  position: absolute; z-index: 1; top: 9.5cqw; left: 3cqw; right: 3cqw; text-align: center;
-  font-family: var(--fonte-titulo); font-size: 23.5cqw; line-height: .9; color: var(--amarelo);
+  position: absolute; z-index: 1; top: 7.5cqw; left: 3.5cqw; right: 15cqw; text-align: left;
+  font-family: var(--fonte-titulo); font-size: 20.5cqw; line-height: .9; color: var(--amarelo);
   text-shadow: 1cqw 1cqw 0 var(--tinta); letter-spacing: -.01em;
 }
 .capa-faixa {
-  position: absolute; z-index: 3; top: 33cqw; left: 0; right: 0; text-align: center;
+  position: absolute; z-index: 3; top: 27.5cqw; left: 5cqw; right: 5cqw; text-align: left;
   font-family: var(--fonte-mono); font-weight: 700; font-size: max(10px, 2.4cqw); letter-spacing: .14em; text-transform: uppercase;
 }
-.capa-d20 { position: absolute; z-index: 2; right: -12cqw; top: 40cqw; width: 70cqw; filter: drop-shadow(1.4cqw 1.4cqw 0 rgba(0,0,0,.6)); }
-.capa-linhas { position: absolute; z-index: 4; left: 4cqw; top: 40cqw; width: 40cqw; list-style: none; margin: 0; padding: 0; display: grid; gap: 2.4cqw; }
+.capa-d20 { position: absolute; z-index: 2; right: -12cqw; top: 36cqw; width: 72cqw; filter: drop-shadow(1.4cqw 1.4cqw 0 rgba(0,0,0,.6)); }
+.capa-linhas { position: absolute; z-index: 4; left: 4cqw; top: 37cqw; width: 40cqw; list-style: none; margin: 0; padding: 0; display: grid; gap: 2.4cqw; }
 .capa-linhas li { border-left: 1.2cqw solid var(--amarelo); padding-left: 2.4cqw; text-shadow: .5cqw .5cqw 0 var(--tinta); }
 .capa-linhas b { display: block; font-family: var(--fonte-titulo); font-weight: 400; font-size: 9cqw; line-height: .9; }
 .capa-linhas span { display: block; font-family: var(--fonte-mono); font-weight: 700; font-size: 2.6cqw; text-transform: uppercase; line-height: 1.2; }
