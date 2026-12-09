@@ -38,6 +38,7 @@ Os scripts são carregados com `?v=` no endereço. Ao mudar um arquivo, aumente 
 5. Os IDs dos troféus e dos itens de checklist são a chave do progresso salvo. Não mude um ID depois de publicado.
    Troféus de grupos extras do PSN (DLC ou atualização, que não contam para a platina) vão em `extras: { idDoTrofeu: 'nome do grupo' }`: eles aparecem na lista, mas ficam fora da porcentagem e da platina automática.
 6. Opcional: builds do grupo num arquivo à parte (`<slug>-builds.js`, carregado só em `guia.html`, depois do guia). Ele preenche `builds` e `buildsIntro`, e a página ganha a parte "Builds do grupo", com uma aba por personagem. Os IDs `b-<personagem>-<nível>` e `b-<personagem>-i<n>` também são progresso salvo.
+7. Jogo sem troféus (guia de 100%): use `tipo: '100'` e siga `zelda-ocarina-of-time.js`. Em vez de troféus, o arquivo traz `objetivos` (grupos com `itens: [id, texto, capítulo]`), `cuidados` (o lugar dos perdíveis) e um `cap` em cada capítulo do roteiro. Os itens aparecem no checklist de 100% e também dentro do capítulo do roteiro indicado, com o mesmo check. Grupos com `extra: true` aparecem no guia, mas ficam fora da porcentagem. `antes` e `fontesNota` trocam os textos de abertura do roteiro e das fontes, e `arte: 'triforce'` troca o D20 da capa.
 
 Guias de 100% (jogos sem troféus) ainda não têm um formato próprio. Quando o primeiro chegar, a ideia é usar `tipo: '100'` com objetivos no lugar dos troféus.
 

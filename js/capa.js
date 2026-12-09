@@ -1,8 +1,8 @@
 // DETONADO — página inicial: capa da edição em destaque, sumário e estante com o progresso.
 (function () {
   // Conta só o grupo principal (com a platina): troféus extras de DLC/atualização ficam de fora.
-  const naPlatina = j => j.trofeus.filter(x => !(j.extras && j.extras[x.id])).length;
-  const { progresso, esc, d20, cabecalho, rodape } = window.Detonado;
+  const naPlatina = j => (j.tipo === '100' ? window.Detonado.itens100(j).length : j.trofeus.filter(x => !(j.extras && j.extras[x.id])).length);
+  const { progresso, esc, arte, unidade, cabecalho, rodape } = window.Detonado;
   cabecalho();
   rodape();
 
@@ -21,17 +21,18 @@
     capa.innerHTML = `
       <div class="capa-cabeca"><span>Nº ${String(destaque.edicao).padStart(2, '0')} · ${esc(mes)}</span><span>${esc(destaque.plataforma)} · R$ 0,00</span></div>
       <div class="logo-gigante" aria-hidden="true">DETONADO</div>
-      <div class="capa-d20">${d20(destaque.cores.b)}</div>
+      <div class="capa-d20">${arte(destaque, destaque.cores.b)}</div>
       <div class="selo">${destaque.tipo === 'platina' ? 'Platina<br>passo a<br>passo' : '100%<br>completo'}</div>
       <h1 class="capa-titulo">${esc(destaque.titulo)}</h1>
       <p class="capa-chamada">${esc(destaque.chamada)}</p>
-      <div class="codigo-barras"><span></span>${esc(tipoTxt(destaque))} · ${naPlatina(destaque)} troféus</div>`;
+      <div class="codigo-barras"><span></span>${esc(tipoTxt(destaque))} · ${naPlatina(destaque)} ${unidade(destaque)}</div>`;
   }
 
   // sumário
-  document.getElementById('sumario').innerHTML = jogos.map(j => `
+  // Em ordem de edição, para o número da lista bater com o da edição.
+  document.getElementById('sumario').innerHTML = [...jogos].reverse().map(j => `
       <li><div><a href="${link(j)}"><strong>${esc(j.titulo)}</strong></a>
-        <small>${esc(tipoTxt(j))} · ${esc(j.plataforma)} · ${naPlatina(j)} troféus</small></div></li>`).join('') +
+        <small>${esc(tipoTxt(j))} · ${esc(j.plataforma)} · ${naPlatina(j)} ${unidade(j)}</small></div></li>`).join('') +
     `<li class="em-breve"><div><strong>Próxima edição</strong><small>Em produção na redação</small></div></li>`;
 
   // estante
@@ -42,7 +43,7 @@
       const cor = p.pct === 100 ? 'var(--platina)' : j.cores.a;
       return `<a class="lombada" href="${link(j)}">
           <div class="anel" style="--p:${p.pct};--cor:${cor}"><b>${p.pct}%</b></div>
-          <div><strong>${esc(j.titulo)}</strong><small>${p.feitos} de ${p.total} troféus${p.pct === 100 ? ' · PLATINADO' : ''}</small></div>
+          <div><strong>${esc(j.titulo)}</strong><small>${p.feitos} de ${p.total} ${unidade(j)}${p.pct === 100 ? (j.tipo === '100' ? ' · 100%' : ' · PLATINADO') : ''}</small></div>
         </a>`;
     }).join('');
   }

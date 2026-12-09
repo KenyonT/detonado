@@ -480,6 +480,7 @@
     ano: 2023,
     chamada: 'Duas zeradas, quatro finais e um Tactician. O caminho completo, área por área, até a platina.',
     cores: { a: '#c8102e', b: '#ffd400', c: '#1a1a1a' },
+    antes: 'Esta é a rota sugerida pela redação, não uma regra do jogo. Siga na ordem: cada capítulo é uma área do jogo, e as faixas vermelhas marcam os pontos sem volta. Os finais se excluem entre si, por isso o save manual antes da Morphic Pool economiza uma zerada inteira. A platina pede só o Tactician: o Honour Mode (troféu Foehammer) fica num grupo extra do PSN e não conta.',
     ficha: {
       'Troféus': '53 + platina',
       'Extra': 'Foehammer (Honour Mode), fora da platina',

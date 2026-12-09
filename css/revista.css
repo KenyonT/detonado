@@ -461,3 +461,15 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 /* troféus fora da platina (grupos extras do PSN) */
 .tag[data-t="FORA DA PLATINA"] { background: var(--tinta); color: #fff; border-style: dashed; border-color: #fff; outline: 2px solid var(--tinta); }
 .extra-h { display: block; font-family: var(--fonte-mono); font-size: 13px; letter-spacing: .04em; color: var(--tinta); margin-top: 4px; }
+
+/* guia de 100%: checklist por grupo */
+.grupos-100 { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.grupos-100 a { font-family: var(--fonte-mono); font-size: 12px; font-weight: 700; text-decoration: none; color: var(--tinta); border: 2px solid var(--tinta); background: #fff; padding: 3px 8px; }
+.grupos-100 a:hover { background: #fff3a6; }
+.grupos-100 .contador { margin-left: 4px; }
+.cem, #lista-checklists { display: grid; gap: 18px; }
+.grupo-100 { scroll-margin-top: 70px; }
+.grupo-nota { margin: 8px 0 6px; font-size: 14px; }
+.grupo-fonte { margin: 8px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.onde-cap { display: block; font-family: var(--fonte-mono); font-size: 11px; opacity: .7; margin-top: 1px; }
+.checks .tag { margin-right: 2px; }

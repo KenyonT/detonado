@@ -1,6 +1,6 @@
 // DETONADO — página de um guia: abertura, roteiro, perdíveis, troféus comentados e checklists.
 (function () {
-  const { progresso, esc, d20, aviso, cabecalho, rodape } = window.Detonado;
+  const { progresso, esc, arte, unidade, aviso, cabecalho, rodape } = window.Detonado;
   cabecalho();
   rodape();
 
@@ -13,8 +13,16 @@
   }
   document.title = `${J.titulo}: ${J.tipo === 'platina' ? 'guia de platina' : 'guia de 100%'} | Detonado`;
 
-  const ATOS = J.atos.map(([k]) => k);
-  const NOME_ATO = Object.fromEntries(J.atos);
+  const eh100 = J.tipo === '100';
+  const ATOS = (J.atos || []).map(([k]) => k);
+  const NOME_ATO = Object.fromEntries(J.atos || []);
+  // Guia de 100%: grupos de objetivos. Cada item diz em que capítulo do roteiro ele é pego.
+  const OBJ = J.objetivos || [];
+  const OBJ_CORE = OBJ.filter(g => !g.extra), OBJ_EXTRA = OBJ.filter(g => g.extra);
+  const totalCore = OBJ_CORE.reduce((n, g) => n + g.itens.length, 0);
+  const objsDoCap = cap => OBJ.flatMap(g => g.itens.filter(i => i[2] === cap).map(i => [i[0], i[1], [], g.curto + (g.extra ? ' · extra' : '')]));
+  // Passos de um capítulo: os da história e, num guia de 100%, os coletáveis daquele trecho.
+  const passosCap = c => (c.cap ? [...c.passos, ...objsDoCap(c.cap)] : c.passos);
   const GRAU = { bronze: ['B', 'Bronze'], prata: ['P', 'Prata'], ouro: ['O', 'Ouro'], platina: ['★', 'Platina'] };
   const PREF_SPOILER = 'detonado-pref-ocultos';
   const platina = J.trofeus.find(t => t.grau === 'platina');
@@ -34,13 +42,13 @@
     const t = trofeuPorId(tid);
     return t ? `<a class="chip" data-g="${t.grau}" href="#t-${t.id}" data-ir="${t.id}">${esc(t.nome)}</a>` : '';
   }).join('')}</span>` : '';
-  const checkbox = (id, texto, trofeus) => {
+  const checkbox = (id, texto, trofeus, rotulo, prefixo = 'p') => {
     const marcado = progresso.checks(slug)[id] ? 'checked' : '';
-    return `<li id="p-${esc(id)}"><label><input type="checkbox" data-check="${esc(id)}" ${marcado}><span>${esc(texto)}</span></label>${chips(trofeus)}</li>`;
+    return `<li id="${prefixo}-${esc(id)}"><label><input type="checkbox" data-check="${esc(id)}" ${marcado}><span>${rotulo ? `<span class="tag">${esc(rotulo)}</span> ` : ''}${esc(texto)}</span></label>${chips(trofeus)}</li>`;
   };
   const feitosDe = ids => ids.filter(id => progresso.checks(slug)[id]).length;
   const contador = ids => `<span class="contador" data-ids="${ids.join(' ')}">${feitosDe(ids)}/${ids.length}</span>`;
-  const passosDa = z => z.capitulos.flatMap(c => c.passos);
+  const passosDa = z => z.capitulos.flatMap(passosCap);
   const temBuilds = Array.isArray(J.builds) && J.builds.length > 0;
   const PREF_BUILD = 'detonado-pref-build-' + slug;
   const idsBuild = b => [...b.niveis.map(x => `b-${b.id}-${x.n}`), ...b.itens.map((_, i) => `b-${b.id}-i${i + 1}`)];
@@ -49,7 +57,7 @@
   // ---------- esqueleto fixo ----------
   raiz.innerHTML = `
     <header class="abertura" style="--cor-a:${J.cores.a}">
-      <div class="d20">${d20(J.cores.b)}</div>
+      <div class="d20">${arte(J, J.cores.b)}</div>
       <div class="abertura-in">
         <div>
           <span class="kicker">Edição nº ${String(J.edicao).padStart(2, '0')} · ${J.tipo === 'platina' ? 'Guia de platina' : 'Guia de 100%'}</span>
@@ -71,41 +79,45 @@
       <nav class="indice" aria-label="Nesta matéria">
         <strong>Nesta matéria</strong>
         <a href="#roteiro">1. Roteiro</a>
-        <a href="#perdiveis">2. Perdíveis</a>
-        <a href="#trofeus">3. Troféus</a>
-        <a href="#checklists">4. Checklists</a>
+        <a href="#perdiveis">2. ${eh100 ? 'Cuidados' : 'Perdíveis'}</a>
+        <a href="#trofeus">3. ${eh100 ? 'Checklist de 100%' : 'Troféus'}</a>
+        <a href="#checklists">4. ${eh100 ? 'Extras' : 'Checklists'}</a>
         ${temBuilds ? '<a href="#builds">5. Builds do grupo</a>' : ''}
         <a href="#fontes">${temBuilds ? 6 : 5}. Fontes</a>
       </nav>
       <div class="conteudo">
         <section id="roteiro" aria-labelledby="roteiro-t">
           <span class="kicker">Parte 1</span>
-          <h2 id="roteiro-t">O <em>roteiro</em> da platina</h2>
-          <div class="box dica" style="margin-bottom:28px">
+          <h2 id="roteiro-t">O <em>roteiro</em> ${eh100 ? 'do 100%' : 'da platina'}</h2>
+          ${J.antes ? `<div class="box dica" style="margin-bottom:28px">
             <span class="rotulo">Antes de começar</span>
-            <p style="margin:6px 0 0">Esta é a rota sugerida pela redação, não uma regra do jogo. Siga na ordem: cada capítulo é uma área do jogo, e as faixas vermelhas marcam os pontos sem volta. Os finais se excluem entre si, por isso o save manual antes da Morphic Pool economiza uma zerada inteira. A platina pede só o Tactician: o Honour Mode (troféu Foehammer) fica num grupo extra do PSN e não conta.</p>
-          </div>
+            <p style="margin:6px 0 0">${esc(J.antes)}</p>
+          </div>` : ''}
           <div class="box proximo" id="proximo" aria-live="polite"></div>
           <div class="etapas" id="etapas"></div>
         </section>
         <section id="perdiveis" aria-labelledby="perdiveis-t">
           <span class="kicker">Parte 2</span>
-          <h2 id="perdiveis-t">Atenção: <em>perdíveis</em></h2>
+          <h2 id="perdiveis-t">Atenção: <em>${eh100 ? 'cuidados' : 'perdíveis'}</em></h2>
           <div class="box alerta">
             <span class="rotulo">Não diga que não avisamos</span>
-            <p style="margin:6px 0 12px">Troféus que somem se você avançar a história ou fizer a escolha errada. Os riscados você já pegou.</p>
+            <p style="margin:6px 0 12px">${eh100 ? 'O que pode atrapalhar o 100%.' : 'Troféus que somem se você avançar a história ou fizer a escolha errada. Os riscados você já pegou.'}</p>
             <div class="perdiveis" id="lista-perdiveis"></div>
           </div>
         </section>
         <section id="trofeus" aria-labelledby="trofeus-t">
           <span class="kicker">Parte 3</span>
-          <h2 id="trofeus-t">Os <em>${semPlatina.length + 1}</em> troféus, um por um${J.trofeus.length > semPlatina.length + 1 ? ` <small class="extra-h">+ ${J.trofeus.length - semPlatina.length - 1} extra fora da platina</small>` : ''}</h2>
+          ${eh100 ? `<h2 id="trofeus-t">Os <em>${totalCore}</em> itens do 100%</h2>
+          <nav class="grupos-100" aria-label="Grupos do checklist" id="grupos-100"></nav>
+          <div class="filtros" role="group" aria-label="Filtrar itens" id="filtros"></div>
+          <div class="cem" id="lista-cem"></div>` : `<h2 id="trofeus-t">Os <em>${semPlatina.length + 1}</em> troféus, um por um${J.trofeus.length > semPlatina.length + 1 ? ` <small class="extra-h">+ ${J.trofeus.length - semPlatina.length - 1} extra fora da platina</small>` : ''}</h2>
           <div class="filtros" role="group" aria-label="Filtrar troféus" id="filtros"></div>
-          <div class="lista" id="lista-trofeus"></div>
+          <div class="lista" id="lista-trofeus"></div>`}
         </section>
         <section id="checklists" aria-labelledby="checklists-t">
           <span class="kicker">Parte 4</span>
-          <h2 id="checklists-t">Checklists de <em>campo</em></h2>
+          <h2 id="checklists-t">${eh100 ? 'Extras <em>fora da conta</em>' : 'Checklists de <em>campo</em>'}</h2>
+          ${eh100 ? '<p class="nota">Coisas que as fontes listam, mas que não entram na porcentagem desta edição.</p>' : ''}
           <div class="etapas" id="lista-checklists"></div>
         </section>
         ${temBuilds ? `<section id="builds" aria-labelledby="builds-t">
@@ -121,7 +133,7 @@
         <section id="fontes" aria-labelledby="fontes-t">
           <span class="kicker">Parte ${temBuilds ? 6 : 5}</span>
           <h2 id="fontes-t">Fontes</h2>
-          <p class="fontes">Nomes e descrições oficiais em inglês vêm da lista de conquistas da Steam. Tipo de troféu e porcentagem no PSN vêm do PlatPursuit. As traduções e as dicas são da redação, conferidas nas páginas abaixo.</p>
+          <p class="fontes">${esc(J.fontesNota || 'Nomes e descrições oficiais em inglês vêm da lista de conquistas da Steam. Tipo de troféu e porcentagem no PSN vêm do PlatPursuit. As traduções e as dicas são da redação, conferidas nas páginas abaixo.')}</p>
           <ul class="fontes">${J.fontes.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>
         </section>
       </div>
@@ -133,7 +145,7 @@
     const cor = p.pct === 100 ? 'var(--platina)' : J.cores.a;
     document.getElementById('meu-progresso').innerHTML = `
       <div class="anel grande" style="--p:${p.pct};--cor:${cor}"><b>${p.pct}%</b></div>
-      <p><b>${p.feitos} de ${p.total}</b> troféus.<br>${p.pct === 100 ? 'Platinado! Pode emoldurar.' : `Faltam ${p.total - p.feitos}.`}</p>`;
+      <p><b>${p.feitos} de ${p.total}</b> ${unidade(J)}.<br>${p.feitos === p.total && p.total ? (eh100 ? '100%! Pode emoldurar.' : 'Platinado! Pode emoldurar.') : `Faltam ${p.total - p.feitos}.`}</p>`;
   }
 
   // Próximo passo: o primeiro item não marcado, na ordem do roteiro.
@@ -141,7 +153,7 @@
     for (const [zi, z] of J.roteiro.entries()) {
       for (const [ci, c] of z.capitulos.entries()) {
         if (c.continuo || z.extra) continue;
-        for (const p of c.passos) if (!progresso.checks(slug)[p[0]]) return { zi, ci, z, c, p };
+        for (const p of passosCap(c)) if (!progresso.checks(slug)[p[0]]) return { zi, ci, z, c, p };
       }
     }
     return null;
@@ -154,7 +166,7 @@
          <p class="onde">${esc(nx.z.titulo)} · ${esc(nx.c.titulo)}</p>
          <p class="oque">${esc(nx.p[1])}</p>
          <button class="btn" type="button" data-continuar="${esc(nx.p[0])}" data-cap="${nx.zi}-${nx.ci}">Ir para este passo</button>`
-      : `<span class="rotulo">Fim da linha</span><p class="oque">Roteiro inteiro marcado. Confira a lista de troféus.</p>`;
+      : `<span class="rotulo">Fim da linha</span><p class="oque">Roteiro inteiro marcado. ${eh100 ? 'Confira o checklist de 100%.' : 'Confira a lista de troféus.'}</p>`;
   }
   function capAberto(chave, c) {
     if (capsAbertos && chave in capsAbertos) return capsAbertos[chave];
@@ -171,12 +183,13 @@
           <p>${esc(z.resumo)}</p>
           ${z.capitulos.map((c, ci) => {
             const chave = `${zi}-${ci}`;
-            const cids = c.passos.map(p => p[0]);
+            const ps = passosCap(c);
+            const cids = ps.map(p => p[0]);
             return `<details class="capitulo" data-cap="${chave}" ${capAberto(chave, c) ? 'open' : ''}>
               <summary><span class="cap-num">${zi + 1}.${ci + 1}</span> <span class="cap-titulo">${esc(c.titulo)}</span> ${contador(cids)}</summary>
               ${c.continuo ? '<p class="nota">Vale a zerada inteira: vá marcando conforme acontecer.</p>' : ''}
               ${c.aviso ? `<p class="sem-volta"><b>Ponto sem volta</b> ${esc(c.aviso)}</p>` : ''}
-              <ul class="checks">${c.passos.map(([id, txt, tr]) => checkbox(id, txt, tr)).join('')}</ul>
+              <ul class="checks">${ps.map(([id, txt, tr, rot]) => checkbox(id, txt, tr, rot)).join('')}</ul>
             </details>`;
           }).join('')}
           ${z.nota ? `<p class="nota">${esc(z.nota)}</p>` : ''}
@@ -194,6 +207,11 @@
   }
 
   function desenharPerdiveis() {
+    if (eh100) {
+      document.getElementById('lista-perdiveis').innerHTML = (J.cuidados || []).map(([titulo, txt]) =>
+        `<div><h4>${esc(titulo)}</h4><p style="margin:4px 0 0;font-size:14px">${esc(txt)}</p></div>`).join('');
+      return;
+    }
     const t = progresso.trofeus(slug);
     const porAto = {};
     J.trofeus.filter(x => x.tags.includes('PERDÍVEL')).forEach(x => { (porAto[x.ato] = porAto[x.ato] || []).push(x); });
@@ -202,14 +220,14 @@
         `<li class="${t[x.id] ? 'feito' : ''}"><a href="#t-${x.id}" data-ir="${x.id}">${esc(x.nome)}</a></li>`).join('')}</ul></div>`).join('');
   }
 
-  const FILTROS = [
+  const FILTROS = eh100 ? [['todos', 'Todos'], ['faltando', 'Só o que falta']] : [
     ['todos', 'Todos'], ['faltando', 'Faltando'], ['perdiveis', 'Perdíveis'],
     ...J.atos.map(([k, v]) => ['ato:' + k, v]),
   ];
   function desenharFiltros() {
     document.getElementById('filtros').innerHTML = FILTROS.map(([k, v]) =>
       `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${esc(v)}</button>`).join('') +
-      `<label><input type="checkbox" id="ver-ocultos" ${mostrarOcultos ? 'checked' : ''}> Mostrar ocultos (spoiler)</label>`;
+      (eh100 ? '' : `<label><input type="checkbox" id="ver-ocultos" ${mostrarOcultos ? 'checked' : ''}> Mostrar ocultos (spoiler)</label>`);
   }
 
   function passaFiltro(x, t) {
@@ -219,7 +237,28 @@
     return true;
   }
 
+  // Nome do capítulo do roteiro onde cada item é pego, para o checklist de 100%.
+  const NOME_CAP = Object.fromEntries((J.roteiro || []).flatMap((z, zi) => z.capitulos.map((c, ci) => [c.cap, `${zi + 1}.${ci + 1} ${c.titulo}`])));
+  const grupoBox = g => {
+    const c = progresso.checks(slug);
+    const ids = g.itens.map(i => i[0]);
+    const itens = filtro === 'faltando' ? g.itens.filter(i => !c[i[0]]) : g.itens;
+    return `<article class="box grupo-100" id="g-${g.id}">
+        <span class="rotulo">${esc(g.titulo)}</span> ${contador(ids)}
+        ${g.nota ? `<p class="grupo-nota">${esc(g.nota)}</p>` : ''}
+        ${itens.length ? `<ul class="checks">${itens.map(([id, txt, cap]) => checkbox(id, txt, [], null, 'o').replace('</span></label>', ` <small class="onde-cap">${esc(NOME_CAP[cap] || '')}</small></span></label>`)).join('')}</ul>` : '<p class="grupo-nota">Tudo marcado.</p>'}
+        <p class="grupo-fonte">Conferido em <a href="${esc(g.fonte)}" target="_blank" rel="noopener">${esc(g.fonte.replace('https://', ''))}</a></p>
+      </article>`;
+  };
+  function desenharCem() {
+    if (!eh100) return;
+    document.getElementById('grupos-100').innerHTML = OBJ_CORE.map(g =>
+      `<a href="#g-${g.id}">${esc(g.titulo)} ${contador(g.itens.map(i => i[0]))}</a>`).join('');
+    document.getElementById('lista-cem').innerHTML = OBJ_CORE.map(grupoBox).join('');
+  }
+
   function desenharTrofeus() {
+    if (eh100) return desenharCem();
     const t = progresso.trofeus(slug);
     const lista = J.trofeus.filter(x => passaFiltro(x, t));
     document.getElementById('lista-trofeus').innerHTML = lista.length ? lista.map(x => {
@@ -251,6 +290,7 @@
   }
 
   function desenharChecklists() {
+    if (eh100) { document.getElementById('lista-checklists').innerHTML = OBJ_EXTRA.map(grupoBox).join(''); return; }
     const c = progresso.checks(slug);
     document.getElementById('lista-checklists').innerHTML = J.checklists.map(cl => {
       const tr = J.trofeus.find(x => x.id === cl.trofeu);
@@ -401,7 +441,11 @@
       return;
     }
     const ch = e.target.closest('[data-check]');
-    if (ch) progresso.alternarCheck(slug, ch.dataset.check, ch.checked);
+    if (ch) {
+      // O mesmo item pode aparecer no roteiro e no checklist: mantém as duas caixas iguais.
+      document.querySelectorAll(`[data-check="${CSS.escape(ch.dataset.check)}"]`).forEach(x => { x.checked = ch.checked; });
+      progresso.alternarCheck(slug, ch.dataset.check, ch.checked);
+    }
   });
   // Setas do teclado trocam de personagem nas abas.
   raiz.addEventListener('keydown', e => {
@@ -414,8 +458,9 @@
   });
   // Redesenha só o que depende do progresso, para não perder o foco do teclado nos checkboxes.
   document.addEventListener('detonado:progresso', e => {
-    desenharProgresso(); desenharPerdiveis(); desenharTrofeus();
     const ativo = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.check;
+    desenharProgresso(); desenharPerdiveis();
+    if (!eh100 || e.detail.origem !== 'local' || !ativo) desenharTrofeus();
     // Mudança local num checkbox: só os contadores. Mudança da nuvem ou de outra aba: redesenha tudo.
     if (e.detail.origem !== 'local' || !ativo) { desenharRoteiro(); desenharChecklists(); desenharAbas(); desenharBuild(); }
     else {

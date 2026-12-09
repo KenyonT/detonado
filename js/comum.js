@@ -24,6 +24,8 @@
     j.t = j.t || {}; j.c = j.c || {};
     return j;
   }
+  // Ids dos itens que contam para o 100% (grupos marcados como extra ficam de fora).
+  const itens100 = dados => (dados.objetivos || []).filter(g => !g.extra).flatMap(g => g.itens.map(i => i[0]));
   const progresso = {
     chave: CHAVE,
     estado: () => estado,
@@ -61,6 +63,13 @@
       return out;
     },
     percentual(dados) {
+      // Guia de 100%: conta os itens marcados nos grupos de objetivos (grupos extra ficam de fora).
+      if (dados.tipo === '100') {
+        const ids = itens100(dados);
+        const c = jogo(dados.slug).c;
+        const feitos = ids.filter(id => c[id]).length;
+        return { feitos, total: ids.length, pct: ids.length ? Math.floor((feitos / ids.length) * 100) : 0 };
+      }
       // Só o grupo principal (com a platina) entra na conta; troféus extras ficam de fora.
       const lista = dados.trofeus.filter(x => !(dados.extras && dados.extras[x.id]));
       const total = lista.length;
@@ -85,6 +94,19 @@
       </g>
       <text x="100" y="128" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="46" fill="${tinta}">20</text>
     </svg>`;
+
+  // ---------- arte: Triforce, para as edições de Zelda ----------
+  const triforce = (cor = '#e8b923', tinta = '#141210') => `
+    <svg viewBox="0 0 200 180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="${tinta}" stroke-width="5" stroke-linejoin="round" fill="${cor}">
+        <polygon points="100,8 146,90 54,90"/>
+        <polygon points="54,90 100,172 8,172"/>
+        <polygon points="146,90 192,172 100,172"/>
+      </g>
+    </svg>`;
+  const arte = (j, cor) => (j.arte === 'triforce' ? triforce : d20)(cor);
+  // Como chamar o que se conta: troféus num guia de platina, itens num guia de 100%.
+  const unidade = j => (j.tipo === '100' ? 'itens' : 'troféus');
 
   // ---------- toast ----------
   function aviso(msg, ms = 2600) {
@@ -116,5 +138,5 @@
     document.body.appendChild(f);
   }
 
-  window.Detonado = { progresso, esc, d20, aviso, cabecalho, rodape };
+  window.Detonado = { progresso, esc, d20, triforce, arte, unidade, itens100, aviso, cabecalho, rodape };
 })();
