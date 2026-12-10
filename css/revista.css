@@ -263,7 +263,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ficha .progresso p { margin: 0; font-size: 14px; }
 
 .miolo { max-width: 1180px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 28px); display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 36px; }
-.indice { position: sticky; top: 72px; align-self: start; padding-top: 36px; font-family: var(--fonte-mono); font-size: 13px; }
+.indice { position: sticky; top: 72px; z-index: 15; align-self: start; padding-top: 36px; font-family: var(--fonte-mono); font-size: 13px; }
 .indice strong { font-family: var(--fonte-titulo); font-weight: 400; font-size: 20px; display: block; text-transform: uppercase; margin-bottom: 6px; }
 .indice a { display: block; text-decoration: none; padding: 5px 0; border-bottom: 1px solid rgba(0,0,0,.2); }
 .indice a:hover { background: var(--amarelo); }
@@ -924,3 +924,113 @@ html.chegou-revista body { animation: rev-chega .45s ease-out both; }
 .rev-numeros div:nth-child(2) { background: var(--amarelo); }
 .rev-numeros b { font-family: var(--fonte-titulo); font-weight: 400; font-size: 10cqw; line-height: .9; color: var(--magenta); }
 .rev-numeros span { font: 700 2.6cqw/1.15 var(--fonte-mono); text-transform: uppercase; }
+
+/* ---------- guia: busca, "só o que falta" e perdíveis ---------- */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ferramentas-guia { display: grid; gap: 10px; margin-bottom: 22px; }
+.busca { position: relative; }
+.busca input {
+  width: 100%; font: 700 14px var(--fonte-mono); color: var(--tinta);
+  padding: 9px 30px 9px 34px; border: 3px solid var(--tinta); background: #fff; box-shadow: 3px 3px 0 var(--tinta);
+  background-image: radial-gradient(circle at 14px 50%, transparent 5px, var(--tinta) 5.5px, var(--tinta) 7.5px, transparent 8px);
+  -webkit-appearance: none; appearance: none; border-radius: 0;
+}
+.busca input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.busca input:focus { outline: none; background-color: #fffbe0; box-shadow: 3px 3px 0 var(--magenta); }
+.busca::before { content: ''; position: absolute; left: 19px; top: 25px; width: 7px; height: 3px; background: var(--tinta); transform: rotate(45deg); pointer-events: none; }
+.busca kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font: 700 11px var(--fonte-mono); border: 2px solid var(--tinta); padding: 0 5px; background: var(--papel); pointer-events: none; }
+.busca input:focus ~ kbd, .busca input:not(:placeholder-shown) ~ kbd { display: none; }
+.busca-res {
+  position: absolute; z-index: 30; left: 0; top: calc(100% + 6px); width: min(460px, calc(100vw - 24px));
+  max-height: min(62vh, 520px); overflow-y: auto; margin: 0; padding: 0; list-style: none;
+  background: var(--papel); border: 3px solid var(--tinta); box-shadow: 6px 6px 0 var(--tinta);
+}
+.busca-res li[data-br] { display: grid; gap: 2px; padding: 9px 12px; border-bottom: 1px dashed rgba(0,0,0,.35); cursor: pointer; font-family: var(--fonte-texto); font-size: 14px; line-height: 1.35; }
+.busca-res li[aria-selected="true"] { background: var(--amarelo); }
+.busca-res li.br-feito .br-titulo { text-decoration: line-through; text-decoration-color: var(--magenta); opacity: .75; }
+.br-tipo { font: 700 10.5px var(--fonte-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--magenta); }
+.br-ok { color: var(--verde); }
+.br-titulo { font-weight: 700; }
+.br-sub { font-size: 13px; opacity: .8; }
+.br-onde { font: 11px var(--fonte-mono); opacity: .7; }
+.busca-res mark { background: var(--magenta); color: #fff; padding: 0 1px; }
+.br-nada { padding: 12px; font: 13px var(--fonte-mono); }
+.busca-flutuante { display: none; }
+
+.so-falta-btn {
+  display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; cursor: pointer;
+  font: 700 13px var(--fonte-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--tinta);
+  background: #fff; border: 3px solid var(--tinta); padding: 8px 10px; box-shadow: 3px 3px 0 var(--tinta);
+}
+.so-falta-btn small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 11px; }
+.so-falta-btn .sf-caixa { flex: none; width: 18px; height: 18px; border: 2.5px solid var(--tinta); background: #fff; display: grid; place-items: center; }
+.so-falta-btn[aria-pressed="true"] { background: var(--amarelo); }
+.so-falta-btn[aria-pressed="true"] .sf-caixa::after { content: '✕'; font: 700 13px/1 var(--fonte-mono); }
+.so-falta-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--tinta); }
+.so-falta-btn:focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; }
+/* modo "só o que falta": o que foi marcado até o último desenho some; o que a busca achou continua à vista */
+#guia.so-falta .checks li.feito:not(.achado),
+#guia.so-falta .nivel.feito:not(.achado),
+#guia.so-falta .capitulo.completo:not(.achado),
+#guia.so-falta .etapa.completa:not(.achado) { display: none; }
+.trofeu.piscar, .capitulo.piscar > summary, .box.piscar { animation: piscar 1.6s ease-out; }
+
+/* perdíveis: carimbo no passo e "última chance" no ponto sem volta */
+.carimbo-perdivel {
+  display: inline-block; font: 700 10px/1 var(--fonte-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--vermelho); border: 2px solid var(--vermelho); padding: 2px 4px 1px; transform: rotate(-3deg); vertical-align: 2px; background: rgba(255,255,255,.6);
+}
+.checks li.perdivel:not(.feito) { background: linear-gradient(90deg, rgba(215,38,30,.09), transparent 70%); }
+.checks li.perdivel:not(.feito) > label { box-shadow: inset 4px 0 0 var(--vermelho); padding-left: 8px; }
+.checks input:checked + span .carimbo-perdivel { opacity: .5; }
+.cap-marcas { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+.cap-marcas .cap-sem-volta { order: 2; }
+.cap-sem-volta {
+  font: 700 10px/1 var(--fonte-mono); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--vermelho);
+  padding: 3px 5px; transform: rotate(-2deg); white-space: nowrap;
+}
+.carimbo-chance {
+  display: inline-block; font-family: var(--fonte-titulo); text-transform: uppercase; letter-spacing: .04em; line-height: 1;
+  color: var(--vermelho); border: 3px solid var(--vermelho); padding: 4px 8px 3px; transform: rotate(-4deg);
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(215,38,30,.07) 6px 8px);
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0,0,0,.82) 61%); mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0,0,0,.82) 61%);
+}
+.carimbo-chance.grande { font-size: 28px; border-width: 4px; padding: 6px 12px 4px; }
+.ultima-chance {
+  position: relative; margin: 4px 0 14px; padding: 16px 16px 12px; background: #fff;
+  border: 3px solid var(--vermelho); box-shadow: 5px 5px 0 var(--vermelho);
+}
+.ultima-chance .carimbo-chance.grande { position: absolute; right: 12px; top: -20px; background-color: var(--papel); }
+.uc-aviso { margin: 4px 0 8px; padding-right: 150px; font-size: 15px; }
+.uc-aviso b { font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; color: #fff; background: var(--vermelho); padding: 0 6px; margin-right: 4px; }
+.uc-pend { margin: 8px 0 4px; font-size: 14px; }
+.uc-lista { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.uc-lista li { border-top: 1px dashed rgba(0,0,0,.3); }
+.uc-lista a { display: block; padding: 5px 0; text-decoration: none; }
+.uc-lista a:hover { background: var(--amarelo); }
+.uc-lista a span { font: 700 11px var(--fonte-mono); color: var(--vermelho); margin-right: 4px; }
+.uc-mais { padding: 5px 0; font: 12px var(--fonte-mono); opacity: .75; }
+.uc-ok { margin: 8px 0 0; font: 700 13px var(--fonte-mono); color: var(--verde); }
+.proximo-alerta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 10px; font-size: 14px; font-weight: 700; }
+.proximo-alerta .carimbo-chance { font-size: 18px; background-color: #fff; }
+
+@media (max-width: 900px) {
+  .ferramentas-guia { width: 100%; grid-template-columns: minmax(0, 1fr) auto; }
+  .so-falta-btn { width: auto; }
+  .so-falta-btn small { display: none; }
+  .busca-res { width: calc(100vw - 24px); }
+  .busca-flutuante {
+    display: grid; place-items: center; position: fixed; right: 14px; bottom: 14px; z-index: 25; width: 52px; height: 52px;
+    font: 700 30px/1 var(--fonte-mono); color: var(--tinta); background: var(--amarelo); border: 3px solid var(--tinta);
+    border-radius: 50%; box-shadow: 3px 3px 0 var(--tinta); cursor: pointer;
+  }
+}
+@media (max-width: 600px) {
+  .ferramentas-guia { grid-template-columns: 1fr; }
+  .uc-aviso { padding-right: 0; margin-top: 14px; }
+  /* no celular o "sem volta" desce para baixo do número, para não espremer o título */
+  .cap-marcas { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .cap-marcas .cap-sem-volta { font-size: 8.5px; padding: 2px 4px; }
+  .ultima-chance .carimbo-chance.grande { font-size: 22px; }
+}
+@media print { .busca-flutuante, .ferramentas-guia { display: none; } }

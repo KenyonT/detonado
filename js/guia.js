@@ -35,7 +35,10 @@
   const ehExtra = t => !!(J.extras && J.extras[t.id]);
   const semPlatina = J.trofeus.filter(t => t.grau !== 'platina' && !ehExtra(t));
   const revelados = new Set();
-  let filtro = 'todos';
+  // "Só o que falta": esconde o que já foi marcado no roteiro, nos checklists e nas builds. Vale para todos os guias.
+  const PREF_FALTA = 'detonado-pref-so-falta';
+  let soFalta = localStorage.getItem(PREF_FALTA) === '1';
+  let filtro = soFalta ? 'faltando' : 'todos';
   let mostrarOcultos = localStorage.getItem(PREF_SPOILER) === '1';
 
   const dataBR = ms => new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -48,9 +51,15 @@
     const t = trofeuPorId(tid);
     return t ? `<a class="chip" data-g="${t.grau}" href="#t-${t.id}" data-ir="${t.id}">${esc(t.nome)}</a>` : '';
   }).join('')}</span>` : '';
+  // Passo perdível: ligado a um troféu com a tag PERDÍVEL (só o que os dados dizem; nada é inventado).
+  const PERDIVEIS = new Set(J.trofeus.filter(t => t.tags.includes('PERDÍVEL')).map(t => t.id));
+  const ehPerdivel = trofeus => (trofeus || []).some(t => PERDIVEIS.has(t));
   const checkbox = (id, texto, trofeus, rotulo, prefixo = 'p') => {
-    const marcado = progresso.checks(slug)[id] ? 'checked' : '';
-    return `<li id="${prefixo}-${esc(id)}"><label><input type="checkbox" data-check="${esc(id)}" ${marcado}><span>${rotulo ? `<span class="tag">${esc(rotulo)}</span> ` : ''}${esc(texto)}</span></label>${chips(trofeus)}</li>`;
+    const feito = !!progresso.checks(slug)[id];
+    const perd = ehPerdivel(trofeus);
+    // a classe "feito" é fixada no desenho: marcar agora não some com o passo na hora, só no próximo desenho
+    const cls = [feito && 'feito', perd && 'perdivel'].filter(Boolean).join(' ');
+    return `<li id="${prefixo}-${esc(id)}"${cls ? ` class="${cls}"` : ''}><label><input type="checkbox" data-check="${esc(id)}" ${feito ? 'checked' : ''}><span>${perd ? '<span class="carimbo-perdivel">Perdível</span> ' : ''}${rotulo ? `<span class="tag">${esc(rotulo)}</span> ` : ''}${esc(texto)}</span></label>${chips(trofeus)}</li>`;
   };
   const feitosDe = ids => ids.filter(id => progresso.checks(slug)[id]).length;
   const contador = ids => `<span class="contador" data-ids="${ids.join(' ')}">${feitosDe(ids)}/${ids.length}</span>`;
@@ -83,6 +92,18 @@
     </header>
     <div class="miolo">
       <nav class="indice" aria-label="Nesta matéria">
+        <div class="ferramentas-guia">
+          <div class="busca" role="search">
+            <label for="busca-guia" class="sr">Buscar no guia</label>
+            <input id="busca-guia" type="search" placeholder="Buscar no guia…" autocomplete="off" spellcheck="false"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="busca-res">
+            <kbd aria-hidden="true">/</kbd>
+            <ul id="busca-res" class="busca-res" role="listbox" aria-label="Resultados" hidden></ul>
+          </div>
+          <button type="button" class="so-falta-btn" id="so-falta" aria-pressed="${soFalta}">
+            <span class="sf-caixa" aria-hidden="true"></span><span>Só o que falta<small id="so-falta-n"></small></span>
+          </button>
+        </div>
         <strong>Nesta matéria</strong>
         <a href="#roteiro">1. Roteiro</a>
         <a href="#perdiveis">2. ${eh100 ? 'Cuidados' : 'Perdíveis'}</a>
@@ -171,6 +192,7 @@
       ? `<span class="rotulo">Você está aqui</span>
          <p class="onde">${esc(nx.z.titulo)} · ${esc(nx.c.titulo)}</p>
          <p class="oque">${esc(nx.p[1])}</p>
+         ${nx.c.aviso ? `<p class="proximo-alerta"><span class="carimbo-chance">Última chance</span> Este capítulo tem um ponto sem volta. Leia o aviso antes de seguir.</p>` : ''}
          <button class="btn" type="button" data-continuar="${esc(nx.p[0])}" data-cap="${nx.zi}-${nx.ci}">Ir para este passo</button>`
       : `<span class="rotulo">Fim da linha</span><p class="oque">Roteiro inteiro marcado. ${eh100 ? 'Confira o checklist de 100%.' : 'Confira a lista de troféus.'}</p>`;
   }
@@ -179,10 +201,30 @@
     const nx = proximoPasso();
     return !!nx && `${nx.zi}-${nx.ci}` === chave;
   }
+  // Perdíveis do roteiro, do começo da zerada até este capítulo, ainda sem marcar.
+  function perdiveisAte(zi, ci) {
+    const c = progresso.checks(slug);
+    return J.roteiro[zi].capitulos.slice(0, ci + 1).flatMap((cap, k) =>
+      cap.passos.filter(p => ehPerdivel(p[2]) && !c[p[0]]).map(p => ({ id: p[0], txt: p[1], onde: `${zi + 1}.${k + 1}`, chave: `${zi}-${k}` })));
+  }
+  function caixaChance(zi, ci, aviso) {
+    const pend = perdiveisAte(zi, ci);
+    const MAX = 6;
+    return `<div class="ultima-chance" role="note">
+      <span class="carimbo-chance grande" aria-hidden="true">Última chance</span>
+      <p class="uc-aviso"><b>Ponto sem volta.</b> ${esc(aviso)}</p>
+      ${pend.length ? `<p class="uc-pend">Antes de passar daqui, confira: <b>${pend.length} ${pend.length === 1 ? 'passo perdível' : 'passos perdíveis'}</b> desta zerada até aqui ainda sem marcar.</p>
+      <ul class="uc-lista">${pend.slice(0, MAX).map(x => `<li><a href="#p-${esc(x.id)}" data-continuar="${esc(x.id)}" data-cap="${x.chave}"><span>${x.onde}</span> ${esc(x.txt.length > 90 ? x.txt.slice(0, 88) + '…' : x.txt)}</a></li>`).join('')}
+        ${pend.length > MAX ? `<li class="uc-mais">e mais ${pend.length - MAX}.</li>` : ''}</ul>`
+      : '<p class="uc-ok">✓ Todos os passos perdíveis desta zerada até aqui estão marcados.</p>'}
+    </div>`;
+  }
   function desenharRoteiro() {
+    const marc = progresso.checks(slug);
     document.getElementById('etapas').innerHTML = J.roteiro.map((z, zi) => {
       const ids = passosDa(z).map(p => p[0]);
-      return `<article class="etapa">
+      const zonaFeita = ids.length > 0 && ids.every(id => marc[id]);
+      return `<article class="etapa${zonaFeita ? ' completa' : ''}">
         <div class="num" aria-hidden="true">${zi + 1}</div>
         <div>
           <h3>${esc(z.titulo)} ${contador(ids)}</h3>
@@ -191,10 +233,11 @@
             const chave = `${zi}-${ci}`;
             const ps = passosCap(c);
             const cids = ps.map(p => p[0]);
-            return `<details class="capitulo" data-cap="${chave}" ${capAberto(chave, c) ? 'open' : ''}>
-              <summary><span class="cap-num">${zi + 1}.${ci + 1}</span> <span class="cap-titulo">${esc(c.titulo)}</span> ${contador(cids)}</summary>
+            const capFeito = cids.length > 0 && cids.every(id => marc[id]);
+            return `<details class="capitulo${capFeito ? ' completo' : ''}" id="cap-${chave}" data-cap="${chave}" ${capAberto(chave, c) ? 'open' : ''}>
+              <summary>${c.aviso ? `<span class="cap-marcas"><span class="cap-num">${zi + 1}.${ci + 1}</span><span class="cap-sem-volta" title="Ponto sem volta">Sem volta</span></span>` : `<span class="cap-num">${zi + 1}.${ci + 1}</span>`} <span class="cap-titulo">${esc(c.titulo)}</span> ${contador(cids)}</summary>
               ${c.continuo ? '<p class="nota">Vale a zerada inteira: vá marcando conforme acontecer.</p>' : ''}
-              ${c.aviso ? `<p class="sem-volta"><b>Ponto sem volta</b> ${esc(c.aviso)}</p>` : ''}
+              ${c.aviso ? caixaChance(zi, ci, c.aviso) : ''}
               <ul class="checks">${ps.map(([id, txt, tr, rot]) => checkbox(id, txt, tr, rot)).join('')}</ul>
             </details>`;
           }).join('')}
@@ -203,6 +246,13 @@
       </article>`;
     }).join('');
     desenharProximo();
+    contarEscondidos();
+  }
+  function contarEscondidos() {
+    raiz.classList.toggle('so-falta', soFalta);
+    const n = soFalta ? new Set([...raiz.querySelectorAll('.checks li.feito input, .nivel.feito input')].map(i => i.dataset.check)).size : 0;
+    const el = document.getElementById('so-falta-n');
+    if (el) el.textContent = soFalta && n ? ` · ${n} ${n === 1 ? 'feito escondido' : 'feitos escondidos'}` : '';
   }
   function atualizarContadores() {
     document.querySelectorAll('.contador[data-ids]').forEach(el => {
@@ -371,7 +421,7 @@
         const id = `b-${b.id}-i${i + 1}`;
         const sep = temSlot && (i === 0 || b.itens[i - 1].ato !== it.ato) ? `<li class="ato-sep" aria-hidden="true">${esc(NOME_ATO[it.ato] || it.ato)}</li>` : '';
         const marca = it.slot ? `<span class="tag slot">${esc(it.slot)}</span>${it.tipo ? ` <span class="tag tipo-${it.tipo}">${it.tipo === 'alt' ? 'Alternativa' : 'Recomendado'}</span>` : ''}` : `<span class="tag">${esc(NOME_ATO[it.ato] || it.ato)}</span>`;
-        return `${sep}<li id="p-${id}" class="${it.tipo === 'alt' ? 'item-alt' : ''}"><label><input type="checkbox" data-check="${id}" ${c[id] ? 'checked' : ''}><span>${marca} <b>${esc(it.item)}</b>: ${esc(it.porque)} <small>Onde: ${esc(it.onde)}.</small></span></label></li>`;
+        return `${sep}<li id="p-${id}" class="${[it.tipo === 'alt' && 'item-alt', c[id] && 'feito'].filter(Boolean).join(' ')}"><label><input type="checkbox" data-check="${id}" ${c[id] ? 'checked' : ''}><span>${marca} <b>${esc(it.item)}</b>: ${esc(it.porque)} <small>Onde: ${esc(it.onde)}.</small></span></label></li>`;
       }).join('')}</ul>
       ${b.consumiveis ? `<div class="box"><span class="rotulo">Consumíveis</span><p style="margin:6px 0 0">${esc(b.consumiveis)}</p></div>` : ''}
       ${b.variacao ? `<div class="box"><span class="rotulo">Outro caminho</span><p style="margin:6px 0 0">${esc(b.variacao)}</p></div>` : ''}`;
@@ -384,7 +434,7 @@
     if (focar) document.getElementById('aba-' + id).focus();
   }
 
-  function tudo() { desenharProgresso(); desenharRoteiro(); desenharPerdiveis(); desenharFiltros(); desenharTrofeus(); desenharChecklists(); desenharAbas(); desenharBuild(); }
+  function tudo() { desenharProgresso(); desenharRoteiro(); desenharPerdiveis(); desenharFiltros(); desenharTrofeus(); desenharChecklists(); desenharAbas(); desenharBuild(); contarEscondidos(); }
   tudo();
 
   // ---------- platina automática ----------
@@ -405,6 +455,175 @@
     }
   }
 
+  // ---------- busca ----------
+  // Procura em tudo o que o guia tem: capítulos, passos, troféus, itens do 100%, checklists e builds.
+  // Sem acento e sem diferença de maiúscula; todas as palavras digitadas precisam aparecer.
+  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  // Os guias guardam nomes de lugares e itens em inglês, como no jogo: "lago" também acha "lake", e vice-versa.
+  const GLOSSARIO = {
+    lago: 'lake', castelo: 'castle', floresta: 'forest woods', bosque: 'woods grove', templo: 'temple', montanha: 'mountain',
+    rio: 'river', vila: 'village', aldeia: 'village', deserto: 'desert', cemiterio: 'graveyard', fortaleza: 'fortress',
+    caverna: 'cavern cave', gruta: 'grotto cave', coracao: 'heart', coracoes: 'hearts heart', peca: 'piece', pedaco: 'piece',
+    cidade: 'town city', campo: 'field', fazenda: 'ranch', gelo: 'ice', fogo: 'fire', agua: 'water', sombra: 'shadow',
+    espirito: 'spirit', poco: 'well', cratera: 'crater', garrafa: 'bottle', espada: 'sword', escudo: 'shield',
+    mascara: 'mask', fada: 'fairy', fadas: 'fairies fairy', musica: 'song', cancao: 'song', arvore: 'tree', sapo: 'frog',
+    pesca: 'fishing', peixe: 'fish', galinha: 'cucco chicken', vaca: 'cow', cavalo: 'horse', flecha: 'arrow', bomba: 'bomb',
+    botas: 'boots', luvas: 'gauntlets gloves', tunica: 'tunic', aranha: 'skulltula spider', dragao: 'dragon', torre: 'tower',
+    ponte: 'bridge', portao: 'gate', cripta: 'crypt', pantano: 'swamp', mina: 'mine', ruinas: 'ruins',
+  };
+  const ALTERNATIVAS = {};
+  Object.entries(GLOSSARIO).forEach(([pt, en]) => en.split(' ').forEach(e => {
+    (ALTERNATIVAS[pt] = ALTERNATIVAS[pt] || []).push(e);
+    (ALTERNATIVAS[e] = ALTERNATIVAS[e] || []).push(pt);
+  }));
+  const formas = p => [p, ...(ALTERNATIVAS[p] || [])];
+  function indiceBusca() {
+    const c = progresso.checks(slug), t = progresso.trofeus(slug);
+    const r = [];
+    J.roteiro.forEach((z, zi) => z.capitulos.forEach((cap, ci) => {
+      const chave = `${zi}-${ci}`, onde = `${zi + 1}.${ci + 1} ${cap.titulo}`;
+      r.push({ tipo: 'Capítulo', onde: z.titulo, titulo: `${zi + 1}.${ci + 1} ${cap.titulo}`, busca: cap.titulo, peso: 3, ir: { cap: chave } });
+      cap.passos.forEach(p => r.push({ tipo: 'Roteiro', onde, titulo: p[1], busca: `${p[1]} ${p[3] || ''}`, feito: !!c[p[0]], perd: ehPerdivel(p[2]), ir: { cap: chave, el: 'p-' + p[0] } }));
+    }));
+    if (eh100) {
+      OBJ.forEach(g => g.itens.forEach(([id, txt, cap]) => r.push({ tipo: g.extra ? 'Extra' : 'Checklist de 100%', onde: `${g.titulo}${NOME_CAP[cap] ? ' · ' + NOME_CAP[cap] : ''}`, titulo: txt, busca: `${txt} ${g.titulo} ${NOME_CAP[cap] || ''}`, feito: !!c[id], ir: { el: 'o-' + id, filtro: true } })));
+    } else {
+      J.trofeus.forEach(x => {
+        const ganho = !!t[x.id];
+        // troféu oculto não aparece na busca enquanto for spoiler
+        if (x.oculto && !ganho && !mostrarOcultos && !revelados.has(x.id)) return;
+        r.push({ tipo: 'Troféu', onde: `${GRAU[x.grau][1]} · ${NOME_ATO[x.ato] || ''}`, titulo: x.nome, sub: x.pt, busca: `${x.nome} ${x.pt} ${x.desc} ${x.dica} ${x.tags.join(' ')}`, peso: 2, feito: ganho, perd: x.tags.includes('PERDÍVEL'), ir: { el: 't-' + x.id, filtro: true } });
+      });
+      (J.checklists || []).forEach(cl => cl.itens.forEach(([id, txt]) => r.push({ tipo: 'Checklist', onde: cl.titulo, titulo: txt, busca: `${txt} ${cl.titulo}`, feito: !!c[id], ir: { el: 'p-' + id } })));
+    }
+    if (temBuilds) J.builds.forEach(b => {
+      b.niveis.forEach(x => r.push({ tipo: 'Build', onde: `${b.nome} · nível ${x.n}`, titulo: `${x.ganha}: ${x.escolha}`, busca: `${b.nome} ${x.ganha} ${x.escolha} ${x.magias.join(' ')} ${(x.opcoes || []).map(o => o.join(' ')).join(' ')}`, feito: !!c[`b-${b.id}-${x.n}`], ir: { build: b.id, el: `p-b-${b.id}-${x.n}` } }));
+      b.itens.forEach((it, i) => r.push({ tipo: 'Equipamento', onde: `${b.nome}${it.slot ? ' · ' + it.slot : ''}`, titulo: it.item, sub: it.porque, busca: `${it.item} ${b.nome} ${it.slot || ''} ${it.porque} ${it.onde}`, peso: 2, feito: !!c[`b-${b.id}-i${i + 1}`], ir: { build: b.id, el: `p-b-${b.id}-i${i + 1}` } }));
+    });
+    r.forEach(x => { x.n = norm(x.busca); x.nt = norm(x.titulo); });
+    return r;
+  }
+  // trecho do texto em volta da primeira palavra achada, com as palavras marcadas
+  function trecho(txt, palavras, max = 120) {
+    const n = norm(txt);
+    let i = Math.min(...palavras.map(p => { const k = n.indexOf(p); return k < 0 ? Infinity : k; }));
+    if (!isFinite(i)) i = 0;
+    let ini = Math.max(0, i - 40), fim = Math.min(txt.length, ini + max);
+    if (fim - ini < max) ini = Math.max(0, fim - max);
+    const pedaco = txt.slice(ini, fim), pn = norm(pedaco);
+    const marcas = new Array(pedaco.length).fill(false);
+    palavras.forEach(p => { let k = pn.indexOf(p); while (k >= 0) { for (let m = k; m < k + p.length; m++) marcas[m] = true; k = pn.indexOf(p, k + 1); } });
+    let out = '', aberto = false;
+    // a normalização tira só os acentos (um caractere vira um), então as posições batem
+    [...pedaco].forEach((ch, m) => {
+      if (marcas[m] && !aberto) { out += '<mark>'; aberto = true; }
+      if (!marcas[m] && aberto) { out += '</mark>'; aberto = false; }
+      out += esc(ch);
+    });
+    if (aberto) out += '</mark>';
+    return (ini > 0 ? '…' : '') + out + (fim < txt.length ? '…' : '');
+  }
+  const campo = document.getElementById('busca-guia');
+  const lista = document.getElementById('busca-res');
+  let achados = [], ativo = -1;
+  function buscar() {
+    const q = norm(campo.value).trim();
+    const palavras = q.split(/\s+/).filter(Boolean);
+    if (!palavras.length) { fecharBusca(); return; }
+    const todos = indiceBusca();
+    const tem = (txt, p) => formas(p).some(f => txt.includes(f));
+    achados = todos.filter(x => palavras.every(p => tem(x.n, p)))
+      .map(x => ({ x, nota: (x.peso || 1) + (palavras.every(p => tem(x.nt, p)) ? 3 : 0) + (formas(palavras[0]).some(f => x.nt.startsWith(f)) ? 2 : 0) - (x.feito ? 0.5 : 0) }))
+      .sort((a, b) => b.nota - a.nota).slice(0, 40).map(a => a.x);
+    ativo = achados.length ? 0 : -1;
+    const realce = palavras.flatMap(formas);
+    lista.innerHTML = achados.length ? achados.map((x, i) => `
+      <li role="option" id="br-${i}" data-br="${i}" aria-selected="${i === ativo}" class="${x.feito ? 'br-feito' : ''}">
+        <span class="br-tipo">${esc(x.tipo)}${x.perd ? ' <span class="carimbo-perdivel">Perdível</span>' : ''}${x.feito ? ' <span class="br-ok">✓ feito</span>' : ''}</span>
+        <span class="br-titulo">${trecho(x.titulo, realce, 110)}</span>
+        ${x.sub ? `<span class="br-sub">${trecho(x.sub, realce, 90)}</span>` : ''}
+        <span class="br-onde">${esc(x.onde)}</span>
+      </li>`).join('') + (achados.length === 40 ? '<li class="br-nada">Mostrando os 40 primeiros. Digite mais uma palavra para afinar.</li>' : '')
+      : `<li class="br-nada">Nada com “${esc(campo.value.trim())}”. Tente outra palavra, em inglês ou em português.</li>`;
+    lista.hidden = false;
+    campo.setAttribute('aria-expanded', 'true');
+    marcarAtivo();
+  }
+  function marcarAtivo() {
+    lista.querySelectorAll('[data-br]').forEach(li => li.setAttribute('aria-selected', String(+li.dataset.br === ativo)));
+    if (ativo >= 0) { campo.setAttribute('aria-activedescendant', 'br-' + ativo); const li = document.getElementById('br-' + ativo); if (li) li.scrollIntoView({ block: 'nearest' }); }
+    else campo.removeAttribute('aria-activedescendant');
+  }
+  function fecharBusca() {
+    lista.hidden = true; lista.innerHTML = ''; achados = []; ativo = -1;
+    campo.setAttribute('aria-expanded', 'false'); campo.removeAttribute('aria-activedescendant');
+  }
+  function irPara(x) {
+    fecharBusca();
+    const alvo = x.ir;
+    if (alvo.build && alvo.build !== buildAtual) selecionarBuild(alvo.build);
+    // escondido pelo filtro de troféus ou do 100%: volta para "todos"
+    if (alvo.filtro && !document.getElementById(alvo.el)) { filtro = 'todos'; desenharFiltros(); desenharTrofeus(); }
+    let el = alvo.el ? document.getElementById(alvo.el) : null;
+    const det = alvo.cap ? document.getElementById('cap-' + alvo.cap) : null;
+    if (det) det.open = true;
+    if (!el && det) el = det.querySelector('summary');
+    if (!el) return;
+    // no modo "só o que falta" o que já foi feito fica escondido: mostra só este, até o próximo desenho
+    [el, el.closest('.capitulo'), el.closest('.etapa')].forEach(n => n && n.classList.add('achado'));
+    const piscante = el.tagName === 'SUMMARY' ? el.parentElement : el;
+    el.scrollIntoView({ block: 'center', behavior: semMovimento ? 'auto' : 'smooth' });
+    piscante.classList.remove('piscar'); void piscante.offsetWidth; piscante.classList.add('piscar');
+    setTimeout(() => piscante.classList.remove('piscar'), 1700);
+    const foco = el.querySelector && el.querySelector('input, button');
+    if (foco) foco.focus({ preventScroll: true }); else campo.blur();
+  }
+  const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  campo.addEventListener('input', buscar);
+  campo.addEventListener('focus', () => { if (campo.value.trim()) buscar(); });
+  campo.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!achados.length) return;
+      e.preventDefault();
+      ativo = (ativo + (e.key === 'ArrowDown' ? 1 : -1) + achados.length) % achados.length;
+      marcarAtivo();
+    } else if (e.key === 'Enter') {
+      if (ativo >= 0 && achados[ativo]) { e.preventDefault(); irPara(achados[ativo]); }
+    } else if (e.key === 'Escape') {
+      if (!lista.hidden) { e.preventDefault(); fecharBusca(); } else if (campo.value) { campo.value = ''; } else campo.blur();
+    }
+  });
+  lista.addEventListener('mousedown', e => e.preventDefault()); // não tira o foco do campo antes do clique
+  lista.addEventListener('click', e => {
+    const li = e.target.closest('[data-br]');
+    if (li) irPara(achados[+li.dataset.br]);
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.busca')) fecharBusca(); });
+  // "/" em qualquer lugar da página leva para a busca (como em muitos sites)
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'checkbox')) return;
+    e.preventDefault();
+    campo.focus(); campo.select();
+  });
+  // no celular o índice fica lá em cima: um botão flutuante leva até a busca
+  document.body.insertAdjacentHTML('beforeend', '<button type="button" class="busca-flutuante" id="busca-flutuante" aria-label="Buscar no guia"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>');
+  document.getElementById('busca-flutuante').addEventListener('click', () => {
+    campo.scrollIntoView({ block: 'center' });
+    campo.focus({ preventScroll: true });
+  });
+
+  // ---------- só o que falta ----------
+  document.getElementById('so-falta').addEventListener('click', e => {
+    soFalta = !soFalta;
+    localStorage.setItem(PREF_FALTA, soFalta ? '1' : '0');
+    e.currentTarget.setAttribute('aria-pressed', String(soFalta));
+    filtro = soFalta ? 'faltando' : 'todos';
+    tudo();
+    aviso(soFalta ? 'Escondendo o que você já fez.' : 'Mostrando tudo de novo.', 1600);
+  });
+
   // ---------- eventos ----------
   raiz.addEventListener('click', e => {
     const b = e.target.closest('[data-trofeu]');
@@ -416,6 +635,7 @@
     }
     const cont = e.target.closest('[data-continuar]');
     if (cont) {
+      e.preventDefault();
       const det = document.querySelector(`details[data-cap="${cont.dataset.cap}"]`);
       if (det) det.open = true;
       const li = document.getElementById('p-' + cont.dataset.continuar);
@@ -489,6 +709,7 @@
         if (tp) { tp.classList.toggle('pronto', !prox); tp.innerHTML = prox ? `<span>Próximo nível</span><b>${prox.n}</b>` : '<span>Build</span><b>✓</b>'; }
       }
     }
+    contarEscondidos();
   });
 
   if (location.hash) setTimeout(() => {

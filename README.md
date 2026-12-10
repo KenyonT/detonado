@@ -51,13 +51,14 @@ Os scripts são carregados com `?v=` no endereço. Ao mudar um arquivo, aumente 
 
 1. Crie `js/jogos/<slug>.js` seguindo `baldurs-gate-3.js`: `trofeus`, `roteiro`, `checklists`, `ficha`, `cores` e `fontes`.
 2. Os nomes e descrições dos troféus ficam em inglês, exatamente como na lista oficial. A tradução vai em `pt`.
-3. Use as tags da casa: `HISTÓRIA`, `PERDÍVEL`, `FINAL`, `DIFICULDADE`, `CHEFE`, `ROMANCE`, `ACUMULATIVO`, `COMBATE` e as específicas do jogo (como `DARK URGE`).
-4. Carregue o arquivo em `index.html` e `guia.html`, antes de `conta.js`.
-5. Os IDs dos troféus e dos itens de checklist são a chave do progresso salvo. Não mude um ID depois de publicado.
+3. Um passo do roteiro ligado a um troféu com a tag `PERDÍVEL` ganha o carimbo "Perdível" sozinho. Um capítulo com `aviso` vira ponto sem volta: ganha a caixa "Última chance", com os passos perdíveis daquela zerada ainda sem marcar. Não marque nada como perdível sem fonte.
+4. Use as tags da casa: `HISTÓRIA`, `PERDÍVEL`, `FINAL`, `DIFICULDADE`, `CHEFE`, `ROMANCE`, `ACUMULATIVO`, `COMBATE` e as específicas do jogo (como `DARK URGE`).
+5. Carregue o arquivo em `index.html` e `guia.html`, antes de `conta.js`.
+6. Os IDs dos troféus e dos itens de checklist são a chave do progresso salvo. Não mude um ID depois de publicado.
    Troféus de grupos extras do PSN (DLC ou atualização, que não contam para a platina) vão em `extras: { idDoTrofeu: 'nome do grupo' }`: eles aparecem na lista, mas ficam fora da porcentagem e da platina automática.
-6. Gere a prévia de link da edição (veja "Prévia de link" abaixo).
-7. Opcional: builds do grupo num arquivo à parte (`<slug>-builds.js`, carregado só em `guia.html`, depois do guia). Ele preenche `builds` e `buildsIntro`, e a página ganha a parte "Builds do grupo", com uma aba por personagem. Os IDs `b-<personagem>-<nível>` e `b-<personagem>-i<n>` também são progresso salvo.
-8. Jogo sem troféus (guia de 100%): use `tipo: '100'` e siga `zelda-ocarina-of-time.js`. Em vez de troféus, o arquivo traz `objetivos` (grupos com `itens: [id, texto, capítulo]`), `cuidados` (o lugar dos perdíveis) e um `cap` em cada capítulo do roteiro. Os itens aparecem no checklist de 100% e também dentro do capítulo do roteiro indicado, com o mesmo check. Grupos com `extra: true` aparecem no guia, mas ficam fora da porcentagem. `antes` e `fontesNota` trocam os textos de abertura do roteiro e das fontes, e `arte: 'triforce'` troca o D20 da capa.
+7. Gere a prévia de link da edição (veja "Prévia de link" abaixo).
+8. Opcional: builds do grupo num arquivo à parte (`<slug>-builds.js`, carregado só em `guia.html`, depois do guia). Ele preenche `builds` e `buildsIntro`, e a página ganha a parte "Builds do grupo", com uma aba por personagem. Os IDs `b-<personagem>-<nível>` e `b-<personagem>-i<n>` também são progresso salvo.
+9. Jogo sem troféus (guia de 100%): use `tipo: '100'` e siga `zelda-ocarina-of-time.js`. Em vez de troféus, o arquivo traz `objetivos` (grupos com `itens: [id, texto, capítulo]`), `cuidados` (o lugar dos perdíveis) e um `cap` em cada capítulo do roteiro. Os itens aparecem no checklist de 100% e também dentro do capítulo do roteiro indicado, com o mesmo check. Grupos com `extra: true` aparecem no guia, mas ficam fora da porcentagem. `antes` e `fontesNota` trocam os textos de abertura do roteiro e das fontes, e `arte: 'triforce'` troca o D20 da capa.
 
 ## Prévia de link
 
