@@ -1,6 +1,6 @@
 // Baldur's Gate 3 — builds dos 10 companheiros recrutáveis e uma para o seu personagem.
 // A do seu personagem (Swords Bard arqueiro) segue a build da Gamestegy, consultada em 10/12/2026,
-// com os locais dos itens conferidos no bg3.wiki e sem o respec no Withers (por causa do Jack-of-all-Trades).
+// com os locais dos itens conferidos no bg3.wiki.
 // Classe e subclasse de origem, recrutamento, features por nível, magias, talentos e itens (com local)
 // conferidos no bg3.wiki em 08/12/2026. As escolhas (qual subclasse, qual talento, qual magia) são
 // recomendação da redação: builds simples, sem multiclasse, que funcionam no Tactician e no Honour Mode.
@@ -23,10 +23,10 @@
       origem: 'Personagem criado por você',
       build: 'Swords Bard arqueiro (10 Bardo / 2 Guerreiro)',
       papel: 'Arqueiro que também controla a luta com magia',
-      recruta: 'É o seu personagem: escolha Bardo na criação. Build da Gamestegy (Swords Bard Archer, nível S+), adaptada para não usar o Withers.',
+      recruta: 'É o seu personagem: escolha Bardo na criação. Build da Gamestegy (Swords Bard Archer, nível S+).',
       atributos: 'FOR 8 · DES 17 · CON 14 · INT 8 · SAB 10 · CAR 16 (bônus racial +2 DES, +1 CAR). Raças boas: Halfling Lightfoot, Duergar, Half-Elf da Floresta, Gnomo ou Githyanki. Se não for pegar o cabelo da Auntie Ethel para DES, faça DES 16 e CAR 17.',
       resumo: 'No começo é um atirador com duas Hand Crossbows. No Ato II, com o Titanstring Bow e o Sharpshooter, vira um dos maiores danos do jogo. No Ato III, Helmet of Arcane Acuity e Band of the Mystic Scoundrel deixam você atirar, subir a CD das magias e jogar Hold Person, Hypnotic Pattern ou Confusion no mesmo turno.',
-      aviso: 'A build original manda refazer o personagem no Withers no nível 7 para começar como Guerreiro. O troféu Jack-of-all-Trades exige multiclasse sem pedir mudança ao Withers, e o roteiro manda não usar o respec em quem entra na conta das 12 classes (este personagem entra, com Bardo e Guerreiro). Aqui o Guerreiro entra como multiclasse normal no nível 7: você perde só a proficiência em teste de resistência de CON e a armadura pesada, que a build não usa.',
+      aviso: 'No nível 7 a build refaz o personagem no Withers (100 de ouro). Para o troféu Jack-of-all-Trades, isso só é problema se este for o personagem que vai fazer as 12 classes: nesse caso, pule o respec e pegue Guerreiro como multiclasse normal no nível 7. O resultado é quase igual; você perde só a proficiência em teste de resistência de CON e a armadura pesada.',
       niveis: [
         N(1, 'Bardo 1. Bardic Inspiration.', 'Truques: Vicious Mockery e Friends. Perícias: Sleight of Hand e as de Carisma (Persuasion, Deception, Intimidation, Performance). Antecedente bom: Charlatan, para ser quem abre fechaduras e desarma armadilhas.', ['Healing Word', 'Dissonant Whispers', 'Faerie Fire', 'Longstrider']),
         N(2, 'Bardo 2. Jack of All Trades e Song of Rest (um descanso curto a mais).', 'Use duas Hand Crossbow +1: o ataque da mão secundária ocupa a ação bônus.', ['Feather Fall']),
@@ -34,7 +34,7 @@
         N(4, 'Bardo 4. Talento e um truque.', 'Talento: Sharpshooter (+10 de dano, −5 no acerto; desligue no livro de magias se o acerto cair abaixo de uns 70%). Truque: Light ou Minor Illusion.', ['Blindness']),
         N(5, 'Bardo 5. Font of Inspiration (inspiração volta no descanso curto) e inspiração d8.', 'Glyph of Warding no modo Sleep põe grupos para dormir sem limite de vida.', ['Glyph of Warding']),
         N(6, 'Bardo 6. Extra Attack e Countercharm.', 'Com Extra Attack e Slashing Flourish, dá para acertar 4 alvos num turno. Troque Faerie Fire por Hold Person.', ['Hypnotic Pattern', 'Hold Person (troca)']),
-        N(7, 'Guerreiro 1 (multiclasse). Fighting Style e Second Wind; armas marciais, como o arco longo.', 'Fighting Style: Archery (+2 no acerto à distância, compensa o Sharpshooter). Sem respec no Withers: veja o aviso acima.', []),
+        N(7, 'Respec no Withers: Guerreiro 1 e depois Bardo 1 a 6. Começar como Guerreiro dá proficiência em teste de resistência de CON (ajuda a manter a concentração), todas as armas e armaduras, Second Wind e um Fighting Style.', 'Fighting Style: Archery (+2 no acerto à distância, compensa o Sharpshooter). Repita os atributos da criação e refaça os níveis de Bardo com as mesmas escolhas. Se este personagem for fazer as 12 classes do Jack-of-all-Trades, não faça o respec: pegue Guerreiro 1 como multiclasse.', []),
         N(8, 'Guerreiro 2. Action Surge: uma ação a mais por descanso curto.', 'Abra a luta com Action Surge: mais dois ataques, ou ataque e magia.', []),
         N(9, 'Bardo 7. Magias de 4º círculo.', 'Troque Cloud of Daggers por Fear.', ['Confusion', 'Fear (troca)']),
         N(10, 'Bardo 8. Talento.', 'Ability Improvement: +2 DES. Magia: Greater Invisibility (ou Freedom of Movement).', ['Greater Invisibility']),
