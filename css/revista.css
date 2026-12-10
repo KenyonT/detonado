@@ -958,21 +958,44 @@ html.chegou-revista body { animation: rev-chega .45s ease-out both; }
 .busca-flutuante { display: none; }
 
 .so-falta-btn {
-  display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; cursor: pointer;
-  font: 700 13px var(--fonte-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--tinta);
-  background: #fff; border: 3px solid var(--tinta); padding: 8px 10px; box-shadow: 3px 3px 0 var(--tinta);
+  /* um post-it amarelo colado com fita no índice; ligado, leva um carimbo vermelho */
+  position: relative; display: grid; gap: 3px; width: 100%; text-align: left; cursor: pointer; color: var(--tinta);
+  margin-top: 14px; padding: 16px 14px 12px; border: 0; transform: rotate(-1.5deg);
+  background: linear-gradient(170deg, #fff4a3 0%, #ffe95c 100%);
+  box-shadow: 0 1px 0 rgba(0,0,0,.08), 3px 6px 0 -1px rgba(20,18,16,.22), 0 14px 14px -10px rgba(20,18,16,.35);
+  transition: transform .18s ease;
 }
-.so-falta-btn small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 11px; }
-.so-falta-btn .sf-caixa { flex: none; width: 18px; height: 18px; border: 2.5px solid var(--tinta); background: #fff; display: grid; place-items: center; }
-.so-falta-btn[aria-pressed="true"] { background: var(--amarelo); }
-.so-falta-btn[aria-pressed="true"] .sf-caixa::after { content: '✕'; font: 700 13px/1 var(--fonte-mono); }
-.so-falta-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--tinta); }
-.so-falta-btn:focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; }
+.so-falta-btn::before { /* a fita adesiva */
+  content: ''; position: absolute; left: 50%; top: -9px; width: 74px; height: 20px; transform: translateX(-50%) rotate(3deg);
+  background: rgba(255,255,255,.55); border-left: 2px dotted rgba(0,0,0,.08); border-right: 2px dotted rgba(0,0,0,.08);
+  box-shadow: 0 1px 2px rgba(0,0,0,.12);
+}
+.so-falta-btn:hover { transform: rotate(-.5deg) translateY(-1px); }
+.so-falta-btn:active { transform: rotate(-1deg) translateY(1px); }
+.so-falta-btn:focus-visible { outline: 3px solid var(--magenta); outline-offset: 4px; }
+.sf-kicker { font: 700 10px var(--fonte-mono); letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.sf-titulo { font-family: var(--fonte-titulo); font-size: 26px; line-height: 1; text-transform: uppercase; letter-spacing: .01em; }
+.sf-conta { font-family: var(--fonte-texto); font-size: 14px; }
+.sf-conta b { font-family: var(--fonte-titulo); font-weight: 400; font-size: 22px; color: var(--magenta); vertical-align: -2px; }
+.sf-dica { font: 11px var(--fonte-mono); line-height: 1.35; border-top: 1.5px dashed rgba(20,18,16,.35); padding-top: 6px; margin-top: 3px; }
+.sf-carimbo {
+  position: absolute; right: -8px; top: -14px; font-family: var(--fonte-titulo); font-size: 16px; background: rgba(255,244,163,.85); text-transform: uppercase; letter-spacing: .06em;
+  color: var(--vermelho); border: 3px solid var(--vermelho); padding: 3px 7px 2px; transform: rotate(12deg) scale(2.2); opacity: 0;
+  transition: transform .3s cubic-bezier(.2, 1.6, .4, 1), opacity .15s;
+  -webkit-mask-image: radial-gradient(circle at 35% 45%, #000 55%, rgba(0,0,0,.75) 56%); mask-image: radial-gradient(circle at 35% 45%, #000 55%, rgba(0,0,0,.75) 56%);
+  pointer-events: none;
+}
+.so-falta-btn[aria-pressed="true"] .sf-carimbo { transform: rotate(12deg) scale(1); opacity: .92; }
+.so-falta-btn[aria-pressed="true"] .sf-kicker { color: var(--vermelho); opacity: 1; }
 /* modo "só o que falta": o que foi marcado até o último desenho some; o que a busca achou continua à vista */
 #guia.so-falta .checks li.feito:not(.achado),
 #guia.so-falta .nivel.feito:not(.achado),
 #guia.so-falta .capitulo.completo:not(.achado),
 #guia.so-falta .etapa.completa:not(.achado) { display: none; }
+/* o passo marcado com o modo ligado: fica riscado um instante, depois encolhe e some */
+#guia.so-falta .checks li.sumindo, #guia.so-falta .nivel.sumindo { animation: sumir .32s ease-in forwards; overflow: hidden; }
+@keyframes sumir { from { opacity: 1; max-height: 260px; } to { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; transform: translateX(24px); } }
+@media (prefers-reduced-motion: reduce) { #guia.so-falta .checks li.sumindo, #guia.so-falta .nivel.sumindo { animation-duration: .01s; } }
 .trofeu.piscar, .capitulo.piscar > summary, .box.piscar { animation: piscar 1.6s ease-out; }
 
 /* perdíveis: carimbo no passo e "última chance" no ponto sem volta */
@@ -1015,9 +1038,9 @@ html.chegou-revista body { animation: rev-chega .45s ease-out both; }
 .proximo-alerta .carimbo-chance { font-size: 18px; background-color: #fff; }
 
 @media (max-width: 900px) {
-  .ferramentas-guia { width: 100%; grid-template-columns: minmax(0, 1fr) auto; }
-  .so-falta-btn { width: auto; }
-  .so-falta-btn small { display: none; }
+  .ferramentas-guia { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); align-items: start; gap: 14px 22px; }
+  .so-falta-btn { margin-top: 0; }
+  .sf-carimbo { right: 14px; top: 14px; font-size: 18px; }
   .busca-res { width: calc(100vw - 24px); }
   .busca-flutuante {
     display: grid; place-items: center; position: fixed; right: 14px; bottom: 14px; z-index: 25; width: 52px; height: 52px;

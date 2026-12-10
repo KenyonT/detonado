@@ -101,7 +101,11 @@
             <ul id="busca-res" class="busca-res" role="listbox" aria-label="Resultados" hidden></ul>
           </div>
           <button type="button" class="so-falta-btn" id="so-falta" aria-pressed="${soFalta}">
-            <span class="sf-caixa" aria-hidden="true"></span><span>Só o que falta<small id="so-falta-n"></small></span>
+            <span class="sf-kicker">Esconder os feitos</span>
+            <span class="sf-titulo">Só o que falta</span>
+            <span class="sf-conta" id="so-falta-conta"></span>
+            <span class="sf-dica" id="so-falta-n"></span>
+            <span class="sf-carimbo" aria-hidden="true">Ligado</span>
           </button>
         </div>
         <strong>Nesta matéria</strong>
@@ -248,11 +252,59 @@
     desenharProximo();
     contarEscondidos();
   }
+  // passos do roteiro principal (sem as zeradas extras), para o "faltam N de M" do botão
+  const IDS_ROTEIRO = [...new Set(J.roteiro.filter(z => !z.extra).flatMap(z => passosDa(z).map(p => p[0])))];
   function contarEscondidos() {
     raiz.classList.toggle('so-falta', soFalta);
-    const n = soFalta ? new Set([...raiz.querySelectorAll('.checks li.feito input, .nivel.feito input')].map(i => i.dataset.check)).size : 0;
+    const c = progresso.checks(slug);
+    const faltam = IDS_ROTEIRO.filter(id => !c[id]).length;
+    const conta = document.getElementById('so-falta-conta');
+    if (conta) conta.innerHTML = faltam ? `Faltam <b>${faltam}</b> de ${IDS_ROTEIRO.length} passos` : `<b>✓</b> Roteiro completo`;
+    const n = new Set([...raiz.querySelectorAll('.checks li.feito input, .nivel.feito input')].map(i => i.dataset.check)).size;
     const el = document.getElementById('so-falta-n');
-    if (el) el.textContent = soFalta && n ? ` · ${n} ${n === 1 ? 'feito escondido' : 'feitos escondidos'}` : '';
+    if (el) el.textContent = soFalta ? (n ? `${n} ${n === 1 ? 'feito escondido' : 'feitos escondidos'} · toque para ver tudo` : 'Nada escondido ainda · toque para desligar') : 'Toque para esconder o que já fez';
+  }
+  // Marcou com o modo ligado: o passo some depois de um instante (dá para ver o risco), e o capítulo fecha se acabou.
+  function sumirFeito(id, marcou) {
+    const lis = [...raiz.querySelectorAll(`[data-check="${CSS.escape(id)}"]`)].map(i => i.closest('li')).filter(Boolean);
+    if (!marcou) {
+      lis.forEach(li => { clearTimeout(li._sumir); li.classList.remove('feito', 'sumindo'); fecharContainers(li); });
+      contarEscondidos();
+      return;
+    }
+    if (!soFalta) { lis.forEach(li => { li.classList.add('feito'); fecharContainers(li); }); contarEscondidos(); return; }
+    lis.forEach(li => {
+      clearTimeout(li._sumir);
+      li._sumir = setTimeout(() => {
+        if (!li.querySelector('input').checked) return;
+        // o foco não pode sumir junto: passa para o próximo passo à vista
+        const tinhaFoco = li.contains(document.activeElement);
+        li.classList.add('sumindo');
+        setTimeout(() => {
+          if (!li.querySelector('input').checked) { li.classList.remove('sumindo'); return; }
+          const prox = tinhaFoco && proximoVisivel(li);
+          li.classList.remove('sumindo', 'achado');
+          li.classList.add('feito');
+          fecharContainers(li);
+          if (tinhaFoco) (prox || li.closest('.capitulo')?.querySelector('summary') || document.getElementById('so-falta')).focus({ preventScroll: true });
+          contarEscondidos();
+        }, 320);
+      }, 650);
+    });
+  }
+  function proximoVisivel(li) {
+    const todos = [...raiz.querySelectorAll('#etapas input[data-check], #lista-checklists input[data-check], #lista-cem input[data-check], #painel-build input[data-check]')];
+    const i = todos.indexOf(li.querySelector('input'));
+    return todos.slice(i + 1).find(x => x.offsetParent !== null && !x.closest('li.sumindo')) || null;
+  }
+  // capítulo e zerada viram "completos" quando todos os passos estão marcados (no modo ligado, somem)
+  function fecharContainers(li) {
+    const c = progresso.checks(slug);
+    const tudoFeito = el => [...el.querySelectorAll('input[data-check]')].every(x => c[x.dataset.check]);
+    const cap = li.closest('.capitulo');
+    if (cap) { cap.classList.toggle('completo', tudoFeito(cap)); if (!cap.classList.contains('completo')) cap.classList.remove('achado'); }
+    const zona = li.closest('.etapa');
+    if (zona) zona.classList.toggle('completa', tudoFeito(zona));
   }
   function atualizarContadores() {
     document.querySelectorAll('.contador[data-ids]').forEach(el => {
@@ -677,6 +729,7 @@
       // O mesmo item pode aparecer no roteiro e no checklist: mantém as duas caixas iguais.
       document.querySelectorAll(`[data-check="${CSS.escape(ch.dataset.check)}"]`).forEach(x => { x.checked = ch.checked; });
       progresso.alternarCheck(slug, ch.dataset.check, ch.checked);
+      sumirFeito(ch.dataset.check, ch.checked);
     }
   });
   // Setas do teclado trocam de personagem nas abas.
@@ -699,8 +752,6 @@
       atualizarContadores();
       // Marca de nível nas builds: atualiza destaque do "próximo nível" sem perder o foco.
       if (ativo.startsWith('b-')) {
-        const li = document.activeElement.closest('.nivel');
-        if (li) li.classList.toggle('feito', document.activeElement.checked);
         const b = J.builds.find(x => x.id === buildAtual);
         const prox = b && b.niveis.find(x => !progresso.checks(slug)[`b-${b.id}-${x.n}`]);
         document.querySelectorAll('.nivel.agora').forEach(el => el.classList.remove('agora'));
