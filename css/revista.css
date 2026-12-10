@@ -880,3 +880,47 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 .sons-botao { display: inline-flex; align-items: center; gap: 6px; margin: -10px 0 22px; padding: 6px 12px; border: 2px solid var(--tinta); background: var(--papel, #fff); font: 700 12px/1 var(--fonte-mono); text-transform: uppercase; letter-spacing: .06em; cursor: pointer; box-shadow: 3px 3px 0 var(--tinta); }
 .sons-botao[aria-pressed="false"] { opacity: .65; box-shadow: none; }
 .sons-botao:hover, .sons-botao:focus-visible { background: #ffd400; }
+
+/* ---------- Revista abrindo (index → guia) ---------- */
+.revista-palco { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.revista-fundo { position: absolute; inset: 0; background: rgba(20,18,16,.55); opacity: 0; }
+.revista { position: fixed; transform-origin: left center; perspective: 2400px; }
+.rev-folha { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; z-index: 2; }
+.rev-frente, .rev-verso { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rev-frente .capa-principal { width: 100%; height: 100%; aspect-ratio: auto; box-shadow: none; }
+.rev-verso { transform: rotateY(180deg); }
+/* as páginas de dentro: papel, com a dobra da lombada sombreada */
+.rev-pagina { position: absolute; inset: 0; overflow: hidden; container-type: inline-size; color: var(--tinta);
+  background: linear-gradient(90deg, rgba(0,0,0,.22), rgba(0,0,0,.05) 4%, transparent 9%), var(--papel);
+  border: 4px solid var(--tinta); border-left-width: 2px; padding: 6cqw 7cqw 6cqw 9cqw; display: flex; flex-direction: column; }
+.rev-verso.rev-pagina { background: linear-gradient(270deg, rgba(0,0,0,.22), rgba(0,0,0,.05) 4%, transparent 9%), var(--papel); border-left-width: 4px; border-right-width: 2px; padding: 6cqw 9cqw 6cqw 7cqw; }
+.rev-sombra { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.15) 60%, rgba(0,0,0,0)); pointer-events: none; }
+.rev-cabeca { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; padding-bottom: 2cqw; border-bottom: .8cqw solid var(--tinta); font: 700 2.6cqw/1 var(--fonte-mono); text-transform: uppercase; }
+.rev-cabeca b { font-family: var(--fonte-titulo); font-weight: 400; font-size: 5cqw; letter-spacing: .02em; color: var(--magenta); }
+.rev-kicker { margin: 5cqw 0 0; align-self: flex-start; background: var(--tinta); color: var(--amarelo); padding: 1cqw 2cqw; font: 700 3cqw/1 var(--fonte-mono); text-transform: uppercase; letter-spacing: .1em; }
+.rev-titulo { margin: 2.5cqw 0 3cqw; font-family: var(--fonte-titulo); font-weight: 400; font-size: 9cqw; line-height: .95; text-transform: uppercase; }
+.rev-indice { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2cqw; counter-reset: ind; }
+.rev-indice li { display: flex; align-items: baseline; gap: 1.5cqw; font-family: var(--fonte-texto); font-size: 3.7cqw; line-height: 1.2; }
+.rev-indice li span { flex: 0 1 auto; }
+.rev-indice li i { flex: 1; min-width: 3cqw; border-bottom: .5cqw dotted var(--tinta); transform: translateY(-1cqw); }
+.rev-indice li b { font: 700 3.6cqw/1 var(--fonte-mono); color: var(--magenta); }
+.rev-carta { margin: auto 0 0; padding-top: 3cqw; border-top: .5cqw solid var(--tinta); font-family: var(--fonte-texto); font-size: 3.2cqw; line-height: 1.35; }
+.rev-num { position: absolute; right: 5cqw; bottom: 3cqw; font: 700 3cqw/1 var(--fonte-mono); }
+.rev-num.esq { right: auto; left: 5cqw; }
+/* o anúncio no verso da capa */
+.rev-anuncio { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4cqw; padding: 8cqw 7cqw;
+  background: repeating-conic-gradient(from 0deg at 50% 45%, var(--amarelo) 0 10deg, #ffe45c 10deg 20deg); border: 1cqw solid var(--tinta); box-shadow: 1.5cqw 1.5cqw 0 var(--tinta); text-align: center; }
+.rev-anuncio b { font-family: var(--fonte-titulo); font-weight: 400; font-size: 15cqw; line-height: .9; text-transform: uppercase; color: var(--cor); -webkit-text-stroke: .5cqw var(--tinta); paint-order: stroke fill; text-shadow: 1cqw 1cqw 0 var(--tinta); }
+.rev-anuncio p { margin: 0; font: 700 4.6cqw/1.2 var(--fonte-mono); text-transform: uppercase; }
+.rev-anuncio p s { opacity: .6; }
+.rev-anuncio p strong { display: inline-block; background: var(--magenta); color: #fff; padding: .5cqw 2cqw; transform: rotate(-3deg); font-size: 6cqw; }
+.rev-anuncio small { font-family: var(--fonte-texto); font-size: 3.4cqw; line-height: 1.3; }
+.rev-anuncio-selo { position: absolute; top: -3cqw; right: -3cqw; width: 22cqw; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--magenta); color: #fff; border: .8cqw solid var(--tinta); font: 700 3.6cqw/1 var(--fonte-mono); text-transform: uppercase; transform: rotate(14deg); }
+/* chegando no guia depois de abrir a revista: a página aparece saindo do papel */
+html.chegou-revista body { animation: rev-chega .45s ease-out both; }
+@keyframes rev-chega { from { opacity: 0; } to { opacity: 1; } }
+.rev-numeros { display: flex; gap: 2.5cqw; margin-top: 6cqw; }
+.rev-numeros div { flex: 1; display: grid; gap: 1cqw; padding: 2.5cqw 2cqw; border: .6cqw solid var(--tinta); background: #fff; box-shadow: 1cqw 1cqw 0 var(--tinta); text-align: center; }
+.rev-numeros div:nth-child(2) { background: var(--amarelo); }
+.rev-numeros b { font-family: var(--fonte-titulo); font-weight: 400; font-size: 10cqw; line-height: .9; color: var(--magenta); }
+.rev-numeros span { font: 700 2.6cqw/1.15 var(--fonte-mono); text-transform: uppercase; }

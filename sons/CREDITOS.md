@@ -19,3 +19,5 @@ Foram recortadas, niveladas e convertidas para MP3 mono de 96 kbps.
 | `tv-liga.mp3` | a TV de tubo liga | Fission9, *CRT TV Switches On* (freesound.org/s/693860) |
 | `tv-desliga.mp3` | a TV fica sem sinal | Fission9, *CRT TV Switches On* (freesound.org/s/693860) |
 | `check.mp3` | marcar um passo | jakobhandersen, *pencil_check_mark_2* (freesound.org/s/181056) |
+| `revista-abre.mp3` | a capa da revista vira (página inicial) | werrie.f_, *Magazine opening* (freesound.org/s/594514) |
+| `pagina.mp3` | o zoom entra na página do guia | LilMati, *Page Turn 04* (freesound.org/s/397551) |

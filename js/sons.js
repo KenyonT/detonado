@@ -5,7 +5,9 @@
 // Liga/desliga fica salvo em localStorage ('detonado-sons'); o padrão é ligado.
 (function () {
   const CHAVE = 'detonado-sons';
-  const ARQUIVOS = ['puxar', 'caixa-abre', 'caixa-fecha', 'fita-sai', 'selo', 'plastico', 'engolir', 'ejetar',
+  // cada página diz no <script data-sons="..."> quais sons usa; sem isso, baixa os das fitas
+  const pedido = document.currentScript && document.currentScript.dataset.sons;
+  const ARQUIVOS = pedido ? pedido.split(',').map(x => x.trim()).filter(Boolean) : ['puxar', 'caixa-abre', 'caixa-fecha', 'fita-sai', 'selo', 'plastico', 'engolir', 'ejetar',
     'botao', 'play', 'bobina', 'tv-liga', 'tv-desliga', 'check'];
   let ctx = null, mestre = null;
   let ligado = localStorage.getItem(CHAVE) !== 'off';
@@ -16,7 +18,7 @@
   function baixar() {
     ARQUIVOS.forEach(n => {
       if (brutos[n]) return;
-      brutos[n] = fetch(`sons/${n}.mp3?v=1`).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+      brutos[n] = fetch(`sons/${n}.mp3?v=2`).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
     });
   }
   function decodificar() {
@@ -99,6 +101,9 @@
     check(marcou) { tocar('check', marcou ? { vol: .9 } : { vol: .5, vel: .85 }); },
     // fita completa: o "certo" do último passo e o botão do aparelho
     completa() { tocar('check'); tocar('play', { atraso: .35, vel: .9 }); },
+    // a revista abre (capa virando e batendo na mesa) e uma página vira
+    revista() { tocar('revista-abre', { varia: .02 }); },
+    pagina() { tocar('pagina', { vol: .8, varia: .05 }); },
     // filtros e botões pequenos
     toque() { tocar('botao', { vol: .45, vel: 1.15 }); },
 

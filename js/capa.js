@@ -89,6 +89,93 @@
     }
   }
 
+  // ---------- abrir a revista ----------
+  // Clicar na capa: a revista sai da banca, a capa vira na lombada (como uma página de verdade) e mostra o miolo:
+  // à esquerda o verso da capa (um anúncio, como nas revistas da época), à direita o "Nesta edição".
+  // Depois a página aproxima e vira o guia. Com menos movimento pedido, o link abre direto.
+  const som = window.DetonadoSons || { revista() {}, pagina() {} };
+  let abrindo = false;
+  const pag = n => String(n).padStart(2, '0');
+  function miolo(d) {
+    const itens = [
+      ...(d.roteiro || []).map(r => r.titulo),
+      ...(d.checklists || []).slice(0, 4).map(c => `Checklist: ${c.titulo}`),
+      d.tipo === 'platina' ? `Os ${naPlatina(d)} troféus, um por um` : `Os ${naPlatina(d)} itens do 100%`,
+    ].slice(0, 7);
+    return `<div class="rev-cabeca"><b>DETONADO</b><span>Nº ${pag(d.edicao)} · ${esc(d.plataforma)}</span><span>p. 3</span></div>
+      <p class="rev-kicker">Nesta edição</p>
+      <h2 class="rev-titulo">${esc(d.titulo)}</h2>
+      <ol class="rev-indice">${itens.map((t, i) => `<li><span>${esc(t)}</span><i></i><b>${pag(4 + i * 6)}</b></li>`).join('')}</ol>
+      ${(d.capaLinhas || []).length ? `<div class="rev-numeros">${d.capaLinhas.map(([n, t]) => `<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join('')}</div>` : ''}
+      <p class="rev-carta"><b>Carta ao leitor.</b> ${esc(d.chamada)}</p>
+      <span class="rev-num">3</span>`;
+  }
+  function verso(d) {
+    return `<div class="rev-anuncio" style="--cor:${d.cores.a}">
+        <span class="rev-anuncio-selo">Promoção!</span>
+        <b>Assine o<br>Detonado</b>
+        <p>12 edições por <s>R$ 59,90</s> <strong>R$ 0,00</strong></p>
+        <small>Guias de platina e 100% na sua casa. Ligue já: 0800-DETONA</small>
+      </div><span class="rev-num esq">2</span>`;
+  }
+  async function abrirRevista(e) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || capa.dataset.arrastou) return;
+    if (semMovimento.matches || !capa.animate) return;
+    e.preventDefault();
+    if (abrindo || trocando) return;
+    abrindo = true;
+    const d = jogos[atual], url = capa.href;
+    const r = capa.getBoundingClientRect(), w = r.width, h = r.height;
+    const palco = document.createElement('div');
+    palco.className = 'revista-palco';
+    palco.innerHTML = `<div class="revista-fundo"></div>
+      <div class="revista" style="left:${r.left}px;top:${r.top}px;width:${w}px;height:${h}px">
+        <div class="rev-pagina rev-dir">${miolo(d)}<span class="rev-sombra"></span></div>
+        <div class="rev-folha"><div class="rev-frente"></div><div class="rev-verso rev-pagina">${verso(d)}</div></div>
+      </div>`;
+    const frente = capa.cloneNode(true);
+    frente.removeAttribute('id'); frente.removeAttribute('href'); frente.setAttribute('aria-hidden', 'true');
+    palco.querySelector('.rev-frente').appendChild(frente);
+    document.body.appendChild(palco);
+    capa.style.visibility = 'hidden';
+    const rev = palco.querySelector('.revista'), folha = palco.querySelector('.rev-folha');
+    const anim = (el, q, ms, x) => el.animate(q, { duration: ms, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards', ...x }).finished;
+
+    // aberta, a lombada fica no meio da tela e a página dupla cabe nela
+    const esc2 = Math.min(1.25, (innerWidth - 24) / (2 * w), (innerHeight - 48) / h);
+    const dx = innerWidth / 2 - r.left, dy = innerHeight / 2 - (r.top + h / 2);
+    const aberta = `translate(${dx}px, ${dy}px) scale(${esc2})`;
+    anim(palco.querySelector('.revista-fundo'), [{ opacity: 0 }, { opacity: 1 }], 500);
+    // 1. sai da banca
+    await anim(rev, [{ transform: 'translate(0, 0) scale(1)' }, { transform: 'translate(0, -8px) scale(1.03)' }], 180);
+    // 2. a capa vira enquanto a revista vai para o meio
+    setTimeout(() => som.revista(), 420);
+    anim(rev, [{ transform: 'translate(0, -8px) scale(1.03)' }, { transform: aberta }], 950);
+    anim(palco.querySelector('.rev-sombra'), [{ opacity: .55 }, { opacity: .35, offset: .5 }, { opacity: 0 }], 950);
+    await anim(folha, [
+      { transform: 'rotateY(0deg)' },
+      { transform: 'rotateY(-95deg)', offset: .55 },
+      { transform: 'rotateY(-180deg)' },
+    ], 950);
+    // 3. um tempo para ler o "Nesta edição"
+    await new Promise(ok => setTimeout(ok, 650));
+    // 4. a página da direita aproxima até encher a tela, e o papel vira a página do guia
+    som.pagina();
+    const zoom = Math.max(innerWidth / (w * esc2), innerHeight / (h * esc2)) * 1.15;
+    sessionStorage.setItem('detonado-abriu', '1');
+    anim(palco.querySelector('.revista-fundo'), [{ background: 'rgba(20,18,16,.55)' }, { background: 'var(--papel)' }], 520);
+    await anim(rev, [{ transform: aberta }, { transform: `translate(${dx - (w / 2) * esc2 * zoom}px, ${dy}px) scale(${esc2 * zoom})`, opacity: 1, offset: .8 }, { transform: `translate(${dx - (w / 2) * esc2 * zoom}px, ${dy}px) scale(${esc2 * zoom})`, opacity: 0 }], 620, { easing: 'cubic-bezier(.6,0,.4,1)' });
+    location.href = url;
+  }
+  capa.addEventListener('click', abrirRevista);
+  // voltando pelo botão do navegador (página guardada em cache): a capa volta ao normal
+  addEventListener('pageshow', ev => {
+    if (!ev.persisted) return;
+    document.querySelectorAll('.revista-palco').forEach(x => x.remove());
+    capa.style.visibility = '';
+    abrindo = false;
+  });
+
   // sumário
   // Em ordem de edição, para o número da lista bater com o da edição.
   document.getElementById('sumario').innerHTML = [...jogos].reverse().map(j => `
