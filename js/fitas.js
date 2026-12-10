@@ -1,28 +1,33 @@
 // DETONADO — Fitas: coleções de um jogo (Heart Pieces, tieflings para salvar...) em fitas de vídeo VHS.
-// Cada cena pode ter um vídeo (YouTube ou arquivo .mp4), que passa na TV do topo.
+// A estante mostra as caixinhas. Ao escolher uma, a caixa abre e a fita entra no videocassete.
+// Cada cena pode ter um vídeo (YouTube ou arquivo .mp4), que passa na TV.
 // Cada fita marca o progresso no mesmo lugar do guia do jogo, então o check vale nos dois.
 (function () {
-  const { progresso, esc, cabecalho, rodape } = window.Detonado;
+  const { progresso, esc, arte, cabecalho, rodape } = window.Detonado;
   cabecalho();
   rodape();
 
   const FITAS = window.DETONADO_FITAS || [];
   const JOGOS = window.DETONADO_JOGOS || {};
   const raiz = document.getElementById('fitas');
-  const PREF = 'detonado-pref-fita';
+  const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let filtro = 'todas';
-  let cena = null; // id da cena que está passando na TV
-  let atual = (FITAS.find(f => f.id === new URLSearchParams(location.search).get('fita'))
-    || FITAS.find(f => f.id === localStorage.getItem(PREF)) || FITAS[0] || {}).id;
+  let cena = null;      // id da cena que está passando na TV ('fita' = a fita inteira)
+  let animando = false;
+  // Só entra fita no aparelho sozinha quando o endereço pede (?fita=). Senão, o leitor escolhe na estante.
+  let atual = (FITAS.find(f => f.id === new URLSearchParams(location.search).get('fita')) || {}).id || null;
 
   const idsDe = f => f.grupos.flatMap(g => g.itens.map(i => i.id));
   const feitos = (f, ids) => { const c = progresso.checks(f.jogo); return ids.filter(id => c[id]).length; };
   const dois = n => String(n).padStart(2, '0');
+  const fitaAtual = () => FITAS.find(x => x.id === atual);
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const animar = (el, quadros, ms, extra) => el.animate(quadros, { duration: ms, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards', ...extra }).finished;
 
   // A fita: o rolo da esquerda esvazia e o da direita enche conforme o progresso.
-  function k7(f, grande) {
+  function k7(f) {
     const ids = idsDe(f), p = ids.length ? feitos(f, ids) / ids.length : 0;
-    return `<div class="k7${grande ? ' k7-grande' : ''}" style="--k7a:${f.cores.a};--k7b:${f.cores.b};--p:${p.toFixed(3)}" aria-hidden="true">
+    return `<div class="k7" style="--k7a:${f.cores.a};--k7b:${f.cores.b};--p:${p.toFixed(3)}" aria-hidden="true">
       <span class="k7-parafuso p1"></span><span class="k7-parafuso p2"></span><span class="k7-parafuso p3"></span><span class="k7-parafuso p4"></span>
       <div class="k7-etiqueta">
         <span class="k7-lado">VHS</span>
@@ -35,17 +40,29 @@
     </div>`;
   }
 
-  function prateleira() {
-    return FITAS.map(f => {
-      const ids = idsDe(f), n = feitos(f, ids);
-      return `<a class="estojo${f.id === atual ? ' na-vez' : ''}" href="?fita=${esc(f.id)}" data-fita="${esc(f.id)}" ${f.id === atual ? 'aria-current="true"' : ''}>
-        ${k7(f)}
-        <span class="estojo-txt"><b>${esc(f.titulo)}</b> <span>${esc(f.subtitulo)}</span> <span class="contador">${n}/${ids.length}</span></span>
-      </a>`;
-    }).join('');
+  // A caixinha: capa com o nome na frente; dentro, a fita deitada de lado.
+  function caixa(f) {
+    const ids = idsDe(f), n = feitos(f, ids);
+    const J = JOGOS[f.jogo] || {};
+    const tocando = f.id === atual;
+    return `<button type="button" class="vhs-caixa${tocando ? ' vazia' : ''}" data-fita="${esc(f.id)}" style="--a:${f.cores.a};--b:${f.cores.b}"
+        aria-label="${esc(f.titulo)}, ${esc(f.subtitulo)}: ${n} de ${ids.length}${tocando ? '. Está no videocassete' : ''}">
+      <span class="caixa-fundo" aria-hidden="true"><span class="caixa-fita">${k7(f)}</span></span>
+      <span class="caixa-capa" aria-hidden="true">
+        <span class="vhs-frente">
+          <span class="vhs-topo"><b>VHS</b><span>Detonado Vídeo</span></span>
+          <span class="vhs-jogo">${esc(f.subtitulo)}</span>
+          <span class="vhs-titulo">${esc(f.titulo)}</span>
+          <span class="vhs-arte">${J.cores ? arte(J, f.cores.b) : ''}</span>
+          <span class="vhs-pe"><span>${ids.length} cenas</span><span>Livre</span></span>
+          <span class="vhs-selo">${tocando ? 'No vídeo' : `${n}/${ids.length}`}</span>
+        </span>
+        <span class="vhs-verso"></span>
+      </span>
+    </button>`;
   }
 
-  function faixa(f, it, n, c) {
+  function faixa(it, n, c) {
     const feito = !!c[it.id];
     if (filtro === 'faltando' && feito) return '';
     return `<li id="f-${esc(it.id)}" class="${feito ? 'feito' : ''}">
@@ -62,30 +79,39 @@
     </li>`;
   }
 
-  // Endereço do vídeo: YouTube (com tempo de início, ?t=90) ou um arquivo de vídeo do próprio site.
-  function tela(it) {
+  // O que a TV mostra: chiado sem fita, tela azul de PLAY com fita parada, ou o vídeo da cena.
+  function tela(f, it) {
+    if (!f) return `<div class="tv-chiado"><b>Sem sinal</b><span>Escolha uma fita na estante.</span></div>`;
     const v = it && it.video;
-    if (!v) return `<div class="tv-chiado"><b>Sem sinal</b><span>${it ? 'O vídeo desta cena ainda não foi gravado.' : 'Escolha uma cena com ▶ para assistir.'}</span></div>`;
+    if (!v) return `<div class="tv-azul"><b>▶ PLAY</b><span>${esc(f.titulo)}</span><small>${it ? 'O vídeo desta cena ainda não foi gravado.' : 'Aperte ▶ numa cena para assistir.'}</small></div>`;
     const yt = v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
     if (yt) {
       const t = (v.match(/[?&]t=(\d+)/) || [])[1];
-      return `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0${t ? '&start=' + t : ''}" title="${esc(it.nome)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+      return `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&autoplay=1${t ? '&start=' + t : ''}" title="${esc(it.nome)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     }
-    return `<video src="${esc(v)}" controls preload="metadata" playsinline></video>`;
+    return `<video src="${esc(v)}" controls autoplay preload="metadata" playsinline></video>`;
   }
+  const itemDaCena = f => (!f || !cena ? null : cena === 'fita' ? { nome: f.titulo, video: f.video } : f.grupos.flatMap(g => g.itens).find(i => i.id === cena));
 
-  const fitaAtual = () => FITAS.find(x => x.id === atual);
-  const itemDaCena = f => (cena === 'fita' ? { nome: f.titulo, video: f.video } : f.grupos.flatMap(g => g.itens).find(i => i.id === cena));
-  // A TV só é trocada quando muda a cena: marcar um check não reinicia o vídeo.
+  // A TV só é trocada quando muda a cena ou a fita: marcar um check não reinicia o vídeo.
   function ligarTV() {
-    const f = fitaAtual(); if (!f) return;
-    document.getElementById('tv-tela').innerHTML = tela(itemDaCena(f));
-    const n = f.grupos.flatMap(g => g.itens).findIndex(i => i.id === cena) + 1;
-    document.getElementById('tv-canal').textContent = cena === 'fita' ? 'AV' : 'CH ' + dois(Math.max(1, n));
+    const f = fitaAtual();
+    document.getElementById('tv-tela').innerHTML = tela(f, itemDaCena(f));
+    const todas = f ? f.grupos.flatMap(g => g.itens) : [];
+    const n = todas.findIndex(i => i.id === cena) + 1;
+    document.getElementById('tv-canal').textContent = !f ? 'CH --' : cena === 'fita' ? 'AV' : 'CH ' + dois(Math.max(1, n));
   }
 
-  // Partes que mudam com o progresso: a fita (rolos), o painel de informações e a lista de cenas.
+  function visor(f) {
+    if (!f) return '<span>--:--</span><small>SEM FITA</small>';
+    const ids = idsDe(f), n = feitos(f, ids);
+    return `<span>${cena ? '▶' : '■'} ${dois(n)}/${dois(ids.length)}</span><small>${esc(f.titulo.toUpperCase())}</small>`;
+  }
+
   function info(f) {
+    if (!f) return `<span class="kicker">Videocassete vazio</span>
+      <h2>Escolha uma fita</h2>
+      <p>Clique numa caixinha da estante: ela abre e a fita vai para o videocassete. Cada fita é uma coleção do jogo, cena por cena, com vídeo.</p>`;
     const J = JOGOS[f.jogo];
     const ids = idsDe(f), n = feitos(f, ids);
     return `<span class="kicker">No videocassete · ${esc(f.subtitulo)}</span>
@@ -96,7 +122,9 @@
       ${f.video ? `<p><button type="button" class="play grande" data-play="fita">▶ Assistir a fita inteira</button></p>` : ''}
       <p class="deck-links">${J ? `<a href="guia.html?jogo=${esc(f.jogo)}">Abrir a edição nº ${dois(J.edicao)}</a>` : ''}${f.trofeu ? ` · Troféu: <a href="${esc(f.trofeu[1])}">${esc(f.trofeu[0])}</a>` : ''}</p>`;
   }
+
   function lista(f) {
+    if (!f) return '';
     const c = progresso.checks(f.jogo);
     let num = 0;
     return `<div class="filtros" role="group" aria-label="Filtrar cenas">
@@ -106,7 +134,7 @@
       </div>
       ${f.grupos.map((g, gi) => {
         const gIds = g.itens.map(i => i.id);
-        const itens = g.itens.map(it => faixa(f, it, ++num, c)).join('');
+        const itens = g.itens.map(it => faixa(it, ++num, c)).join('');
         return `<section class="lado" id="g-${gi}">
           <h3>${esc(g.titulo)} <span class="contador">${feitos(f, gIds)}/${gIds.length}</span></h3>
           ${itens ? `<ol class="faixas checks">${itens}</ol>` : '<p class="grupo-nota">Tudo marcado.</p>'}
@@ -114,49 +142,163 @@
       }).join('')}
       <p class="fontes">Fontes: ${f.fontes.map(([nome, u]) => `<a href="${esc(u)}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${esc(nome)}</a>`).join(' · ')}</p>`;
   }
+
+  // Partes que mudam com o progresso. A TV fica de fora (ver ligarTV).
   function atualizar() {
-    const f = fitaAtual(); if (!f) return;
-    document.getElementById('prateleira').innerHTML = prateleira();
-    const df = document.getElementById('deck-fita');
-    df.innerHTML = k7(f, true); df.classList.toggle('tocando', !!cena);
+    const f = fitaAtual();
+    document.getElementById('estante-vhs').innerHTML = FITAS.map(caixa).join('');
+    document.getElementById('vcr').classList.toggle('com-fita', !!f);
+    document.getElementById('vcr-visor').innerHTML = visor(f);
     document.getElementById('deck-info').innerHTML = info(f);
     document.getElementById('lista-fita').innerHTML = lista(f);
+    document.title = f ? `${f.titulo}: fitas | Detonado` : 'Fitas de vídeo | Detonado';
   }
 
-  // Esqueleto: desenhado uma vez (e de novo só ao trocar de fita). A TV fica fixa dentro dele.
-  function desenhar() {
-    const f = fitaAtual();
-    raiz.innerHTML = `
-      <section class="secao fitas-topo">
-        <span class="kicker">Videolocadora do Detonado</span>
-        <h1>Fitas de <em>vídeo</em></h1>
-        <p class="linha-fina">As revistas contam a história; as fitas mostram onde está cada coisa. Cada fita é uma coleção do jogo, cena por cena: aperte ▶ para ver o vídeo e marque o que já pegou. O que você marca aqui marca também no guia.</p>
-        <div class="prateleira" id="prateleira"></div>
-      </section>
-      <section class="secao toca-fitas" id="toca-fitas">${f ? `
-        <div class="deck">
-          <div class="deck-tv">
-            <div class="tv"><div class="tv-tela" id="tv-tela"></div>
-              <div class="tv-painel"><span class="tv-canal" id="tv-canal"></span><span class="tv-luz"></span></div></div>
-            <div class="deck-fita" id="deck-fita"></div>
+  // Esqueleto: desenhado uma vez. A TV e o videocassete ficam fixos dentro dele.
+  raiz.innerHTML = `
+    <section class="secao fitas-topo">
+      <span class="kicker">Videolocadora do Detonado</span>
+      <h1>Fitas de <em>vídeo</em></h1>
+      <p class="linha-fina">As revistas contam a história; as fitas mostram onde está cada coisa. Escolha uma caixinha na estante, ponha a fita no videocassete e assista cena por cena. O que você marca aqui marca também no guia.</p>
+      <div class="estante-vhs" id="estante-vhs"></div>
+    </section>
+    <section class="secao toca-fitas" id="toca-fitas">
+      <div class="deck">
+        <div class="deck-tv">
+          <div class="tv"><div class="tv-tela" id="tv-tela"></div>
+            <div class="tv-painel"><span class="tv-canal" id="tv-canal"></span><span class="tv-luz"></span></div></div>
+          <div class="vcr" id="vcr">
+            <div class="vcr-boca" id="vcr-boca"><span class="vcr-porta"></span></div>
+            <div class="vcr-lado">
+              <div class="vcr-visor" id="vcr-visor" aria-live="polite"></div>
+              <div class="vcr-botoes">
+                <button type="button" data-acao="ejetar" aria-label="Ejetar a fita">⏏</button>
+                <button type="button" data-acao="play" aria-label="Assistir a fita inteira">▶</button>
+              </div>
+            </div>
+            <span class="vcr-marca">DETONADO · HQ VIDEO</span>
           </div>
-          <div class="deck-info" id="deck-info" aria-live="polite"></div>
         </div>
-        <div id="lista-fita"></div>` : '<p>Nenhuma fita ainda.</p>'}</section>`;
+        <div class="deck-info" id="deck-info" aria-live="polite"></div>
+      </div>
+      <div id="lista-fita"></div>
+    </section>`;
+
+  // ---------- animações ----------
+  // A fita sai do aparelho para cima e some.
+  async function ejetar() {
+    const f = fitaAtual();
     if (!f) return;
-    document.title = `${f.titulo}: fitas | Detonado`;
-    ligarTV(); atualizar();
+    if (!semAnimacao()) {
+      const boca = document.getElementById('vcr-boca').getBoundingClientRect();
+      const larg = boca.width * 0.92, alt = larg / 1.75;
+      const fita = document.createElement('div');
+      fita.className = 'fita-voando';
+      fita.innerHTML = k7(f);
+      Object.assign(fita.style, { width: larg + 'px', left: (boca.left + (boca.width - larg) / 2) + 'px', top: (boca.top + boca.height / 2 - alt) + 'px' });
+      document.body.appendChild(fita);
+      document.getElementById('vcr').classList.remove('com-fita');
+      await animar(fita, [
+        { transform: `translateY(${alt}px)`, clipPath: `inset(0 0 ${alt}px 0)`, opacity: 1 },
+        { transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)', opacity: 1, offset: .55 },
+        { transform: 'translateY(-40px) scale(.9)', clipPath: 'inset(0 0 0 0)', opacity: 0 },
+      ], 650);
+      fita.remove();
+    }
+    atual = null; cena = null;
   }
 
+  // A caixa voa da estante, abre, e a fita entra no videocassete.
+  async function colocar(id, botao) {
+    if (animando || id === atual) {
+      document.getElementById('toca-fitas').scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'start' });
+      return;
+    }
+    animando = true;
+    const f = FITAS.find(x => x.id === id);
+    try {
+      if (semAnimacao() || !botao || !botao.animate) {
+        atual = null; await ejetar();
+        atual = id;
+      } else {
+        const r = botao.getBoundingClientRect();
+        // a caixa "de verdade" fica vazia na estante enquanto a cópia voa
+        const voo = botao.cloneNode(true);
+        voo.classList.add('caixa-voando');
+        voo.removeAttribute('data-fita');
+        Object.assign(voo.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+        document.body.appendChild(voo);
+        botao.style.visibility = 'hidden';
+
+        if (atual) await ejetar();
+        // leva o aparelho para a tela; a cópia da caixa está em posição fixa e não se mexe com a rolagem
+        document.getElementById('toca-fitas').scrollIntoView({ behavior: 'instant', block: 'start' });
+        await espera(30);
+        const boca = document.getElementById('vcr-boca').getBoundingClientRect();
+        const escala = Math.min(1.5, (innerHeight * 0.42) / r.height, (innerWidth * 0.6) / r.width);
+        const largFinal = r.width * escala, altFinal = r.height * escala;
+        const alvoX = Math.max(12, Math.min(innerWidth - largFinal - 12, boca.left + boca.width / 2 - largFinal / 2));
+        const alvoY = Math.max(70, boca.top - altFinal - 30);
+        await animar(voo, [
+          { transform: 'translate(0,0) scale(1) rotate(0)' },
+          { transform: `translate(${alvoX - r.left + (largFinal - r.width) / 2}px, ${alvoY - r.top + (altFinal - r.height) / 2}px) scale(${escala}) rotate(-3deg)` },
+        ], 520);
+        // abre a capa
+        voo.classList.add('aberta');
+        await espera(480);
+
+        // a fita sai da caixa, gira para ficar deitada e desce até a boca do aparelho
+        const dentro = voo.querySelector('.caixa-fita').getBoundingClientRect();
+        const larg0 = dentro.height, alt0 = larg0 / 1.75; // dentro da caixa ela está girada 90°
+        const larg1 = boca.width * 0.92, alt1 = larg1 / 1.75;
+        const fita = document.createElement('div');
+        fita.className = 'fita-voando';
+        fita.innerHTML = k7(f);
+        Object.assign(fita.style, { width: larg1 + 'px', left: '0px', top: '0px' });
+        document.body.appendChild(fita);
+        voo.querySelector('.caixa-fita').style.visibility = 'hidden';
+        const x0 = dentro.left + dentro.width / 2 - larg1 / 2, y0 = dentro.top + dentro.height / 2 - alt1 / 2;
+        const x1 = boca.left + (boca.width - larg1) / 2, y1 = boca.top + boca.height / 2 - alt1;
+        const s0 = larg0 / larg1;
+        animar(voo, [{ opacity: 1 }, { opacity: 0, transform: getComputedStyle(voo).transform + ' translateY(-30px)' }], 700, { delay: 350 });
+        await animar(fita, [
+          { transform: `translate(${x0}px, ${y0}px) rotate(90deg) scale(${s0})`, clipPath: 'inset(0 0 0 0)' },
+          { transform: `translate(${x0}px, ${y0 - 40}px) rotate(90deg) scale(${s0 * 1.05})`, clipPath: 'inset(0 0 0 0)', offset: .2 },
+          { transform: `translate(${x1}px, ${y1}px) rotate(0deg) scale(1)`, clipPath: 'inset(0 0 0 0)', offset: .7 },
+          { transform: `translate(${x1}px, ${y1 + alt1}px) rotate(0deg) scale(1)`, clipPath: `inset(0 0 ${alt1}px 0)` },
+        ], 1300);
+        fita.remove(); voo.remove();
+        atual = id;
+      }
+      cena = null;
+      history.replaceState(null, '', '?fita=' + id);
+      ligarTV(); atualizar();
+      const vcr = document.getElementById('vcr');
+      vcr.classList.add('engoliu');
+      setTimeout(() => vcr.classList.remove('engoliu'), 400);
+    } finally {
+      animando = false;
+    }
+  }
+
+  async function botaoEjetar() {
+    if (animando || !atual) return;
+    animando = true;
+    try {
+      await ejetar();
+      history.replaceState(null, '', location.pathname);
+      ligarTV(); atualizar();
+    } finally { animando = false; }
+  }
+
+  // ---------- eventos ----------
   raiz.addEventListener('click', e => {
-    const a = e.target.closest('[data-fita]');
-    if (a) {
-      e.preventDefault();
-      atual = a.dataset.fita; filtro = 'todas'; cena = null;
-      localStorage.setItem(PREF, atual);
-      history.replaceState(null, '', '?fita=' + atual);
-      desenhar();
-      document.getElementById('toca-fitas').scrollIntoView({ block: 'start' });
+    const cx = e.target.closest('[data-fita]');
+    if (cx) { colocar(cx.dataset.fita, cx); return; }
+    const ac = e.target.closest('[data-acao]');
+    if (ac) {
+      if (ac.dataset.acao === 'ejetar') botaoEjetar();
+      else if (fitaAtual() && fitaAtual().video) { cena = 'fita'; ligarTV(); atualizar(); }
       return;
     }
     const pl = e.target.closest('[data-play]');
@@ -171,14 +313,13 @@
   });
   raiz.addEventListener('change', e => {
     const i = e.target.closest('[data-check]');
-    if (!i) return;
-    const f = FITAS.find(x => x.id === atual);
-    progresso.alternarCheck(f.jogo, i.dataset.check, i.checked);
+    const f = fitaAtual();
+    if (i && f) progresso.alternarCheck(f.jogo, i.dataset.check, i.checked);
   });
   // Qualquer mudança no progresso (aqui, em outra aba ou vinda da nuvem) redesenha sem perder a rolagem.
   document.addEventListener('detonado:progresso', () => {
     const y = scrollY; atualizar(); scrollTo(0, y);
   });
 
-  desenhar();
+  ligarTV(); atualizar();
 })();
