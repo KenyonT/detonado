@@ -1057,3 +1057,8 @@ html.chegou-revista body { animation: rev-chega .45s ease-out both; }
   .ultima-chance .carimbo-chance.grande { font-size: 22px; }
 }
 @media print { .busca-flutuante, .ferramentas-guia { display: none; } }
+
+/* aviso de versão nova (fica até a pessoa atualizar) */
+.toast.versao-nova { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); }
+.toast.versao-nova button { font: inherit; color: var(--tinta); background: var(--amarelo); border: 2px solid var(--amarelo); padding: 4px 10px; cursor: pointer; text-transform: uppercase; }
+.toast.versao-nova button:hover { background: #fff; }

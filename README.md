@@ -37,7 +37,7 @@ detonado/
 
 O site é estático, sem etapa de build. Para testar, sirva a pasta com qualquer servidor local, por exemplo `python3 -m http.server`, e abra `http://localhost:8000`.
 
-Os scripts são carregados com `?v=` no endereço. Ao mudar um arquivo, aumente esse número nas duas páginas para o navegador não usar a versão em cache.
+Os scripts e o CSS são carregados com `?v=` no endereço. Ao mudar um arquivo, aumente esse número em todas as páginas que o carregam. Além de furar o cache, é assim que o site percebe que há versão nova: o GitHub Pages deixa o navegador guardar cada página por 10 minutos, então ao abrir, `comum.js` baixa a própria página do servidor e, se algum `?v=` mudou, recarrega uma vez (ou mostra um aviso com o botão "Atualizar", se a pessoa já começou a mexer).
 
 ## Adicionar uma fita
 

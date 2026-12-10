@@ -138,5 +138,44 @@
     document.body.appendChild(f);
   }
 
+  // ---------- versão nova no ar ----------
+  // O GitHub Pages deixa o navegador guardar cada página por 10 minutos, e cada endereço (guia.html?jogo=...) tem a
+  // sua cópia. Ao abrir, a página baixa a si mesma direto do servidor e compara os arquivos ?v= que ela carrega:
+  // se mudou algum, ela se recarrega uma vez, já com a versão nova. Não há número de versão para manter à mão.
+  const ENDERECO = location.href; // guardado antes de o guia trocar o endereço da barra
+  const refs = html => new Set((html.match(/(?:src|href)="[^"]*\?v=\d+[^"]*"/g) || []).map(x => x.replace(/^(?:src|href)="|"$/g, '')));
+  function conferirVersao() {
+    if (!window.fetch || location.protocol === 'file:') return;
+    const atuais = new Set([...document.querySelectorAll('script[src], link[href]')]
+      .map(el => el.getAttribute('src') || el.getAttribute('href')).filter(u => /\?v=\d+/.test(u)));
+    // cache: 'reload' busca no servidor e já atualiza a cópia guardada; o recarregamento usa essa cópia nova
+    fetch(ENDERECO.split('#')[0], { cache: 'reload', credentials: 'same-origin' })
+      .then(r => (r.ok ? r.text() : null))
+      .then(html => {
+        if (!html) return;
+        const novas = [...refs(html)];
+        if (!novas.length || novas.every(u => atuais.has(u))) return;
+        const marca = novas.sort().join('|');
+        // só uma vez por versão: se mesmo assim não vier a nova, não fica recarregando em volta
+        try {
+          if (sessionStorage.getItem('detonado-recarregou') === marca) return;
+          sessionStorage.setItem('detonado-recarregou', marca);
+        } catch (e) { return; }
+        // a pessoa já começou a mexer (marcou um passo, abriu a revista): não recarrega no meio, só avisa
+        if (navigator.userActivation && navigator.userActivation.hasBeenActive) {
+          const el = document.createElement('div');
+          el.className = 'toast versao-nova'; el.setAttribute('role', 'status');
+          el.innerHTML = 'Saiu uma versão nova do Detonado. <button type="button">Atualizar</button>';
+          el.querySelector('button').onclick = () => location.reload();
+          document.body.appendChild(el);
+          return;
+        }
+        location.reload();
+      })
+      .catch(() => { /* sem rede: segue com o que tem */ });
+  }
+  if (document.readyState === 'complete') setTimeout(conferirVersao, 0);
+  else addEventListener('load', () => setTimeout(conferirVersao, 0));
+
   window.Detonado = { progresso, esc, d20, triforce, arte, unidade, itens100, aviso, cabecalho, rodape };
 })();
