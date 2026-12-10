@@ -103,16 +103,52 @@
     const yt = v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
     if (yt) {
       const t = (v.match(/[?&]t=(\d+)/) || [])[1];
-      return `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&autoplay=1${t ? '&start=' + t : ''}" title="${esc(it.nome)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      // Sem os controles do YouTube (controls=0): nada fica por cima do vídeo enquanto toca.
+      // Play, pausa, voltar e avançar ficam no videocassete; a tela cheia, na TV.
+      const q = `rel=0&autoplay=1&controls=0&playsinline=1&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${t ? '&start=' + t : ''}`;
+      return `<iframe id="yt-tv" src="https://www.youtube-nocookie.com/embed/${yt[1]}?${q}" title="${esc(it.nome)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     }
     return `<video src="${esc(v)}" controls autoplay preload="metadata" playsinline></video>`;
   }
   const itemDaCena = f => (!f || !cena ? null : cena === 'fita' ? { nome: f.titulo, video: f.video } : f.grupos.flatMap(g => g.itens).find(i => i.id === cena));
 
   // A TV só é trocada quando muda a cena ou a fita: marcar um check não reinicia o vídeo.
+  // ---------- controle do player do YouTube por mensagens (sem carregar a API inteira) ----------
+  const yt = { t: 0, estado: -1 }; // estado: 1 tocando, 2 pausado, 0 terminou
+  const ytFrame = () => document.getElementById('yt-tv');
+  function ytCmd(func, args) {
+    const fr = ytFrame();
+    if (fr && fr.contentWindow) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*');
+  }
+  window.addEventListener('message', e => {
+    const fr = ytFrame();
+    if (!fr || e.source !== fr.contentWindow) return;
+    let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    const info = d && d.info;
+    if (!info) return;
+    if (typeof info.playerState === 'number' && info.playerState !== yt.estado) { yt.estado = info.playerState; marcarPlay(); }
+    // antes de começar o player informa 0; só vale o tempo depois que tocou ou pausou
+    if (typeof info.currentTime === 'number' && (yt.estado === 1 || yt.estado === 2 || info.currentTime > 0)) yt.t = info.currentTime;
+  });
+  function marcarPlay() {
+    const b = document.querySelector('[data-acao="play"]');
+    if (b) { const toca = yt.estado === 1; b.textContent = toca ? '❚❚' : '▶'; b.setAttribute('aria-label', toca ? 'Pausar' : 'Tocar'); }
+    const v = document.getElementById('vcr-visor');
+    if (v) v.innerHTML = visor(fitaAtual());
+  }
+
   function ligarTV() {
     const f = fitaAtual();
+    yt.t = 0; yt.estado = -1;
     document.getElementById('tv-tela').innerHTML = tela(f, itemDaCena(f));
+    const fr = ytFrame();
+    if (fr) {
+      const t0 = (((itemDaCena(f) || {}).video || '').match(/[?&]t=(\d+)/) || [])[1];
+      yt.t = +t0 || 0;
+      // pede ao player para mandar tempo e estado
+      fr.addEventListener('load', () => fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'tv', channel: 'widget' }), '*'));
+    }
+    marcarPlay();
     const todas = f ? f.grupos.flatMap(g => g.itens) : [];
     const n = todas.findIndex(i => i.id === cena) + 1;
     document.getElementById('tv-canal').textContent = !f ? 'CH --' : cena === 'fita' ? 'AV' : 'CH ' + dois(Math.max(1, n));
@@ -121,7 +157,8 @@
   function visor(f) {
     if (!f) return '<span>--:--</span><small>SEM FITA</small>';
     const ids = idsDe(f), n = feitos(f, ids);
-    return `<span>${cena ? '▶' : '■'} ${dois(n)}/${dois(ids.length)}</span><small>${esc(f.titulo.toUpperCase())}</small>`;
+    const icone = !cena ? '■' : yt.estado === 2 ? '❚❚' : '▶';
+    return `<span>${icone} ${dois(n)}/${dois(ids.length)}</span><small>${esc(f.titulo.toUpperCase())}</small>`;
   }
 
   function info(f) {
@@ -182,14 +219,17 @@
       <div class="deck">
         <div class="deck-tv">
           <div class="tv"><div class="tv-tela" id="tv-tela"></div>
-            <div class="tv-painel"><span class="tv-canal" id="tv-canal"></span><span class="tv-luz"></span></div></div>
+            <div class="tv-painel"><span class="tv-canal" id="tv-canal"></span>
+              <span class="tv-botoes"><button type="button" data-acao="tela-cheia" aria-label="Tela cheia">⛶</button><span class="tv-luz"></span></span></div></div>
           <div class="vcr" id="vcr">
             <div class="vcr-boca" id="vcr-boca"><span class="vcr-porta"></span></div>
             <div class="vcr-lado">
               <div class="vcr-visor" id="vcr-visor" aria-live="polite"></div>
               <div class="vcr-botoes">
                 <button type="button" data-acao="ejetar" aria-label="Ejetar a fita">⏏</button>
-                <button type="button" data-acao="play" aria-label="Assistir a fita inteira">▶</button>
+                <button type="button" data-acao="voltar" aria-label="Voltar 10 segundos">◀◀</button>
+                <button type="button" data-acao="play" aria-label="Tocar">▶</button>
+                <button type="button" data-acao="avancar" aria-label="Avançar 10 segundos">▶▶</button>
               </div>
             </div>
             <span class="vcr-marca">DETONADO · HQ VIDEO</span>
@@ -329,8 +369,19 @@
     if (cx) { colocar(cx.dataset.fita, cx); return; }
     const ac = e.target.closest('[data-acao]');
     if (ac) {
-      if (ac.dataset.acao === 'ejetar') botaoEjetar();
-      else if (fitaAtual() && fitaAtual().video) { cena = 'fita'; ligarTV(); atualizar(); }
+      const acao = ac.dataset.acao, f = fitaAtual();
+      if (acao === 'ejetar') botaoEjetar();
+      else if (acao === 'tela-cheia') {
+        const tv = document.getElementById('tv-tela');
+        const el = ytFrame() || tv.querySelector('video') || tv;
+        (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+      } else if (ytFrame()) {
+        if (acao === 'play') ytCmd(yt.estado === 1 ? 'pauseVideo' : 'playVideo');
+        if (acao === 'voltar' || acao === 'avancar') {
+          yt.t = Math.max(0, yt.t + (acao === 'voltar' ? -10 : 10));
+          ytCmd('seekTo', [yt.t, true]);
+        }
+      } else if (acao === 'play' && f && f.video) { cena = 'fita'; ligarTV(); atualizar(); }
       return;
     }
     const pl = e.target.closest('[data-play]');

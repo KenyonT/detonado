@@ -727,3 +727,8 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .vcr { grid-template-columns: 1fr; }
   .vcr-lado { justify-content: space-between; }
 }
+.tv-botoes { display: flex; align-items: center; gap: 10px; }
+.tv-botoes button { border: 2px solid #000; background: #4a4540; color: #fff; font-size: 14px; line-height: 1; padding: 3px 7px; border-radius: 3px; box-shadow: 0 2px 0 #000; }
+.vcr-botoes button { font-size: 12px; letter-spacing: -2px; }
+.vcr-botoes [data-acao="play"] { background: #6a3a52; letter-spacing: 0; }
+@media (max-width: 600px) { .vcr-botoes button { width: 34px; } }
