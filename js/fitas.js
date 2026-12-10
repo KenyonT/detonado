@@ -58,8 +58,9 @@
           <b class="lomb-vhs">VHS</b>
           <span class="lomb-titulo">${esc(f.titulo)}</span>
           <span class="lomb-n">${dois(i + 1)}</span>
+          ${lacrada ? '<span class="lacre-face"></span>' : ''}
         </span>
-        <span class="caixa-topo"></span>
+        <span class="caixa-topo">${lacrada ? '<span class="lacre-face"></span>' : ''}</span>
         <span class="caixa-capa">
           <span class="vhs-frente">
             <span class="vhs-topo"><b>VHS</b><span>Detonado<br>Vídeo</span><i>HQ</i></span>
@@ -384,12 +385,15 @@
     ], 560);
     // o plástico solta pelo canto e sai amassando
     lacre.classList.add('rasgando');
+    // o plástico da lombada e do topo vai junto
+    cx.querySelectorAll('.lacre-face').forEach(el => animar(el, [{ opacity: 1 }, { opacity: 1, offset: .25 }, { opacity: 0 }], 600));
     await animar(plast, [
       { transform: 'none', opacity: 1 },
       { transform: 'translate(4%, -4%) rotate(3deg) skewX(-2deg)', opacity: 1, offset: .3 },
       { transform: 'translate(55%, -45%) rotate(20deg) scale(.82) skewX(-6deg)', opacity: 0 },
     ], 780);
     lacre.remove();
+    cx.querySelectorAll('.lacre-face').forEach(el => el.remove());
     cx.classList.remove('lacrada');
   }
 
