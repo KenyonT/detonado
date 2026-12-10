@@ -660,9 +660,9 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 .caixa-topo { position: absolute; left: 0; right: 0; top: 0; height: var(--esp); transform-origin: top center; transform: rotateX(-90deg); background: #26231f; border: 2px solid #000; border-radius: 1.5cqw; }
 /* capa: frente impressa sob o plástico; abre pela dobradiça da lombada */
 .caixa-capa { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transform: translateZ(var(--esp)); transition: transform .5s cubic-bezier(.45,.05,.3,1); }
-.aberta .caixa-capa { transform: translateZ(var(--esp)) rotateY(-150deg); }
+.aberta .caixa-capa { transform: translateZ(var(--esp)) rotateY(-112deg); }
 .vhs-frente, .vhs-verso { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 3.5cqw; border: 2px solid #000; }
-.vhs-verso { transform: rotateY(180deg); background: radial-gradient(circle at 50% 50%, #2a2725, #141210); }
+.vhs-verso { transform: rotateY(180deg); background: linear-gradient(90deg, rgba(255,255,255,.12), transparent 30%), repeating-linear-gradient(0deg, #3a3632 0 3px, #34302c 3px 6px); }
 .vhs-frente { display: flex; flex-direction: column; overflow: hidden; color: #fff; text-align: left; isolation: isolate;
   background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--a) 55%, #fff 10%), var(--a) 55%, color-mix(in srgb, var(--a) 70%, #000) 100%);
   box-shadow: inset 0 0 0 2.2cqw #111; padding: 2.2cqw; }
@@ -696,7 +696,8 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 .vhs-brilho { position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
   background: linear-gradient(118deg, rgba(255,255,255,.34) 0 7%, rgba(255,255,255,0) 18% 52%, rgba(255,255,255,.14) 58%, rgba(255,255,255,0) 66%),
               linear-gradient(90deg, rgba(0,0,0,.35), transparent 6% 94%, rgba(0,0,0,.2)); }
-.caixa-voando { position: fixed; z-index: 60; margin: 0; pointer-events: none; transform-origin: center; transition: none; }
+.caixa-voando { position: fixed; z-index: 60; pointer-events: none; transform-origin: center; }
+.caixa-voando .vhs-caixa { width: 100%; max-width: none; height: 100%; transition: none; }
 .fita-voando { position: fixed; z-index: 61; pointer-events: none; transform-origin: center; }
 .fita-voando .k7 { box-shadow: 6px 8px 0 rgba(0,0,0,.35); }
 

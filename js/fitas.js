@@ -237,49 +237,65 @@
         atual = null; await ejetar();
         atual = id;
       } else {
+        // A cópia da caixa voa dentro de um "carrinho" plano (posição, escala e transparência);
+        // a caixa em si só gira em 3D. Assim o esmaecer não achata o 3D.
         const r = botao.getBoundingClientRect();
-        // a caixa "de verdade" fica vazia na estante enquanto a cópia voa
-        const voo = botao.cloneNode(true);
-        voo.classList.add('caixa-voando');
-        voo.removeAttribute('data-fita');
-        Object.assign(voo.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+        const w = botao.offsetWidth, h = botao.offsetHeight;
+        const cx0 = r.left + r.width / 2, cy0 = r.top + r.height / 2;
+        const voo = document.createElement('div');
+        voo.className = 'caixa-voando';
+        Object.assign(voo.style, { left: (cx0 - w / 2) + 'px', top: (cy0 - h / 2) + 'px', width: w + 'px', height: h + 'px' });
+        const cx = botao.cloneNode(true);
+        cx.removeAttribute('data-fita');
+        cx.tabIndex = -1;
+        voo.appendChild(cx);
         document.body.appendChild(voo);
         botao.style.visibility = 'hidden';
 
         if (atual) await ejetar();
-        // leva o aparelho para a tela; a cópia da caixa está em posição fixa e não se mexe com a rolagem
+        // leva o aparelho para a tela; o carrinho está em posição fixa e não se mexe com a rolagem
         document.getElementById('toca-fitas').scrollIntoView({ behavior: 'instant', block: 'start' });
         await espera(30);
         const boca = document.getElementById('vcr-boca').getBoundingClientRect();
-        const escala = Math.min(1.5, (innerHeight * 0.42) / r.height, (innerWidth * 0.6) / r.width);
-        const largFinal = r.width * escala, altFinal = r.height * escala;
-        const alvoX = Math.max(12, Math.min(innerWidth - largFinal - 12, boca.left + boca.width / 2 - largFinal / 2));
-        const alvoY = Math.max(70, boca.top - altFinal - 30);
+        // tamanho final: cabe na tela com folga, deixando espaço à esquerda para a capa abrir
+        const escala = Math.max(.6, Math.min(1.35, (innerHeight * 0.36) / h, (innerWidth * 0.34) / w));
+        const wF = w * escala, hF = h * escala;
+        const cxT = Math.max(wF + 12, Math.min(innerWidth - wF / 2 - 12, boca.left + boca.width / 2 + wF * .3));
+        const cyT = Math.max(64 + hF / 2, boca.top - 20 - hF / 2);
+        animar(cx, [
+          { transform: 'perspective(900px) rotateY(26deg)' },
+          { transform: 'perspective(900px) rotateY(0deg)' },
+        ], 520);
         await animar(voo, [
-          { transform: 'translate(0px,0px) scale(1) perspective(900px) rotateY(26deg) rotate(0deg)' },
-          { transform: `translate(${alvoX - r.left + (largFinal - r.width) / 2}px, ${alvoY - r.top + (altFinal - r.height) / 2}px) scale(${escala}) perspective(900px) rotateY(0deg) rotate(-3deg)` },
+          { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
+          { transform: `translate(${cxT - cx0}px, ${cyT - cy0}px) scale(${escala}) rotate(-2deg)` },
         ], 520);
         // abre a capa
-        voo.classList.add('aberta');
-        await espera(480);
+        cx.classList.add('aberta');
+        await espera(520);
 
         // a fita sai da caixa, gira para ficar deitada e desce até a boca do aparelho
-        const dentro = voo.querySelector('.caixa-fita').getBoundingClientRect();
-        const larg0 = dentro.height, alt0 = larg0 / 1.75; // dentro da caixa ela está girada 90°
+        const dentro = cx.querySelector('.caixa-fita').getBoundingClientRect();
+        const larg0 = Math.max(dentro.width, dentro.height); // dentro da caixa ela está girada 90°
         const larg1 = boca.width * 0.92, alt1 = larg1 / 1.75;
         const fita = document.createElement('div');
         fita.className = 'fita-voando';
         fita.innerHTML = k7(f);
         Object.assign(fita.style, { width: larg1 + 'px', left: '0px', top: '0px' });
         document.body.appendChild(fita);
-        voo.querySelector('.caixa-fita').style.visibility = 'hidden';
+        cx.querySelector('.caixa-fita').style.visibility = 'hidden';
         const x0 = dentro.left + dentro.width / 2 - larg1 / 2, y0 = dentro.top + dentro.height / 2 - alt1 / 2;
         const x1 = boca.left + (boca.width - larg1) / 2, y1 = boca.top + boca.height / 2 - alt1;
         const s0 = larg0 / larg1;
-        animar(voo, [{ opacity: 1 }, { opacity: 0, transform: getComputedStyle(voo).transform + ' translateY(-30px)' }], 700, { delay: 350 });
+        // a caixa fecha e some enquanto a fita desce
+        setTimeout(() => cx.classList.remove('aberta'), 380);
+        animar(voo, [
+          { transform: `translate(${cxT - cx0}px, ${cyT - cy0}px) scale(${escala}) rotate(-2deg)`, opacity: 1 },
+          { transform: `translate(${cxT - cx0}px, ${cyT - cy0 - 40}px) scale(${escala * .8}) rotate(-6deg)`, opacity: 0 },
+        ], 520, { delay: 700 });
         await animar(fita, [
           { transform: `translate(${x0}px, ${y0}px) rotate(90deg) scale(${s0})`, clipPath: 'inset(0 0 0 0)' },
-          { transform: `translate(${x0}px, ${y0 - 40}px) rotate(90deg) scale(${s0 * 1.05})`, clipPath: 'inset(0 0 0 0)', offset: .2 },
+          { transform: `translate(${x0 - 30}px, ${y0 - 20}px) rotate(90deg) scale(${s0 * 1.05})`, clipPath: 'inset(0 0 0 0)', offset: .2 },
           { transform: `translate(${x1}px, ${y1}px) rotate(0deg) scale(1)`, clipPath: 'inset(0 0 0 0)', offset: .7 },
           { transform: `translate(${x1}px, ${y1 + alt1}px) rotate(0deg) scale(1)`, clipPath: `inset(0 0 ${alt1}px 0)` },
         ], 1300);
