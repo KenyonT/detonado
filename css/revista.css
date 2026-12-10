@@ -775,3 +775,20 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 /* tela cheia: a tela da TV vira caixa e o vídeo fica 16:9 no meio, do maior tamanho que couber */
 .tv:fullscreen .tv-tela { container-type: size; display: grid; place-items: center; }
 .tv:fullscreen .yt-caixa { position: relative; inset: auto; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }
+
+/* ---------- Etapas do vídeo (capítulos, clique para pular) ---------- */
+.capitulos { background: #1b1916; border: 3px solid var(--tinta); border-radius: 12px; box-shadow: var(--sombra); color: #e9e2d0; font-family: var(--fonte-mono); overflow: hidden; }
+.capitulos[hidden] { display: none; }
+.capitulos-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 12px; background: #2b2723; border-bottom: 2px solid #000; }
+.capitulos-topo b { color: #3be36b; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
+.capitulos-topo span { font-size: .72rem; opacity: .75; }
+.capitulos-lista { list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow-y: auto; scrollbar-width: thin; position: relative; }
+.capitulos-lista li + li { border-top: 1px dashed #3d3832; }
+.capitulos-lista button { display: grid; grid-template-columns: 2.2em 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; font-size: .82rem; text-align: left; cursor: pointer; }
+.capitulos-lista button:hover, .capitulos-lista button:focus-visible { background: #3a352f; }
+.etapa-n { color: #e8b923; font-weight: 700; }
+.etapa-nome { line-height: 1.25; }
+.capitulos-lista time { font-size: .74rem; opacity: .7; font-variant-numeric: tabular-nums; }
+.capitulos-lista button.atual { background: #e8b923; color: #111; }
+.capitulos-lista button.atual .etapa-n { color: #111; }
+.capitulos-lista button.atual time { opacity: 1; }

@@ -14,6 +14,7 @@
   let filtro = 'todas';
   let cena = null;      // id da cena que está passando na TV ('fita' = a fita inteira)
   let animando = false;
+  let inicio = null;    // segundo em que a fita inteira começa (quando se pula para uma etapa)
   // Só entra fita no aparelho sozinha quando o endereço pede (?fita=). Senão, o leitor escolhe na estante.
   let atual = (FITAS.find(f => f.id === new URLSearchParams(location.search).get('fita')) || {}).id || null;
 
@@ -112,7 +113,7 @@
     }
     return `<video src="${esc(v)}" controls autoplay preload="metadata" playsinline></video>`;
   }
-  const itemDaCena = f => (!f || !cena ? null : cena === 'fita' ? { nome: f.titulo, video: f.video } : f.grupos.flatMap(g => g.itens).find(i => i.id === cena));
+  const itemDaCena = f => (!f || !cena ? null : cena === 'fita' ? { nome: f.titulo, video: f.video && inicio ? `${f.video}?t=${inicio}` : f.video } : f.grupos.flatMap(g => g.itens).find(i => i.id === cena));
 
   // A TV só é trocada quando muda a cena ou a fita: marcar um check não reinicia o vídeo.
   // ---------- controle do player do YouTube por mensagens (sem carregar a API inteira) ----------
@@ -133,7 +134,7 @@
     if (typeof info.currentTime === 'number' && (yt.estado === 1 || yt.estado === 2 || info.currentTime > 0)) yt.t = info.currentTime;
     if (typeof info.duration === 'number' && info.duration > 0 && info.duration !== yt.dur) { yt.dur = info.duration; desenharMarcas(); }
     if (typeof info.muted === 'boolean') yt.mudo = info.muted;
-    atualizarBarra();
+    atualizarBarra(); marcarEtapa();
   });
   // ---------- barra de controle da TV ----------
   const mmss = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
@@ -150,17 +151,57 @@
     som.textContent = yt.mudo ? '🔇' : '🔊';
     som.setAttribute('aria-label', yt.mudo ? 'Ligar o som' : 'Tirar o som');
   }
-  // Marcas na barra: onde começa cada cena desta fita que usa o mesmo vídeo.
+  // ---------- etapas do vídeo da fita ----------
+  // f.etapas: [segundo, nome] (os capítulos do vídeo). Sem isso, saem das cenas da fita com ?t= no mesmo vídeo,
+  // em ordem de tempo (cenas no mesmo ponto viram uma etapa só), somadas a f.etapasExtras.
+  const segDe = v => +(((v || '').match(/[?&]t=(\d+)/) || [])[1] || 0);
+  function etapasDe(f) {
+    if (!f || !idYT(f.video)) return [];
+    let lista = f.etapas;
+    if (!lista) {
+      const vid = idYT(f.video), porT = new Map();
+      f.grupos.flatMap(g => g.itens).filter(i => idYT(i.video) === vid && segDe(i.video) > 0)
+        .forEach(i => { const t = segDe(i.video); porT.set(t, porT.has(t) ? porT.get(t) + ' / ' + i.nome : i.nome); });
+      lista = [...porT].concat(f.etapasExtras || []);
+    }
+    return lista.map(([t, nome]) => ({ t, nome })).sort((a, b) => a.t - b.t);
+  }
+  // o vídeo na TV é o da fita? (só aí dá para pular sem recarregar)
+  const tvNaFita = f => { const it = itemDaCena(f); return !!(f && ytFrame() && it && idYT(it.video) === idYT(f.video)); };
+  function desenharEtapas() {
+    const el = document.getElementById('etapas'), f = fitaAtual(), lista = etapasDe(f);
+    el.hidden = !lista.length;
+    if (!lista.length) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="capitulos-topo"><b>Etapas do vídeo</b><span>${lista.length} · clique para pular</span></div>
+      <ol class="capitulos-lista" id="etapas-lista">${lista.map((e, i) =>
+        `<li><button type="button" data-etapa="${e.t}"><span class="etapa-n">${dois(i + 1)}</span><span class="etapa-nome">${esc(e.nome)}</span><time>${mmss(e.t)}</time></button></li>`).join('')}</ol>`;
+    marcarEtapa(true);
+  }
+  // acende a etapa que está passando e rola só a lista (não a página) até ela
+  let etapaAcesa = -1;
+  function marcarEtapa(forcar) {
+    const f = fitaAtual(), lista = etapasDe(f);
+    const i = tvNaFita(f) ? lista.reduce((a, e, k) => (e.t <= yt.t + .5 ? k : a), -1) : -1;
+    if (i === etapaAcesa && !forcar) return;
+    etapaAcesa = i;
+    document.querySelectorAll('#etapas-lista button').forEach((b, k) => b.classList.toggle('atual', k === i));
+    document.querySelectorAll('.ctl-marca').forEach((m, k) => m.classList.toggle('atual', k === i));
+    const ol = document.getElementById('etapas-lista'), b = ol && ol.children[i];
+    if (b && (b.offsetTop < ol.scrollTop || b.offsetTop + b.offsetHeight > ol.scrollTop + ol.clientHeight)) ol.scrollTop = b.offsetTop - ol.clientHeight / 3;
+  }
+  function pularPara(t) {
+    const f = fitaAtual();
+    if (tvNaFita(f)) { yt.t = t; ytCmd('seekTo', [t, true]); ytCmd('playVideo'); atualizarBarra(); marcarEtapa(); return; }
+    cena = 'fita'; inicio = t; ligarTV(); atualizar();
+  }
+
+  // Marcas na barra: onde começa cada etapa do vídeo.
   function desenharMarcas() {
-    const el = document.getElementById('ctl-marcas'), f = fitaAtual(), it = itemDaCena(f);
+    const el = document.getElementById('ctl-marcas'), f = fitaAtual();
     if (!el) return;
-    const vid = idYT(it && it.video);
-    if (!f || !vid || !yt.dur) { el.innerHTML = ''; return; }
-    el.innerHTML = f.grupos.flatMap(g => g.itens)
-      .filter(i => idYT(i.video) === vid)
-      .map(i => [i, +((i.video.match(/[?&]t=(\d+)/) || [])[1] || 0)])
-      .filter(([, t]) => t > 0 && t < yt.dur)
-      .map(([i, t]) => `<span class="ctl-marca${i.id === cena ? ' atual' : ''}" style="left:${(t / yt.dur) * 100}%" title="${esc(i.nome)} (${mmss(t)})"></span>`).join('');
+    if (!tvNaFita(f) || !yt.dur) { el.innerHTML = ''; return; }
+    el.innerHTML = etapasDe(f).map(e => `<span class="ctl-marca" style="left:${Math.min(100, (e.t / yt.dur) * 100)}%" title="${esc(e.nome)} (${mmss(e.t)})"></span>`).join('');
+    marcarEtapa(true);
   }
 
   function marcarPlay() {
@@ -248,6 +289,7 @@
     document.getElementById('vcr-visor').innerHTML = visor(f);
     document.getElementById('deck-info').innerHTML = info(f);
     document.getElementById('lista-fita').innerHTML = lista(f);
+    desenharEtapas();
     document.title = f ? `${f.titulo}: fitas | Detonado` : 'Fitas de vídeo | Detonado';
   }
 
@@ -288,6 +330,7 @@
             </div>
             <span class="vcr-marca">DETONADO · HQ VIDEO</span>
           </div>
+          <div class="capitulos" id="etapas" hidden></div>
         </div>
         <div class="deck-info" id="deck-info" aria-live="polite"></div>
       </div>
@@ -446,10 +489,12 @@
       } else if (acao === 'play' && f && f.video) { cena = 'fita'; ligarTV(); atualizar(); }
       return;
     }
+    const et = e.target.closest('[data-etapa]');
+    if (et) { pularPara(+et.dataset.etapa); return; }
     const pl = e.target.closest('[data-play]');
     if (pl) {
       e.preventDefault();
-      cena = pl.dataset.play; ligarTV(); atualizar();
+      cena = pl.dataset.play; inicio = null; ligarTV(); atualizar();
       document.getElementById('toca-fitas').scrollIntoView({ block: 'start' });
       return;
     }

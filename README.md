@@ -36,8 +36,9 @@ Os scripts são carregados com `?v=` no endereço. Ao mudar um arquivo, aumente 
 
 1. Crie `js/fitas/<id>.js` seguindo `zelda-heart-pieces.js`. O arquivo empurra um objeto em `window.DETONADO_FITAS` com `id`, `jogo` (o slug do guia), `titulo`, `subtitulo`, `cores`, `intro`, `fontes`, `video` (a fita inteira, opcional) e `grupos` de cenas.
 2. Cada cena tem `id`, `nome` e, se quiser, `tags`, `texto`, `linhas` (`[[rótulo, texto]]`, como ato por ato), `alerta` e `video`. O vídeo pode ser um link do YouTube com `?t=segundos` ou um arquivo `.mp4` do próprio site.
-3. O progresso da fita fica no jogo do campo `jogo`. Usar o mesmo ID de um item do guia faz o check valer nos dois lugares.
-4. Carregue o arquivo em `fitas.html`, antes de `fitas.js`.
+3. As etapas do vídeo (a lista clicável abaixo da TV) saem sozinhas das cenas com `?t=` no mesmo vídeo da fita, em ordem de tempo. Para usar os capítulos do próprio vídeo, ponha `etapas: [[segundos, 'nome'], ...]`; para só somar avisos às cenas, `etapasExtras` no mesmo formato.
+4. O progresso da fita fica no jogo do campo `jogo`. Usar o mesmo ID de um item do guia faz o check valer nos dois lugares.
+5. Carregue o arquivo em `fitas.html`, antes de `fitas.js`.
 
 ## Adicionar um guia
 

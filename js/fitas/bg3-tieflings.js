@@ -12,6 +12,15 @@
     subtitulo: "Baldur's Gate 3",
     cores: { a: '#7b2d8b', b: '#ffd400' },
     video: 'https://youtu.be/5n6o20vXssM',
+    // Etapas: os capítulos do próprio vídeo, traduzidos.
+    etapas: [
+      [22, 'Ato I · Damays e Nymessa'], [62, 'Ato I · Convencer o Rolan a ficar'], [96, 'Ato I · Impedir o bugbear'],
+      [139, 'Ato I · Salvar a Arabella'], [194, 'Ato I · Salvar o Mirkon'], [274, 'Ato I · Acabar com o acampamento goblin'],
+      [308, 'Ato II · Salvar a Last Light Inn'], [393, 'Ato II · Falar com os tieflings da Last Light Inn'], [419, 'Ato II · Encontrar a Arabella'],
+      [450, 'Ato II · Os pais da Arabella'], [507, 'Ato II · Salvar o Rolan'], [579, 'Ato II · Fuga da prisão de Moonrise'],
+      [715, 'Ato II · Falar com os tieflings na Last Light'], [756, 'Ato II · Resgatar o Zevlor'],
+      [804, 'Ato III · Tieflings no acampamento de refugiados'], [854, 'Ato III · Encontrar a Mol'], [920, 'Ato III · Ajudar o Rolan'], [994, 'Final'],
+    ],
     intro: 'O Leave No One Behind só sai no fim do jogo, e só se estes 15 tieflings chegarem vivos. A fita mostra onde cada um está em cada ato e o que pode matá-lo. Marque quem já está a salvo. Os mortos e desaparecidos que o jogo mata sozinho no Ato II não contam. O vídeo é de 2023 e mostra também Damays, Nymessa e Mirkon: salvar não faz mal, mas o troféu atual não pede.',
     trofeu: ['Leave No One Behind', 'guia.html?jogo=baldurs-gate-3#t-leave-no-one-behind'],
     fontes: [

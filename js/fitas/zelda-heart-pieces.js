@@ -13,6 +13,8 @@
     subtitulo: 'Zelda: Ocarina of Time',
     cores: { a: '#1f9d55', b: '#e8b923' },
     video: 'https://youtu.be/jyh3RR4ROIM',
+    // Etapas: uma por Heart Piece, na ordem do vídeo (sai das próprias cenas), mais este aviso do vídeo.
+    etapasExtras: [[797, 'Aviso: Magic Beans (importante!)']],
     intro: 'São 36, e cada quatro viram um coração novo. A fita vai região por região. A etiqueta diz com que idade o Link pega cada um e o que precisa levar. Aperte ▶ em qualquer cena para o vídeo começar no ponto certo. Marcar aqui também marca no checklist de 100% da edição 02.',
     fontes: [
       ['Vídeo: JSkeleton’s Nintendo World, todos os Heart Pieces em ordem (YouTube)', 'https://www.youtube.com/watch?v=jyh3RR4ROIM'],
