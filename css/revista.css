@@ -757,3 +757,21 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .ctl-tempo { min-width: 2.8em; }
   .ctl-marca { width: 2px; box-shadow: none; }
 }
+
+/* ---------- Sem nada do YouTube por cima do vídeo ---------- */
+/* o player é 50% mais alto que a tela: o vídeo 16:9 fica exatamente na área visível e
+   o título, "Mais vídeos" e o logo (que o YouTube põe nas bordas do player) ficam cortados */
+.yt-caixa { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.tv-tela .yt-caixa iframe { position: absolute; left: 0; top: -25%; width: 100%; height: 150%; pointer-events: none; }
+.yt-capa { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; font-family: var(--fonte-mono); color: #fff; }
+.yt-capa:focus-visible { outline: 3px solid #e8b923; outline-offset: -3px; }
+.yt-osd { display: grid; gap: 6px; text-align: center; text-shadow: 2px 2px 0 rgba(0,0,0,.45); }
+.yt-osd small { font-size: 13px; opacity: .9; text-transform: none; }
+/* início e fim: tela azul de videocassete por cima de tudo (capa do vídeo, tela final com sugestões) */
+.yt-capa[data-estado="parado"], .yt-capa[data-estado="fim"] { background: #1d2bd6; }
+.yt-capa[data-estado="parado"] b, .yt-capa[data-estado="fim"] b { font-size: clamp(20px, 4vw, 32px); }
+/* pausado: o quadro continua à vista; só o meio é tapado, onde o YouTube desenha o botão de play */
+.yt-capa[data-estado="pausa"] .yt-osd { min-width: 150px; min-height: 76px; place-content: center; background: #000; border: 2px solid #3be36b; border-radius: 6px; color: #3be36b; font-size: 20px; letter-spacing: .08em; }
+/* tela cheia: a tela da TV vira caixa e o vídeo fica 16:9 no meio, do maior tamanho que couber */
+.tv:fullscreen .tv-tela { container-type: size; display: grid; place-items: center; }
+.tv:fullscreen .yt-caixa { position: relative; inset: auto; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }

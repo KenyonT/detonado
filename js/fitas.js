@@ -103,10 +103,12 @@
     const yt = v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
     if (yt) {
       const t = (v.match(/[?&]t=(\d+)/) || [])[1];
-      // Sem os controles do YouTube (controls=0): nada fica por cima do vídeo enquanto toca.
-      // Play, pausa, voltar e avançar ficam no videocassete; a tela cheia, na TV.
+      // Sem os controles do YouTube (controls=0); play, pausa, busca e som ficam na barra da TV e no videocassete.
+      // O player é mais alto que a tela (corte em .yt-caixa): título, "Mais vídeos" e logo do YouTube ficam fora de vista.
+      // Por cima, a .yt-capa pega os cliques e cobre o resto do que o YouTube desenha (botão de play, tela final).
       const q = `rel=0&autoplay=1&controls=0&playsinline=1&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${t ? '&start=' + t : ''}`;
-      return `<iframe id="yt-tv" src="https://www.youtube-nocookie.com/embed/${yt[1]}?${q}" title="${esc(it.nome)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      return `<div class="yt-caixa"><iframe id="yt-tv" src="https://www.youtube-nocookie.com/embed/${yt[1]}?${q}" title="${esc(it.nome)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen tabindex="-1"></iframe>
+        <button type="button" class="yt-capa" id="yt-capa" data-acao="play" data-estado="-1" aria-label="Tocar ou pausar"><span class="yt-osd"></span></button></div>`;
     }
     return `<video src="${esc(v)}" controls autoplay preload="metadata" playsinline></video>`;
   }
@@ -163,9 +165,17 @@
 
   function marcarPlay() {
     const toca = yt.estado === 1;
-    document.querySelectorAll('[data-acao="play"]').forEach(b => { b.textContent = toca ? '❚❚' : '▶'; b.setAttribute('aria-label', toca ? 'Pausar' : 'Tocar'); });
+    document.querySelectorAll('[data-acao="play"]:not(.yt-capa)').forEach(b => { b.textContent = toca ? '❚❚' : '▶'; b.setAttribute('aria-label', toca ? 'Pausar' : 'Tocar'); });
     const v = document.getElementById('vcr-visor');
     if (v) v.innerHTML = visor(fitaAtual());
+    // a capa sobre o vídeo: transparente tocando; PAUSE no meio (tapa o botão do YouTube); tela cheia no início e no fim
+    const capa = document.getElementById('yt-capa');
+    if (capa) {
+      const e = yt.estado, f = fitaAtual(), it = itemDaCena(f);
+      capa.dataset.estado = e === 1 || e === 3 ? 'toca' : e === 2 ? 'pausa' : e === 0 ? 'fim' : 'parado';
+      capa.querySelector('.yt-osd').innerHTML = e === 2 ? '❚❚ PAUSE' : e === 0 ? '<b>■ FIM DA CENA</b><small>Aperte ▶ para ver de novo</small>'
+        : e === 1 || e === 3 ? '' : `<b>▶ PLAY</b><small>${esc(it ? it.nome : '')}</small>`;
+    }
   }
 
   function ligarTV() {
@@ -423,7 +433,11 @@
         else if (tv.webkitRequestFullscreen) tv.webkitRequestFullscreen();
         else { const fr = ytFrame(); if (fr && fr.webkitEnterFullscreen) fr.webkitEnterFullscreen(); }
       } else if (ytFrame()) {
-        if (acao === 'play') ytCmd(yt.estado === 1 ? 'pauseVideo' : 'playVideo');
+        if (acao === 'play' && yt.estado === 0) {
+          // acabou: volta para o começo da cena e toca de novo
+          const it = itemDaCena(fitaAtual());
+          ytCmd('seekTo', [+(((it && it.video) || '').match(/[?&]t=(\d+)/) || [])[1] || 0, true]); ytCmd('playVideo');
+        } else if (acao === 'play') ytCmd(yt.estado === 1 ? 'pauseVideo' : 'playVideo');
         if (acao === 'som') { yt.mudo = !yt.mudo; ytCmd(yt.mudo ? 'mute' : 'unMute'); atualizarBarra(); }
         if (acao === 'voltar' || acao === 'avancar') {
           yt.t = Math.max(0, yt.t + (acao === 'voltar' ? -10 : 10));
