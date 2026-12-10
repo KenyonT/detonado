@@ -732,3 +732,28 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 .vcr-botoes button { font-size: 12px; letter-spacing: -2px; }
 .vcr-botoes [data-acao="play"] { background: #6a3a52; letter-spacing: 0; }
 @media (max-width: 600px) { .vcr-botoes button { width: 34px; } }
+
+/* ---------- Barra de controle da TV (vídeo do YouTube sem os controles dele) ---------- */
+.tv-controle { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 8px; background: #1b1916; border: 2px solid #000; border-radius: 10px; color: #e9e2d0; font: 700 .8rem/1 var(--fonte-mono); }
+.tv-controle[hidden] { display: none; }
+.tv-controle button { flex: none; width: 30px; height: 28px; border: 2px solid #000; border-radius: 6px; background: #4a443d; color: #f4eedd; font-size: .8rem; cursor: pointer; padding: 0; }
+.tv-controle button:hover, .tv-controle button:focus-visible { background: #e8b923; color: #111; }
+.ctl-tempo { flex: none; min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums; }
+.ctl-trilho { position: relative; flex: 1; min-width: 60px; height: 24px; display: flex; align-items: center; }
+.ctl-trilho input { --pct: 0%; position: relative; z-index: 1; width: 100%; margin: 0; height: 24px; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.ctl-trilho input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; border: 1px solid #000; background: linear-gradient(90deg, #e63b2e var(--pct), #4a443d var(--pct)); }
+.ctl-trilho input::-moz-range-track { height: 8px; border-radius: 4px; border: 1px solid #000; background: linear-gradient(90deg, #e63b2e var(--pct), #4a443d var(--pct)); }
+.ctl-trilho input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #f4eedd; border: 2px solid #000; }
+.ctl-trilho input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #f4eedd; border: 2px solid #000; }
+.ctl-marcas { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ctl-marca { position: absolute; top: 50%; width: 3px; height: 12px; margin: -6px 0 0 -1px; background: #e8b923; border-radius: 1px; box-shadow: 0 0 0 1px #000; }
+.ctl-marca.atual { background: #fff; height: 16px; margin-top: -8px; }
+/* tela cheia: a TV inteira, com o vídeo ocupando o espaço e a barra embaixo */
+.tv:fullscreen { display: flex; flex-direction: column; border-radius: 0; border: 0; padding: 10px; background: #000; }
+.tv:fullscreen .tv-tela { flex: 1; aspect-ratio: auto; border-radius: 0; border: 0; }
+.tv:fullscreen .tv-painel { padding-top: 6px; }
+@media (max-width: 600px) {
+  .tv-controle { gap: 5px; padding: 5px; font-size: .72rem; }
+  .ctl-tempo { min-width: 2.8em; }
+  .ctl-marca { width: 2px; box-shadow: none; }
+}

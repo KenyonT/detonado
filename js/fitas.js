@@ -114,7 +114,7 @@
 
   // A TV só é trocada quando muda a cena ou a fita: marcar um check não reinicia o vídeo.
   // ---------- controle do player do YouTube por mensagens (sem carregar a API inteira) ----------
-  const yt = { t: 0, estado: -1 }; // estado: 1 tocando, 2 pausado, 0 terminou
+  const yt = { t: 0, estado: -1, dur: 0, mudo: false, arrastando: false }; // estado: 1 tocando, 2 pausado, 0 terminou
   const ytFrame = () => document.getElementById('yt-tv');
   function ytCmd(func, args) {
     const fr = ytFrame();
@@ -129,17 +129,48 @@
     if (typeof info.playerState === 'number' && info.playerState !== yt.estado) { yt.estado = info.playerState; marcarPlay(); }
     // antes de começar o player informa 0; só vale o tempo depois que tocou ou pausou
     if (typeof info.currentTime === 'number' && (yt.estado === 1 || yt.estado === 2 || info.currentTime > 0)) yt.t = info.currentTime;
+    if (typeof info.duration === 'number' && info.duration > 0 && info.duration !== yt.dur) { yt.dur = info.duration; desenharMarcas(); }
+    if (typeof info.muted === 'boolean') yt.mudo = info.muted;
+    atualizarBarra();
   });
+  // ---------- barra de controle da TV ----------
+  const mmss = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+  const idYT = v => ((v || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
+  function atualizarBarra() {
+    const barra = document.getElementById('ctl-barra');
+    if (!barra) return;
+    barra.max = Math.floor(yt.dur) || 0;
+    if (!yt.arrastando) barra.value = Math.floor(yt.t);
+    barra.style.setProperty('--pct', (yt.dur ? (barra.value / yt.dur) * 100 : 0) + '%');
+    document.getElementById('ctl-agora').textContent = mmss(barra.value);
+    document.getElementById('ctl-total').textContent = mmss(yt.dur);
+    const som = document.getElementById('ctl-som');
+    som.textContent = yt.mudo ? '🔇' : '🔊';
+    som.setAttribute('aria-label', yt.mudo ? 'Ligar o som' : 'Tirar o som');
+  }
+  // Marcas na barra: onde começa cada cena desta fita que usa o mesmo vídeo.
+  function desenharMarcas() {
+    const el = document.getElementById('ctl-marcas'), f = fitaAtual(), it = itemDaCena(f);
+    if (!el) return;
+    const vid = idYT(it && it.video);
+    if (!f || !vid || !yt.dur) { el.innerHTML = ''; return; }
+    el.innerHTML = f.grupos.flatMap(g => g.itens)
+      .filter(i => idYT(i.video) === vid)
+      .map(i => [i, +((i.video.match(/[?&]t=(\d+)/) || [])[1] || 0)])
+      .filter(([, t]) => t > 0 && t < yt.dur)
+      .map(([i, t]) => `<span class="ctl-marca${i.id === cena ? ' atual' : ''}" style="left:${(t / yt.dur) * 100}%" title="${esc(i.nome)} (${mmss(t)})"></span>`).join('');
+  }
+
   function marcarPlay() {
-    const b = document.querySelector('[data-acao="play"]');
-    if (b) { const toca = yt.estado === 1; b.textContent = toca ? '❚❚' : '▶'; b.setAttribute('aria-label', toca ? 'Pausar' : 'Tocar'); }
+    const toca = yt.estado === 1;
+    document.querySelectorAll('[data-acao="play"]').forEach(b => { b.textContent = toca ? '❚❚' : '▶'; b.setAttribute('aria-label', toca ? 'Pausar' : 'Tocar'); });
     const v = document.getElementById('vcr-visor');
     if (v) v.innerHTML = visor(fitaAtual());
   }
 
   function ligarTV() {
     const f = fitaAtual();
-    yt.t = 0; yt.estado = -1;
+    yt.t = 0; yt.estado = -1; yt.dur = 0; yt.arrastando = false;
     document.getElementById('tv-tela').innerHTML = tela(f, itemDaCena(f));
     const fr = ytFrame();
     if (fr) {
@@ -148,6 +179,9 @@
       // pede ao player para mandar tempo e estado
       fr.addEventListener('load', () => fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'tv', channel: 'widget' }), '*'));
     }
+    // a barra própria só aparece com vídeo do YouTube (um .mp4 usa os controles do navegador)
+    document.getElementById('tv-controle').hidden = !fr;
+    desenharMarcas(); atualizarBarra();
     marcarPlay();
     const todas = f ? f.grupos.flatMap(g => g.itens) : [];
     const n = todas.findIndex(i => i.id === cena) + 1;
@@ -218,7 +252,17 @@
     <section class="secao toca-fitas" id="toca-fitas">
       <div class="deck">
         <div class="deck-tv">
-          <div class="tv"><div class="tv-tela" id="tv-tela"></div>
+          <div class="tv" id="tv"><div class="tv-tela" id="tv-tela"></div>
+            <div class="tv-controle" id="tv-controle" hidden>
+              <button type="button" class="ctl-play" data-acao="play" aria-label="Tocar">▶</button>
+              <span class="ctl-tempo" id="ctl-agora">0:00</span>
+              <span class="ctl-trilho">
+                <span class="ctl-marcas" id="ctl-marcas"></span>
+                <input type="range" id="ctl-barra" min="0" max="0" step="1" value="0" aria-label="Posição do vídeo">
+              </span>
+              <span class="ctl-tempo" id="ctl-total">0:00</span>
+              <button type="button" data-acao="som" id="ctl-som" aria-label="Tirar o som">🔊</button>
+            </div>
             <div class="tv-painel"><span class="tv-canal" id="tv-canal"></span>
               <span class="tv-botoes"><button type="button" data-acao="tela-cheia" aria-label="Tela cheia">⛶</button><span class="tv-luz"></span></span></div></div>
           <div class="vcr" id="vcr">
@@ -372,11 +416,15 @@
       const acao = ac.dataset.acao, f = fitaAtual();
       if (acao === 'ejetar') botaoEjetar();
       else if (acao === 'tela-cheia') {
-        const tv = document.getElementById('tv-tela');
-        const el = ytFrame() || tv.querySelector('video') || tv;
-        (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+        // tela cheia na TV inteira (vídeo + barra de controle); no iPhone só o vídeo nativo entra em tela cheia
+        const tv = document.getElementById('tv');
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (tv.requestFullscreen) tv.requestFullscreen();
+        else if (tv.webkitRequestFullscreen) tv.webkitRequestFullscreen();
+        else { const fr = ytFrame(); if (fr && fr.webkitEnterFullscreen) fr.webkitEnterFullscreen(); }
       } else if (ytFrame()) {
         if (acao === 'play') ytCmd(yt.estado === 1 ? 'pauseVideo' : 'playVideo');
+        if (acao === 'som') { yt.mudo = !yt.mudo; ytCmd(yt.mudo ? 'mute' : 'unMute'); atualizarBarra(); }
         if (acao === 'voltar' || acao === 'avancar') {
           yt.t = Math.max(0, yt.t + (acao === 'voltar' ? -10 : 10));
           ytCmd('seekTo', [yt.t, true]);
@@ -394,7 +442,19 @@
     const b = e.target.closest('[data-filtro]');
     if (b) { filtro = b.dataset.filtro; atualizar(); }
   });
+  // arrastar a barra: mostra o tempo enquanto arrasta e só pula ao soltar
+  raiz.addEventListener('input', e => {
+    if (e.target.id !== 'ctl-barra') return;
+    yt.arrastando = true;
+    e.target.style.setProperty('--pct', (yt.dur ? (e.target.value / yt.dur) * 100 : 0) + '%');
+    document.getElementById('ctl-agora').textContent = mmss(e.target.value);
+  });
   raiz.addEventListener('change', e => {
+    if (e.target.id === 'ctl-barra') {
+      yt.t = +e.target.value; yt.arrastando = false;
+      ytCmd('seekTo', [yt.t, true]);
+      return;
+    }
     const i = e.target.closest('[data-check]');
     const f = fitaAtual();
     if (i && f) progresso.alternarCheck(f.jogo, i.dataset.check, i.checked);
