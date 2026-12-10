@@ -104,6 +104,8 @@
     // a revista abre (capa virando e batendo na mesa) e uma página vira
     revista() { tocar('revista-abre', { varia: .02 }); },
     pagina() { tocar('pagina', { vol: .8, varia: .05 }); },
+    // trocar a revista da frente da pilha: ela desliza de lado sobre as outras
+    troca(frente) { tocar('revista-troca', { vel: frente ? 1.03 : .97, varia: .04 }); },
     // filtros e botões pequenos
     toque() { tocar('botao', { vol: .45, vel: 1.15 }); },
 

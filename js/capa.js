@@ -48,6 +48,7 @@
   function trocar(passo) {
     if (trocando || jogos.length < 2) return;
     atual = (atual + passo + jogos.length) % jogos.length;
+    som.troca(passo > 0);
     if (semMovimento.matches) { montarCapa(); return; }
     trocando = true;
     const lado = passo > 0 ? 'dir' : 'esq';
@@ -93,7 +94,7 @@
   // Clicar na capa: a revista sai da banca, a capa vira na lombada (como uma página de verdade) e mostra o miolo:
   // à esquerda o verso da capa (um anúncio, como nas revistas da época), à direita o "Nesta edição".
   // Depois a página aproxima e vira o guia. Com menos movimento pedido, o link abre direto.
-  const som = window.DetonadoSons || { revista() {}, pagina() {} };
+  const som = window.DetonadoSons || { revista() {}, pagina() {}, troca() {} };
   let abrindo = false;
   const pag = n => String(n).padStart(2, '0');
   function miolo(d) {
