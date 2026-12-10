@@ -14,6 +14,7 @@ Guias de platina e de 100% com cara de revista de games dos anos 90. Cada guia �
 detonado/
 ├── index.html              # capa da revista, sumário e "Minha estante"
 ├── guia.html               # página de um guia (guia.html?jogo=<slug>)
+├── <slug>.html             # página de compartilhamento de cada edição (gerada; manda para o guia)
 ├── fitas.html              # fitas de vídeo: coleções com vídeo (fitas.html?fita=<id>)
 ├── css/revista.css         # todo o visual
 ├── js/
@@ -24,10 +25,14 @@ detonado/
 │   ├── fitas.js            # monta a página das fitas (prateleira, TV e lista de cenas)
 │   ├── sons.js             # toca os sons das fitas (gravações reais em sons/, créditos em sons/CREDITOS.md)
 │   ├── firebase-config.js  # configuração pública do app Web do Firebase
+│   ├── paginas.js          # edições com página de compartilhamento (gerado)
 │   ├── jogos/              # um arquivo por guia
 │   └── fitas/              # um arquivo por fita
 ├── sons/                  # gravações CC0 dos sons das fitas (créditos em sons/CREDITOS.md)
-└── assets/favicon.svg
+├── ferramentas/compartilhar.js  # gera as prévias de link (não roda no site)
+└── assets/
+    ├── favicon.svg
+    └── og/                 # imagens de prévia de link, 1200x630 (geradas)
 ```
 
 O site é estático, sem etapa de build. Para testar, sirva a pasta com qualquer servidor local, por exemplo `python3 -m http.server`, e abra `http://localhost:8000`.
@@ -50,10 +55,22 @@ Os scripts são carregados com `?v=` no endereço. Ao mudar um arquivo, aumente 
 4. Carregue o arquivo em `index.html` e `guia.html`, antes de `conta.js`.
 5. Os IDs dos troféus e dos itens de checklist são a chave do progresso salvo. Não mude um ID depois de publicado.
    Troféus de grupos extras do PSN (DLC ou atualização, que não contam para a platina) vão em `extras: { idDoTrofeu: 'nome do grupo' }`: eles aparecem na lista, mas ficam fora da porcentagem e da platina automática.
-6. Opcional: builds do grupo num arquivo à parte (`<slug>-builds.js`, carregado só em `guia.html`, depois do guia). Ele preenche `builds` e `buildsIntro`, e a página ganha a parte "Builds do grupo", com uma aba por personagem. Os IDs `b-<personagem>-<nível>` e `b-<personagem>-i<n>` também são progresso salvo.
-7. Jogo sem troféus (guia de 100%): use `tipo: '100'` e siga `zelda-ocarina-of-time.js`. Em vez de troféus, o arquivo traz `objetivos` (grupos com `itens: [id, texto, capítulo]`), `cuidados` (o lugar dos perdíveis) e um `cap` em cada capítulo do roteiro. Os itens aparecem no checklist de 100% e também dentro do capítulo do roteiro indicado, com o mesmo check. Grupos com `extra: true` aparecem no guia, mas ficam fora da porcentagem. `antes` e `fontesNota` trocam os textos de abertura do roteiro e das fontes, e `arte: 'triforce'` troca o D20 da capa.
+6. Gere a prévia de link da edição (veja "Prévia de link" abaixo).
+7. Opcional: builds do grupo num arquivo à parte (`<slug>-builds.js`, carregado só em `guia.html`, depois do guia). Ele preenche `builds` e `buildsIntro`, e a página ganha a parte "Builds do grupo", com uma aba por personagem. Os IDs `b-<personagem>-<nível>` e `b-<personagem>-i<n>` também são progresso salvo.
+8. Jogo sem troféus (guia de 100%): use `tipo: '100'` e siga `zelda-ocarina-of-time.js`. Em vez de troféus, o arquivo traz `objetivos` (grupos com `itens: [id, texto, capítulo]`), `cuidados` (o lugar dos perdíveis) e um `cap` em cada capítulo do roteiro. Os itens aparecem no checklist de 100% e também dentro do capítulo do roteiro indicado, com o mesmo check. Grupos com `extra: true` aparecem no guia, mas ficam fora da porcentagem. `antes` e `fontesNota` trocam os textos de abertura do roteiro e das fontes, e `arte: 'triforce'` troca o D20 da capa.
 
-Guias de 100% (jogos sem troféus) ainda não têm um formato próprio. Quando o primeiro chegar, a ideia é usar `tipo: '100'` com objetivos no lugar dos troféus.
+## Prévia de link
+
+Quem cola um link do Detonado no WhatsApp, no Discord ou no X vê uma imagem com a capa da edição. Como os robôs dessas prévias não rodam JavaScript e todo guia é o mesmo `guia.html`, cada edição tem uma página própria na raiz (`zelda-ocarina-of-time.html` etc.) só com as tags da prévia; ela manda o leitor direto para o guia. O guia troca o endereço da barra para essa página, então o link que a pessoa copia já leva a capa certa.
+
+As imagens (`assets/og/`), essas páginas e `js/paginas.js` são gerados a partir das capas de verdade da página inicial. Rode de novo quando entrar uma edição nova ou a capa de uma mudar (precisa do Playwright e do site servido na porta 8765):
+
+```
+python3 -m http.server 8765
+node ferramentas/compartilhar.js
+```
+
+O WhatsApp e o Discord guardam a prévia de um link por um tempo; uma imagem nova pode demorar a aparecer em links que já foram compartilhados.
 
 ## Login e sincronização
 

@@ -11,6 +11,12 @@
     raiz.innerHTML = `<section class="secao"><h2>Edição não encontrada</h2><p>Esse guia ainda não existe. <a href="./">Voltar para a capa</a>.</p></section>`;
     return;
   }
+  // O endereço vira o da página de compartilhamento da edição (zelda-ocarina-of-time.html etc.), que tem a prévia
+  // com a capa: assim o link que o leitor copia da barra já chega bonito no WhatsApp. Fica na mesma pasta, então os
+  // links relativos não mudam; ao recarregar, essa página manda de volta para cá.
+  if ((window.DETONADO_PAGINAS || []).includes(slug)) {
+    try { history.replaceState(history.state, '', `${slug}.html${location.hash}`); } catch (e) { /* sem history: fica o endereço normal */ }
+  }
   document.title = `${J.titulo}: ${J.tipo === 'platina' ? 'guia de platina' : 'guia de 100%'} | Detonado`;
 
   const eh100 = J.tipo === '100';
