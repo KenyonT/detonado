@@ -14,20 +14,30 @@ Guias de platina e de 100% com cara de revista de games dos anos 90. Cada guia �
 detonado/
 ├── index.html              # capa da revista, sumário e "Minha estante"
 ├── guia.html               # página de um guia (guia.html?jogo=<slug>)
+├── fitas.html              # fitas de vídeo: coleções com vídeo (fitas.html?fita=<id>)
 ├── css/revista.css         # todo o visual
 ├── js/
 │   ├── comum.js            # progresso no localStorage, cabeçalho, rodapé, D20, avisos
 │   ├── conta.js            # login (Google ou e-mail) e sincronização com o Firestore
 │   ├── capa.js             # monta a página inicial
 │   ├── guia.js             # monta a página do guia
+│   ├── fitas.js            # monta a página das fitas (prateleira, TV e lista de cenas)
 │   ├── firebase-config.js  # configuração pública do app Web do Firebase
-│   └── jogos/              # um arquivo por guia
+│   ├── jogos/              # um arquivo por guia
+│   └── fitas/              # um arquivo por fita
 └── assets/favicon.svg
 ```
 
 O site é estático, sem etapa de build. Para testar, sirva a pasta com qualquer servidor local, por exemplo `python3 -m http.server`, e abra `http://localhost:8000`.
 
 Os scripts são carregados com `?v=` no endereço. Ao mudar um arquivo, aumente esse número nas duas páginas para o navegador não usar a versão em cache.
+
+## Adicionar uma fita
+
+1. Crie `js/fitas/<id>.js` seguindo `zelda-heart-pieces.js`. O arquivo empurra um objeto em `window.DETONADO_FITAS` com `id`, `jogo` (o slug do guia), `titulo`, `subtitulo`, `cores`, `intro`, `fontes`, `video` (a fita inteira, opcional) e `grupos` de cenas.
+2. Cada cena tem `id`, `nome` e, se quiser, `tags`, `texto`, `linhas` (`[[rótulo, texto]]`, como ato por ato), `alerta` e `video`. O vídeo pode ser um link do YouTube com `?t=segundos` ou um arquivo `.mp4` do próprio site.
+3. O progresso da fita fica no jogo do campo `jogo`. Usar o mesmo ID de um item do guia faz o check valer nos dois lugares.
+4. Carregue o arquivo em `fitas.html`, antes de `fitas.js`.
 
 ## Adicionar um guia
 

@@ -382,7 +382,7 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .indice { position: static; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .indice strong { width: 100%; }
   .indice a { border: 0; }
-  .topo nav { display: none; }
+  .topo nav a:not(.nav-fitas) { display: none; }
 }
 @media (max-width: 600px) {
   body { font-size: 16px; }
@@ -560,3 +560,80 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .capa-pos { bottom: -42px; }
 }
 @media (max-width: 900px) { .capa { overflow-x: clip; } }
+
+/* ---------- fitas de vídeo (VHS) ---------- */
+.fitas-topo h1 { font-family: var(--fonte-titulo); font-weight: 400; font-size: clamp(48px, 8vw, 96px); line-height: .9; margin: 12px 0 10px; text-transform: uppercase; }
+.fitas-topo h1 em { font-style: normal; color: var(--magenta); }
+.fitas-topo .linha-fina { font-size: 19px; max-width: 60ch; margin: 0 0 26px; }
+.prateleira { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; padding: 18px; background: #6b4a2b; border: 3px solid var(--tinta); box-shadow: var(--sombra), inset 0 -10px 0 #4c331c; }
+.estojo { display: grid; gap: 10px; text-decoration: none; padding: 10px; background: rgba(0,0,0,.18); transition: transform .15s; }
+.estojo:hover { transform: translateY(-4px) rotate(-1deg); }
+.estojo.na-vez { outline: 4px solid var(--amarelo); outline-offset: -4px; }
+.estojo-txt { color: var(--papel); font-family: var(--fonte-mono); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.estojo-txt b { font-family: var(--fonte-titulo); font-weight: 400; font-size: 20px; text-transform: uppercase; letter-spacing: .02em; }
+.estojo-txt .contador { margin-left: auto; background: var(--amarelo); color: var(--tinta); }
+
+/* a fita: corpo preto, etiqueta colada e janela com os dois rolos */
+.k7 { container-type: inline-size; position: relative; aspect-ratio: 1.75; background: #1d1b19; border: 3px solid var(--tinta); border-radius: 6px; box-shadow: inset 0 0 0 4px #2b2825; }
+.k7-parafuso { position: absolute; width: 3.2cqw; aspect-ratio: 1; border-radius: 50%; background: #55504a; box-shadow: inset 0 0 0 .6cqw #2b2825; }
+.k7-parafuso.p1 { top: 3cqw; left: 3cqw; } .k7-parafuso.p2 { top: 3cqw; right: 3cqw; }
+.k7-parafuso.p3 { bottom: 3cqw; left: 3cqw; } .k7-parafuso.p4 { bottom: 3cqw; right: 3cqw; }
+.k7-etiqueta { position: absolute; top: 7cqw; left: 8cqw; right: 8cqw; height: 19cqw; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 2.5cqw; align-items: center; padding: 1.5cqw 3cqw; background: linear-gradient(180deg, #fffdf6 0 66%, var(--k7a) 66% 84%, var(--k7b) 84%); border-radius: 1cqw; }
+.k7-lado { grid-row: 1 / 3; font-family: var(--fonte-titulo); font-size: 6cqw; line-height: 1; color: var(--k7a); border: .7cqw solid var(--k7a); padding: .4cqw 1.2cqw; transform: rotate(-6deg); }
+.k7-titulo { font-family: 'Comic Sans MS', 'Marker Felt', 'Segoe Print', cursive; font-weight: 700; font-size: 6.6cqw; line-height: 1; color: #1c2a7a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k7-sub { grid-column: 2; font-family: var(--fonte-mono); font-size: 3.2cqw; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .75; }
+.k7-min { grid-column: 3; grid-row: 1 / 3; font-family: var(--fonte-mono); font-size: 3cqw; font-weight: 700; text-align: right; }
+.k7-janela { position: absolute; top: 31cqw; left: 20cqw; right: 20cqw; height: 17cqw; display: flex; justify-content: space-between; align-items: center; padding: 0 3cqw; background: rgba(243,236,220,.16); border: .6cqw solid #000; border-radius: 1.5cqw; overflow: hidden; }
+/* rolo: a borda marrom é a fita enrolada; a esquerda esvazia e a direita enche com o progresso */
+.k7-rolo { --fita: calc(1 - var(--p)); width: 7cqw; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#e9e2d0 0 30deg, #8d867a 30deg 60deg); box-shadow: 0 0 0 calc(.5cqw + var(--fita) * 4cqw) #3a2a1d; }
+.k7-rolo.dir { --fita: var(--p); }
+.k7-base { position: absolute; left: 14cqw; right: 14cqw; bottom: 0; height: 9cqw; background: #141210; clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); display: flex; justify-content: space-around; align-items: center; }
+.k7-base i { width: 3cqw; height: 3cqw; border-radius: 50%; background: #3d3934; }
+.tocando .k7-rolo { animation: rolar 1.6s linear infinite; }
+@keyframes rolar { to { transform: rotate(-360deg); } }
+
+/* o videocassete e a TV */
+.toca-fitas { scroll-margin-top: 70px; }
+.deck { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-bottom: 26px; }
+.deck-tv { display: grid; gap: 14px; }
+.tv { background: #3b3631; border: 3px solid var(--tinta); border-radius: 18px; padding: 16px 16px 10px; box-shadow: var(--sombra); }
+.tv-tela { aspect-ratio: 16 / 9; background: #0d0c0b; border-radius: 22px / 16px; overflow: hidden; border: 3px solid #000; position: relative; }
+.tv-tela iframe, .tv-tela video { width: 100%; height: 100%; border: 0; display: block; }
+.tv-chiado { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; color: #fff; padding: 16px;
+  background: repeating-radial-gradient(circle at 30% 40%, #2a2a2a 0 1px, #6a6a6a 1px 2px, #1a1a1a 2px 3px), #333; background-size: 7px 9px; animation: chiar .25s steps(3) infinite; }
+.tv-chiado b { font-family: var(--fonte-mono); font-size: 24px; background: #0000ff; padding: 2px 10px; justify-self: center; }
+.tv-chiado span { font-family: var(--fonte-mono); font-size: 14px; background: rgba(0,0,0,.7); padding: 4px 8px; }
+@keyframes chiar { 33% { background-position: 3px 2px; } 66% { background-position: -2px 4px; } }
+.tv-painel { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 0; }
+.tv-canal { font-family: var(--fonte-mono); font-size: 14px; font-weight: 700; color: #7CFC7C; background: #000; padding: 1px 8px; }
+.tv-luz { width: 10px; height: 10px; border-radius: 50%; background: var(--vermelho); box-shadow: 0 0 8px var(--vermelho); }
+.deck-fita { max-width: 360px; justify-self: center; width: 100%; }
+.deck-info h2 { font-family: var(--fonte-titulo); font-weight: 400; font-size: clamp(36px, 5vw, 60px); line-height: .95; margin: 10px 0; text-transform: uppercase; }
+.deck-barra { height: 16px; border: 3px solid var(--tinta); background: #fff; }
+.deck-barra span { display: block; height: 100%; background: var(--magenta); }
+.deck-num { font-family: var(--fonte-mono); margin: 6px 0 12px; }
+.deck-num b { font-size: 22px; }
+.play { font-family: var(--fonte-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; background: var(--tinta); color: var(--amarelo); border: 0; padding: 3px 8px; margin-left: 4px; vertical-align: 2px; }
+.play:hover { background: var(--magenta); color: #fff; }
+.play.grande { font-size: 14px; padding: 8px 14px; margin: 0; box-shadow: var(--sombra); }
+.filtros .pula { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-left: auto; }
+.filtros .pula a { font-size: 12px; text-transform: uppercase; }
+.lado { margin-bottom: 26px; scroll-margin-top: 70px; }
+.lado h3 { font-family: var(--fonte-titulo); font-weight: 400; font-size: 26px; text-transform: uppercase; margin: 0 0 6px; border-bottom: 3px solid var(--tinta); }
+.faixas label { grid-template-columns: 26px 34px 1fr; }
+.faixa-n { font-family: var(--fonte-mono); font-weight: 700; font-size: 14px; padding-top: 2px; color: var(--magenta); }
+.faixa-txt { display: grid; gap: 4px; }
+.faixa-txt > b { font-size: 17px; }
+.faixa-como { font-size: 15px; }
+.faixa-atos { display: grid; gap: 3px; font-size: 15px; }
+.faixa-atos i { font-style: normal; font-family: var(--fonte-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; background: var(--papel-2); padding: 1px 5px; margin-right: 4px; }
+.faixa-alerta { font-size: 14px; background: #ffe1dc; border-left: 4px solid var(--vermelho); padding: 4px 8px; }
+.checks input:checked ~ .faixa-txt { text-decoration: line-through; text-decoration-color: var(--magenta); opacity: .7; }
+.toca-fitas > .fontes { font-size: 14px; }
+@media (max-width: 900px) {
+  .deck { grid-template-columns: 1fr; }
+  .deck-fita { max-width: 260px; }
+}
+.faixa-linha { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.faixa-linha b { font-size: 17px; }
+.faixa-linha .play { margin-left: 0; }
