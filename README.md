@@ -22,10 +22,11 @@ detonado/
 │   ├── capa.js             # monta a página inicial
 │   ├── guia.js             # monta a página do guia
 │   ├── fitas.js            # monta a página das fitas (prateleira, TV e lista de cenas)
-│   ├── sons.js             # sons das fitas, sintetizados com Web Audio (sem arquivos de áudio)
+│   ├── sons.js             # toca os sons das fitas (gravações reais em sons/, créditos em sons/CREDITOS.md)
 │   ├── firebase-config.js  # configuração pública do app Web do Firebase
 │   ├── jogos/              # um arquivo por guia
 │   └── fitas/              # um arquivo por fita
+├── sons/                  # gravações CC0 dos sons das fitas (créditos em sons/CREDITOS.md)
 └── assets/favicon.svg
 ```
 

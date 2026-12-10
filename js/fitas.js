@@ -382,7 +382,10 @@
   async function ejetar() {
     const f = fitaAtual();
     if (!f) return;
+    // o mecanismo trabalha um pouco antes de a fita aparecer na boca
+    som.ejetar();
     if (!semAnimacao()) {
+      if (som.ligado && som.ligado()) await espera(330);
       const boca = document.getElementById('vcr-boca').getBoundingClientRect();
       const larg = boca.width * 0.92, alt = larg / 1.75;
       const fita = document.createElement('div');
@@ -391,7 +394,6 @@
       Object.assign(fita.style, { width: larg + 'px', left: (boca.left + (boca.width - larg) / 2) + 'px', top: (boca.top + boca.height / 2 - alt) + 'px' });
       document.body.appendChild(fita);
       document.getElementById('vcr').classList.remove('com-fita');
-      som.ejetar();
       await animar(fita, [
         { transform: `translateY(${alt}px)`, clipPath: `inset(0 0 ${alt}px 0)`, opacity: 1 },
         { transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)', opacity: 1, offset: .55 },
@@ -519,7 +521,9 @@
         const s0 = larg0 / larg1;
         // a caixa fecha e some enquanto a fita desce
         setTimeout(() => { cx.classList.remove('aberta'); som.fechar(); }, 380);
-        som.deslizar(1.3);
+        som.deslizar();
+        // o som da fita entrando começa quando ela chega na boca do aparelho (70% do caminho)
+        setTimeout(() => som.engolir(), 820);
         animar(voo, [
           { transform: `translate(${cxT - cx0}px, ${cyT - cy0}px) scale(${escala}) rotate(-2deg)`, opacity: 1 },
           { transform: `translate(${cxT - cx0}px, ${cyT - cy0 - 40}px) scale(${escala * .8}) rotate(-6deg)`, opacity: 0 },
@@ -531,7 +535,6 @@
           { transform: `translate(${x1}px, ${y1 + alt1}px) rotate(0deg) scale(1)`, clipPath: `inset(0 0 ${alt1}px 0)` },
         ], 1300);
         fita.remove(); voo.remove();
-        som.engolir();
         atual = id;
       }
       cena = null;
