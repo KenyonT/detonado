@@ -875,3 +875,8 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .mini-placa b { font-size: 15px; }
   .mini-fileira { min-height: 258px; padding: 12px 12px 0; }
 }
+
+/* botão de liga/desliga dos sons das fitas */
+.sons-botao { display: inline-flex; align-items: center; gap: 6px; margin: -10px 0 22px; padding: 6px 12px; border: 2px solid var(--tinta); background: var(--papel, #fff); font: 700 12px/1 var(--fonte-mono); text-transform: uppercase; letter-spacing: .06em; cursor: pointer; box-shadow: 3px 3px 0 var(--tinta); }
+.sons-botao[aria-pressed="false"] { opacity: .65; box-shadow: none; }
+.sons-botao:hover, .sons-botao:focus-visible { background: #ffd400; }

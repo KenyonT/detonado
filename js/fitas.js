@@ -4,6 +4,8 @@
 // Cada fita marca o progresso no mesmo lugar do guia do jogo, então o check vale nos dois.
 (function () {
   const { progresso, esc, arte, cabecalho, rodape } = window.Detonado;
+  // sons das animações (js/sons.js); sem o arquivo, nada toca e nada quebra
+  const som = window.DetonadoSons || new Proxy({}, { get: () => () => {} });
   cabecalho();
   rodape();
 
@@ -257,7 +259,9 @@
   function ligarTV() {
     const f = fitaAtual();
     yt.t = 0; yt.estado = -1; yt.dur = 0; yt.arrastando = false;
-    document.getElementById('tv-tela').innerHTML = tela(f, itemDaCena(f));
+    const it0 = itemDaCena(f);
+    if (!f) som.tvDesliga(); else if (it0 && it0.video) som.tvLiga();
+    document.getElementById('tv-tela').innerHTML = tela(f, it0);
     const fr = ytFrame();
     if (fr) {
       const t0 = (((itemDaCena(f) || {}).video || '').match(/[?&]t=(\d+)/) || [])[1];
@@ -334,6 +338,7 @@
       <span class="kicker">Videolocadora do Detonado</span>
       <h1>Fitas de <em>vídeo</em></h1>
       <p class="linha-fina">As revistas contam a história; as fitas mostram onde está cada coisa. Cada jogo tem sua estante: puxe uma fita pela lombada, ponha no videocassete e assista cena por cena. O que você marca aqui marca também no guia.</p>
+      <button type="button" class="sons-botao" id="sons-botao" data-acao="sons" aria-pressed="true"></button>
       <div class="estantes" id="estante-vhs"></div>
     </section>
     <section class="secao toca-fitas" id="toca-fitas">
@@ -386,6 +391,7 @@
       Object.assign(fita.style, { width: larg + 'px', left: (boca.left + (boca.width - larg) / 2) + 'px', top: (boca.top + boca.height / 2 - alt) + 'px' });
       document.body.appendChild(fita);
       document.getElementById('vcr').classList.remove('com-fita');
+      som.ejetar();
       await animar(fita, [
         { transform: `translateY(${alt}px)`, clipPath: `inset(0 0 ${alt}px 0)`, opacity: 1 },
         { transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)', opacity: 1, offset: .55 },
@@ -404,6 +410,7 @@
     if (!lacre) return;
     const selo = lacre.querySelector('.lacre-selo'), plast = lacre.querySelector('.lacre-plastico');
     // a unha pega o selo pela ponta e ele começa a descolar
+    som.selo();
     await animar(selo, [
       { transform: 'none' },
       { transform: 'translateX(-4%) rotate(-3deg)', offset: .5 },
@@ -416,6 +423,7 @@
     ], 560);
     // o plástico solta pelo canto e sai amassando
     lacre.classList.add('rasgando');
+    som.plastico();
     // o plástico da lombada e do topo vai junto
     cx.querySelectorAll('.lacre-face').forEach(el => animar(el, [{ opacity: 1 }, { opacity: 1, offset: .25 }, { opacity: 0 }], 600));
     await animar(plast, [
@@ -469,7 +477,7 @@
         if (daLombada) cx.style.transform = giro0;
         // puxa a fita da prateleira (para cima) antes de tudo, ainda à vista
         const puxada = daLombada ? `translate(0px, -${Math.round(r.height * .4)}px) scale(${sL}) rotate(0deg)` : 'translate(0px, 0px) scale(1) rotate(0deg)';
-        if (daLombada) await animar(voo, [{ transform: `translate(0px, 0px) scale(${sL}) rotate(0deg)` }, { transform: puxada }], 280);
+        if (daLombada) { som.puxar(); await animar(voo, [{ transform: `translate(0px, 0px) scale(${sL}) rotate(0deg)` }, { transform: puxada }], 280); }
 
         if (atual) await ejetar();
         // leva o aparelho para a tela; o carrinho está em posição fixa e não se mexe com a rolagem
@@ -483,6 +491,7 @@
         const cyT = Math.max(64 + hF / 2, boca.top - 20 - hF / 2);
         // vira de frente enquanto vai até o aparelho (saindo da lombada, primeiro ela sai um pouco da prateleira)
         const tempo = daLombada ? 700 : 520;
+        som.voo(tempo / 1000);
         animar(cx, [{ transform: giro0 }, { transform: 'perspective(900px) rotateY(0deg)' }], tempo);
         await animar(voo, [
           { transform: puxada },
@@ -491,6 +500,7 @@
         // fita nova: tira o lacre antes de abrir
         if (cx.classList.contains('lacrada')) await tirarLacre(cx);
         // abre a capa
+        som.abrir();
         cx.classList.add('aberta');
         await espera(520);
 
@@ -508,7 +518,8 @@
         const x1 = boca.left + (boca.width - larg1) / 2, y1 = boca.top + boca.height / 2 - alt1;
         const s0 = larg0 / larg1;
         // a caixa fecha e some enquanto a fita desce
-        setTimeout(() => cx.classList.remove('aberta'), 380);
+        setTimeout(() => { cx.classList.remove('aberta'); som.fechar(); }, 380);
+        som.deslizar(1.3);
         animar(voo, [
           { transform: `translate(${cxT - cx0}px, ${cyT - cy0}px) scale(${escala}) rotate(-2deg)`, opacity: 1 },
           { transform: `translate(${cxT - cx0}px, ${cyT - cy0 - 40}px) scale(${escala * .8}) rotate(-6deg)`, opacity: 0 },
@@ -520,6 +531,7 @@
           { transform: `translate(${x1}px, ${y1 + alt1}px) rotate(0deg) scale(1)`, clipPath: `inset(0 0 ${alt1}px 0)` },
         ], 1300);
         fita.remove(); voo.remove();
+        som.engolir();
         atual = id;
       }
       cena = null;
@@ -550,6 +562,10 @@
     const ac = e.target.closest('[data-acao]');
     if (ac) {
       const acao = ac.dataset.acao, f = fitaAtual();
+      if (acao === 'sons') { marcarSons(som.alternar()); return; }
+      if (acao === 'play') som[yt.estado === 1 && ytFrame() ? 'pausa' : 'play']();
+      else if (acao === 'voltar' || acao === 'avancar') som.bobina(acao === 'avancar');
+      else if (acao === 'tela-cheia' || acao === 'som') som.toque();
       if (acao === 'ejetar') botaoEjetar();
       else if (acao === 'tela-cheia') {
         // tela cheia na TV inteira (vídeo + barra de controle); no iPhone só o vídeo nativo entra em tela cheia
@@ -573,7 +589,7 @@
       return;
     }
     const et = e.target.closest('[data-etapa]');
-    if (et) { pularPara(+et.dataset.etapa); return; }
+    if (et) { som.bobina(+et.dataset.etapa > yt.t); pularPara(+et.dataset.etapa); return; }
     const pl = e.target.closest('[data-play]');
     if (pl) {
       e.preventDefault();
@@ -582,8 +598,21 @@
       return;
     }
     const b = e.target.closest('[data-filtro]');
-    if (b) { filtro = b.dataset.filtro; atualizar(); }
+    if (b) { som.toque(); filtro = b.dataset.filtro; atualizar(); }
   });
+  // passar o mouse pelas lombadas: um toque de madeira por lombada
+  let lombSob = null;
+  raiz.addEventListener('pointerover', e => {
+    const l = e.target.closest('.vhs-lomb');
+    if (l && l !== lombSob && e.pointerType === 'mouse' && !animando) som.tique();
+    lombSob = l;
+  });
+  function marcarSons(on) {
+    const b = document.getElementById('sons-botao');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.innerHTML = on ? '🔊 Sons ligados' : '🔇 Sons desligados';
+  }
+  marcarSons(som.ligado ? som.ligado() : false);
   // arrastar a barra: mostra o tempo enquanto arrasta e só pula ao soltar
   raiz.addEventListener('input', e => {
     if (e.target.id !== 'ctl-barra') return;
@@ -599,7 +628,11 @@
     }
     const i = e.target.closest('[data-check]');
     const f = fitaAtual();
-    if (i && f) progresso.alternarCheck(f.jogo, i.dataset.check, i.checked);
+    if (i && f) {
+      progresso.alternarCheck(f.jogo, i.dataset.check, i.checked);
+      const ids = idsDe(f);
+      if (i.checked && feitos(f, ids) === ids.length) som.completa(); else som.check(i.checked);
+    }
   });
   // Qualquer mudança no progresso (aqui, em outra aba ou vinda da nuvem) redesenha sem perder a rolagem.
   document.addEventListener('detonado:progresso', () => {
