@@ -1,4 +1,6 @@
-// Baldur's Gate 3 — builds dos 10 companheiros recrutáveis.
+// Baldur's Gate 3 — builds dos 10 companheiros recrutáveis e uma para o seu personagem.
+// A do seu personagem (Swords Bard arqueiro) segue a build da Gamestegy, consultada em 10/12/2026,
+// com os locais dos itens conferidos no bg3.wiki e sem o respec no Withers (por causa do Jack-of-all-Trades).
 // Classe e subclasse de origem, recrutamento, features por nível, magias, talentos e itens (com local)
 // conferidos no bg3.wiki em 08/12/2026. As escolhas (qual subclasse, qual talento, qual magia) são
 // recomendação da redação: builds simples, sem multiclasse, que funcionam no Tactician e no Honour Mode.
@@ -13,9 +15,48 @@
   // I(ato, item, onde, por quê)
   const I = (ato, item, onde, porque) => ({ ato, item, onde, porque });
 
-  J.buildsIntro = 'Cada companheiro vem com uma classe pronta, mas o Withers (o morto-vivo do Dank Crypt, no Ato I) refaz qualquer um por 100 de ouro: volta ao nível 1 e deixa trocar classe, subclasse, atributos, magias e talentos. As builds abaixo são da redação: sem multiclasse, fortes no Tactician e no Honour Mode. Mantivemos a classe de origem de todos; só a Shadowheart troca de domínio. Marque cada nível conforme sobe: o progresso fica salvo junto com os troféus.';
+  J.buildsIntro = 'A primeira aba é o seu personagem: uma build de Swords Bard arqueiro tirada da Gamestegy. Cada companheiro vem com uma classe pronta, mas o Withers (o morto-vivo do Dank Crypt, no Ato I) refaz qualquer um por 100 de ouro: volta ao nível 1 e deixa trocar classe, subclasse, atributos, magias e talentos. As builds dos companheiros são da redação: sem multiclasse, fortes no Tactician e no Honour Mode. Mantivemos a classe de origem de todos; só a Shadowheart troca de domínio. Marque cada nível conforme sobe: o progresso fica salvo junto com os troféus.';
 
   J.builds = [
+    {
+      id: 'tav-swords-bard', nome: 'Seu personagem', ato: 'prologo',
+      origem: 'Personagem criado por você',
+      build: 'Swords Bard arqueiro (10 Bardo / 2 Guerreiro)',
+      papel: 'Arqueiro que também controla a luta com magia',
+      recruta: 'É o seu personagem: escolha Bardo na criação. Build da Gamestegy (Swords Bard Archer, nível S+), adaptada para não usar o Withers.',
+      atributos: 'FOR 8 · DES 17 · CON 14 · INT 8 · SAB 10 · CAR 16 (bônus racial +2 DES, +1 CAR). Raças boas: Halfling Lightfoot, Duergar, Half-Elf da Floresta, Gnomo ou Githyanki. Se não for pegar o cabelo da Auntie Ethel para DES, faça DES 16 e CAR 17.',
+      resumo: 'No começo é um atirador com duas Hand Crossbows. No Ato II, com o Titanstring Bow e o Sharpshooter, vira um dos maiores danos do jogo. No Ato III, Helmet of Arcane Acuity e Band of the Mystic Scoundrel deixam você atirar, subir a CD das magias e jogar Hold Person, Hypnotic Pattern ou Confusion no mesmo turno.',
+      aviso: 'A build original manda refazer o personagem no Withers no nível 7 para começar como Guerreiro. O troféu Jack-of-all-Trades exige multiclasse sem pedir mudança ao Withers, e o roteiro manda não usar o respec em quem entra na conta das 12 classes (este personagem entra, com Bardo e Guerreiro). Aqui o Guerreiro entra como multiclasse normal no nível 7: você perde só a proficiência em teste de resistência de CON e a armadura pesada, que a build não usa.',
+      niveis: [
+        N(1, 'Bardo 1. Bardic Inspiration.', 'Truques: Vicious Mockery e Friends. Perícias: Sleight of Hand e as de Carisma (Persuasion, Deception, Intimidation, Performance). Antecedente bom: Charlatan, para ser quem abre fechaduras e desarma armadilhas.', ['Healing Word', 'Dissonant Whispers', 'Faerie Fire', 'Longstrider']),
+        N(2, 'Bardo 2. Jack of All Trades e Song of Rest (um descanso curto a mais).', 'Use duas Hand Crossbow +1: o ataque da mão secundária ocupa a ação bônus.', ['Feather Fall']),
+        N(3, 'Bardo 3. College of Swords: Flourishes (Slashing, Defensive e Mobile, à distância também), armadura média e um Fighting Style.', 'Fighting Style: Two-Weapon Fighting, por causa das duas bestas de mão. Expertise: Sleight of Hand e uma perícia de Carisma. Troque Dissonant Whispers por Cloud of Daggers.', ['Enhance Ability', 'Cloud of Daggers (troca)']),
+        N(4, 'Bardo 4. Talento e um truque.', 'Talento: Sharpshooter (+10 de dano, −5 no acerto; desligue no livro de magias se o acerto cair abaixo de uns 70%). Truque: Light ou Minor Illusion.', ['Blindness']),
+        N(5, 'Bardo 5. Font of Inspiration (inspiração volta no descanso curto) e inspiração d8.', 'Glyph of Warding no modo Sleep põe grupos para dormir sem limite de vida.', ['Glyph of Warding']),
+        N(6, 'Bardo 6. Extra Attack e Countercharm.', 'Com Extra Attack e Slashing Flourish, dá para acertar 4 alvos num turno. Troque Faerie Fire por Hold Person.', ['Hypnotic Pattern', 'Hold Person (troca)']),
+        N(7, 'Guerreiro 1 (multiclasse). Fighting Style e Second Wind; armas marciais, como o arco longo.', 'Fighting Style: Archery (+2 no acerto à distância, compensa o Sharpshooter). Sem respec no Withers: veja o aviso acima.', []),
+        N(8, 'Guerreiro 2. Action Surge: uma ação a mais por descanso curto.', 'Abra a luta com Action Surge: mais dois ataques, ou ataque e magia.', []),
+        N(9, 'Bardo 7. Magias de 4º círculo.', 'Troque Cloud of Daggers por Fear.', ['Confusion', 'Fear (troca)']),
+        N(10, 'Bardo 8. Talento.', 'Ability Improvement: +2 DES. Magia: Greater Invisibility (ou Freedom of Movement).', ['Greater Invisibility']),
+        N(11, 'Bardo 9. Magias de 5º círculo.', 'Hold Monster paralisa até quem não é humanoide: ataque de perto (até 3 m) para crítico garantido.', ['Hold Monster']),
+        N(12, 'Bardo 10. Magical Secrets, mais duas Expertises, inspiração d10 e um truque.', 'Magical Secrets: Counterspell e Command (outras boas: Hunger of Hadar, Banishing Smite). Expertise em perícias de DES ou CAR. Truque: Mage Hand.', ['Counterspell', 'Command', 'Greater Restoration']),
+      ],
+      itens: [
+        I('1', 'Hand Crossbow +1 (duas)', 'Vendidas pelo Dammon, no Bosque Esmeralda; também pela Roah Moonglow (Shattered Sanctum) e pelo Derryth Bonecloak (Underdark)', 'A arma do começo: duas bestas de mão usam a ação bônus para atirar de novo.'),
+        I('1', 'Gloves of Archery', 'Vendidas pelo Grat, no Acampamento Goblin', '+2 de dano à distância e proficiência em arco longo.'),
+        I('1', "Auntie Ethel's Hair (+1 DES)", 'Na luta com a Auntie Ethel no Overgrown Tunnel: deixe-a abaixo de 20% da vida e aceite a barganha. Com Deception ou Intimidation CD 20 dá para soltar a Mayrina também', 'DES 18 sem gastar talento.'),
+        I('1', 'Titanstring Bow', 'Vendido pelo Brem, no porão dos Zhentarim, depois de Find the Missing Shipment (se não comprar, o Lann Tarv vende em Moonrise Towers, no Ato II)', 'O melhor arco do jogo: soma o modificador de FOR no dano.'),
+        I('1', 'Club of Hill Giant Strength', 'Na Arcane Tower do Underdark: quebre o Stool of Hill Giant Strength', 'Deixa FOR em 19 na mão secundária e liga o Titanstring Bow sem gastar elixir.'),
+        I('1', 'The Graceful Cloth', 'Vendida pela Lady Esther, na trilha do Rosymorn Monastery', '+2 DES até o Ato III.'),
+        I('1', 'Adamantine Scale Mail', 'Forjada na Adamantine Forge (Grymforge) com o molde de Scale Mail e Mithral', 'Ninguém acerta crítico em você, e todo dano recebido diminui.'),
+        I('2', 'Risky Ring', 'Vendido pela Araj Oblodra em Moonrise Towers (no Ato III, na Crimson Draughts)', 'Vantagem permanente nos ataques: anula o −5 do Sharpshooter.'),
+        I('3', 'Helmet of Arcane Acuity', 'Mason’s Guild: baú dourado trancado e com armadilha no porão secreto (Percepção CD 15 para ver, Sleight of Hand CD 21 para desarmar)', 'Cada acerto sobe a CD das suas magias. Peça central do Ato III.'),
+        I('3', 'Band of the Mystic Scoundrel', 'Na Jungle, para onde o Akabi manda quem ganha o prêmio máximo no Circus of the Last Days. Bardo ganha com Percepção passiva CD 20 e Persuasion ou Performance CD 15', 'Depois de acertar uma flecha, magia de ilusão ou encantamento sai como ação bônus.'),
+        I('3', 'Mirror of Loss (+2 DES)', 'Cloister of Sombre Embrace (House of Grief)', 'DES 20 ou mais, para trocar a Graceful Cloth.'),
+        I('3', 'Dolor Amarus', 'Com o Dolor, na Highberry’s Home; também vendido pelo Echo of Abazigal no Murder Tribunal', 'Segurada na mão secundária, dá dano extra nos críticos à distância. Combina com Hold Person e Hold Monster.'),
+      ],
+      variacao: 'Variações da própria Gamestegy: 10 Bardo / 1 Guerreiro / 1 Mago, para copiar magias de 6º círculo em pergaminho; ou 10 Bardo / 1 Guerreiro / 1 Clérigo da Guerra, para ataques com ação bônus e espaços de magia de 6º círculo.',
+    },
     {
       id: 'shadowheart', nome: 'Shadowheart', ato: 'prologo',
       origem: 'Clériga, Trickery Domain',
@@ -329,5 +370,6 @@
     ['bg3.wiki: classes e subclasses', 'https://bg3.wiki/wiki/Classes'],
     ['bg3.wiki: talentos (feats)', 'https://bg3.wiki/wiki/Feats'],
     ['bg3.wiki: Withers (respec)', 'https://bg3.wiki/wiki/Withers'],
+    ['Gamestegy: Swords Bard Archer (build do seu personagem)', 'https://gamestegy.com/post/bg3/1543/swords-bard-build'],
   );
 })();
