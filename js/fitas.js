@@ -40,24 +40,40 @@
     </div>`;
   }
 
-  // A caixinha: capa com o nome na frente; dentro, a fita deitada de lado.
-  function caixa(f) {
+  // A caixinha: caixa de plástico com espessura (lombada à esquerda), capa de locadora na frente
+  // e, por dentro, a fita deitada no berço. A capa abre pela dobradiça da lombada.
+  function caixa(f, i) {
     const ids = idsDe(f), n = feitos(f, ids);
     const J = JOGOS[f.jogo] || {};
     const tocando = f.id === atual;
+    const completa = ids.length && n === ids.length;
     return `<button type="button" class="vhs-caixa${tocando ? ' vazia' : ''}" data-fita="${esc(f.id)}" style="--a:${f.cores.a};--b:${f.cores.b}"
         aria-label="${esc(f.titulo)}, ${esc(f.subtitulo)}: ${n} de ${ids.length}${tocando ? '. Está no videocassete' : ''}">
-      <span class="caixa-fundo" aria-hidden="true"><span class="caixa-fita">${k7(f)}</span></span>
-      <span class="caixa-capa" aria-hidden="true">
-        <span class="vhs-frente">
-          <span class="vhs-topo"><b>VHS</b><span>Detonado Vídeo</span></span>
-          <span class="vhs-jogo">${esc(f.subtitulo)}</span>
-          <span class="vhs-titulo">${esc(f.titulo)}</span>
-          <span class="vhs-arte">${J.cores ? arte(J, f.cores.b) : ''}</span>
-          <span class="vhs-pe"><span>${ids.length} cenas</span><span>Livre</span></span>
-          <span class="vhs-selo">${tocando ? 'No vídeo' : `${n}/${ids.length}`}</span>
+      <span class="caixa-corpo" aria-hidden="true">
+        <span class="caixa-fundo"><span class="caixa-fita">${k7(f)}</span></span>
+        <span class="caixa-lombada">
+          <b class="lomb-vhs">VHS</b>
+          <span class="lomb-titulo">${esc(f.titulo)}</span>
+          <span class="lomb-n">${dois(i + 1)}</span>
         </span>
-        <span class="vhs-verso"></span>
+        <span class="caixa-topo"></span>
+        <span class="caixa-capa">
+          <span class="vhs-frente">
+            <span class="vhs-topo"><b>VHS</b><span>Detonado<br>Vídeo</span><i>HQ</i></span>
+            <span class="vhs-raios"></span>
+            <span class="vhs-jogo">${esc(f.subtitulo)}</span>
+            <span class="vhs-titulo">${esc(f.titulo)}</span>
+            <span class="vhs-arte">${J.cores ? arte(J, f.cores.b) : ''}</span>
+            <span class="vhs-pe">
+              <span class="vhs-classif"><b>L</b><small>Livre</small></span>
+              <span class="vhs-hifi">Hi-Fi<br>Stereo</span>
+              <span class="vhs-cenas"><b>${ids.length}</b> cenas</span>
+            </span>
+            <span class="vhs-selo${tocando ? ' no-video' : completa ? ' completa' : ''}"><small>Locadora</small><b>${tocando ? 'No vídeo' : `${n}/${ids.length}`}</b><small>Detonado</small></span>
+            <span class="vhs-brilho"></span>
+          </span>
+          <span class="vhs-verso"></span>
+        </span>
       </span>
     </button>`;
   }
@@ -146,7 +162,7 @@
   // Partes que mudam com o progresso. A TV fica de fora (ver ligarTV).
   function atualizar() {
     const f = fitaAtual();
-    document.getElementById('estante-vhs').innerHTML = FITAS.map(caixa).join('');
+    document.getElementById('estante-vhs').innerHTML = FITAS.map((f, i) => caixa(f, i)).join('');
     document.getElementById('vcr').classList.toggle('com-fita', !!f);
     document.getElementById('vcr-visor').innerHTML = visor(f);
     document.getElementById('deck-info').innerHTML = info(f);
@@ -240,8 +256,8 @@
         const alvoX = Math.max(12, Math.min(innerWidth - largFinal - 12, boca.left + boca.width / 2 - largFinal / 2));
         const alvoY = Math.max(70, boca.top - altFinal - 30);
         await animar(voo, [
-          { transform: 'translate(0,0) scale(1) rotate(0)' },
-          { transform: `translate(${alvoX - r.left + (largFinal - r.width) / 2}px, ${alvoY - r.top + (altFinal - r.height) / 2}px) scale(${escala}) rotate(-3deg)` },
+          { transform: 'translate(0px,0px) scale(1) perspective(900px) rotateY(26deg) rotate(0deg)' },
+          { transform: `translate(${alvoX - r.left + (largFinal - r.width) / 2}px, ${alvoY - r.top + (altFinal - r.height) / 2}px) scale(${escala}) perspective(900px) rotateY(0deg) rotate(-3deg)` },
         ], 520);
         // abre a capa
         voo.classList.add('aberta');
