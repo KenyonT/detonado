@@ -1,5 +1,5 @@
 // DETONADO — Fitas: coleções de um jogo (Heart Pieces, tieflings para salvar...) em fitas de vídeo VHS.
-// A estante mostra as caixinhas. Ao escolher uma, a caixa abre e a fita entra no videocassete.
+// Cada jogo tem uma miniestante com as lombadas das fitas. Ao puxar uma, a caixa vira de frente, abre e a fita entra no videocassete.
 // Cada cena pode ter um vídeo (YouTube ou arquivo .mp4), que passa na TV.
 // Cada fita marca o progresso no mesmo lugar do guia do jogo, então o check vale nos dois.
 (function () {
@@ -81,6 +81,37 @@
         ${lacrada ? `<span class="caixa-lacre"><span class="lacre-plastico"></span><span class="lacre-selo"><b>Lacrado</b><small>★ original ★</small></span></span>` : ''}
       </span>
     </button>`;
+  }
+
+  // A lombada que fica à vista na estante (a caixa inteira só aparece quando sai para o videocassete).
+  function lombada(f, i) {
+    const ids = idsDe(f), n = feitos(f, ids);
+    const tocando = f.id === atual, lacrada = !tocando && n === 0;
+    const completa = ids.length && n === ids.length;
+    return `<button type="button" class="vhs-lomb${tocando ? ' no-video' : ''}${lacrada ? ' lacrada' : ''}${completa ? ' completa' : ''}" data-fita="${esc(f.id)}" data-i="${i}"
+        style="--a:${f.cores.a};--b:${f.cores.b};--p:${ids.length ? n / ids.length : 0}" title="${esc(f.titulo)}: ${n} de ${ids.length}"
+        aria-label="${esc(f.titulo)}, ${esc(f.subtitulo)}: ${n} de ${ids.length}${tocando ? '. Está no videocassete' : lacrada ? '. Lacrada' : ''}">
+      <b class="vl-vhs">VHS</b>
+      <span class="vl-faixa"></span>
+      <span class="vl-titulo">${esc(f.titulo)}</span>
+      <span class="vl-prog" aria-hidden="true"><i></i></span>
+      <span class="vl-n">${dois(i + 1)}</span>
+      ${tocando ? '<span class="vl-tocando" aria-hidden="true">▶</span>' : ''}
+      ${lacrada ? '<span class="vl-plastico" aria-hidden="true"></span>' : ''}
+    </button>`;
+  }
+  // Uma miniestante por jogo, com as lombadas lado a lado.
+  function estantes() {
+    const jogos = [...new Set(FITAS.map(f => f.jogo))];
+    return jogos.map(j => {
+      const fs = FITAS.map((f, i) => [f, i]).filter(([f]) => f.jogo === j);
+      const J = JOGOS[j] || {}, nome = J.titulo || fs[0][0].subtitulo;
+      const total = fs.reduce((a, [f]) => a + idsDe(f).length, 0), feitosT = fs.reduce((a, [f]) => a + feitos(f, idsDe(f)), 0);
+      return `<section class="mini-estante" aria-label="Fitas de ${esc(nome)}">
+        <header class="mini-placa"><b>${esc(nome)}</b><span>${fs.length} ${fs.length === 1 ? 'fita' : 'fitas'} · ${feitosT}/${total}</span></header>
+        <div class="mini-fileira">${fs.map(([f, i]) => lombada(f, i)).join('')}</div>
+      </section>`;
+    }).join('');
   }
 
   function faixa(it, n, c) {
@@ -253,7 +284,7 @@
   function info(f) {
     if (!f) return `<span class="kicker">Videocassete vazio</span>
       <h2>Escolha uma fita</h2>
-      <p>Clique numa caixinha da estante: ela abre e a fita vai para o videocassete. Cada fita é uma coleção do jogo, cena por cena, com vídeo.</p>`;
+      <p>Puxe uma fita pela lombada: a caixa sai da estante, abre, e a fita vai para o videocassete. Cada fita é uma coleção do jogo, cena por cena, com vídeo.</p>`;
     const J = JOGOS[f.jogo];
     const ids = idsDe(f), n = feitos(f, ids);
     return `<span class="kicker">No videocassete · ${esc(f.subtitulo)}</span>
@@ -288,7 +319,7 @@
   // Partes que mudam com o progresso. A TV fica de fora (ver ligarTV).
   function atualizar() {
     const f = fitaAtual();
-    document.getElementById('estante-vhs').innerHTML = FITAS.map((f, i) => caixa(f, i)).join('');
+    document.getElementById('estante-vhs').innerHTML = estantes();
     document.getElementById('vcr').classList.toggle('com-fita', !!f);
     document.getElementById('vcr-visor').innerHTML = visor(f);
     document.getElementById('deck-info').innerHTML = info(f);
@@ -302,8 +333,8 @@
     <section class="secao fitas-topo">
       <span class="kicker">Videolocadora do Detonado</span>
       <h1>Fitas de <em>vídeo</em></h1>
-      <p class="linha-fina">As revistas contam a história; as fitas mostram onde está cada coisa. Escolha uma caixinha na estante, ponha a fita no videocassete e assista cena por cena. O que você marca aqui marca também no guia.</p>
-      <div class="estante-vhs" id="estante-vhs"></div>
+      <p class="linha-fina">As revistas contam a história; as fitas mostram onde está cada coisa. Cada jogo tem sua estante: puxe uma fita pela lombada, ponha no videocassete e assista cena por cena. O que você marca aqui marca também no guia.</p>
+      <div class="estantes" id="estante-vhs"></div>
     </section>
     <section class="secao toca-fitas" id="toca-fitas">
       <div class="deck">
@@ -412,17 +443,33 @@
         // A cópia da caixa voa dentro de um "carrinho" plano (posição, escala e transparência);
         // a caixa em si só gira em 3D. Assim o esmaecer não achata o 3D.
         const r = botao.getBoundingClientRect();
-        const w = botao.offsetWidth, h = botao.offsetHeight;
-        const cx0 = r.left + r.width / 2, cy0 = r.top + r.height / 2;
+        const daLombada = botao.classList.contains('vhs-lomb');
+        // Da estante sai só a lombada: a caixa inteira é montada aqui, girada 90° (de lado, só a lombada à vista)
+        // e do tamanho da lombada; no caminho ela vira de frente.
+        const w = daLombada ? 170 : botao.offsetWidth, h = daLombada ? Math.round(170 / .66) : botao.offsetHeight;
+        const sL = daLombada ? r.height / h : 1;
+        const cx0 = daLombada ? r.left + (w * sL) / 2 : r.left + r.width / 2, cy0 = r.top + r.height / 2;
         const voo = document.createElement('div');
         voo.className = 'caixa-voando';
         Object.assign(voo.style, { left: (cx0 - w / 2) + 'px', top: (cy0 - h / 2) + 'px', width: w + 'px', height: h + 'px' });
-        const cx = botao.cloneNode(true);
+        let cx;
+        if (daLombada) {
+          const t = document.createElement('div');
+          t.innerHTML = caixa(f, +botao.dataset.i);
+          cx = t.firstElementChild;
+          cx.style.transformOrigin = 'left center';
+        } else cx = botao.cloneNode(true);
         cx.removeAttribute('data-fita');
         cx.tabIndex = -1;
         voo.appendChild(cx);
+        voo.style.transform = `scale(${sL})`;
         document.body.appendChild(voo);
         botao.style.visibility = 'hidden';
+        const giro0 = daLombada ? 'perspective(900px) rotateY(90deg)' : 'perspective(900px) rotateY(26deg)';
+        if (daLombada) cx.style.transform = giro0;
+        // puxa a fita da prateleira (para cima) antes de tudo, ainda à vista
+        const puxada = daLombada ? `translate(0px, -${Math.round(r.height * .4)}px) scale(${sL}) rotate(0deg)` : 'translate(0px, 0px) scale(1) rotate(0deg)';
+        if (daLombada) await animar(voo, [{ transform: `translate(0px, 0px) scale(${sL}) rotate(0deg)` }, { transform: puxada }], 280);
 
         if (atual) await ejetar();
         // leva o aparelho para a tela; o carrinho está em posição fixa e não se mexe com a rolagem
@@ -434,14 +481,13 @@
         const wF = w * escala, hF = h * escala;
         const cxT = Math.max(wF + 12, Math.min(innerWidth - wF / 2 - 12, boca.left + boca.width / 2 + wF * .3));
         const cyT = Math.max(64 + hF / 2, boca.top - 20 - hF / 2);
-        animar(cx, [
-          { transform: 'perspective(900px) rotateY(26deg)' },
-          { transform: 'perspective(900px) rotateY(0deg)' },
-        ], 520);
+        // vira de frente enquanto vai até o aparelho (saindo da lombada, primeiro ela sai um pouco da prateleira)
+        const tempo = daLombada ? 700 : 520;
+        animar(cx, [{ transform: giro0 }, { transform: 'perspective(900px) rotateY(0deg)' }], tempo);
         await animar(voo, [
-          { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
+          { transform: puxada },
           { transform: `translate(${cxT - cx0}px, ${cyT - cy0}px) scale(${escala}) rotate(-2deg)` },
-        ], 520);
+        ], tempo);
         // fita nova: tira o lacre antes de abrir
         if (cx.classList.contains('lacrada')) await tirarLacre(cx);
         // abre a capa
