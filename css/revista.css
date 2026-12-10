@@ -792,3 +792,27 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 .capitulos-lista button.atual { background: #e8b923; color: #111; }
 .capitulos-lista button.atual .etapa-n { color: #111; }
 .capitulos-lista button.atual time { opacity: 1; }
+
+/* ---------- Fita lacrada (nenhum passo feito): plástico + tira de abrir ---------- */
+.caixa-lacre { --corte: 11.5%; position: absolute; inset: -1px; transform: translateZ(calc(var(--esp) + 1px)); pointer-events: none; }
+.lacre-a, .lacre-b { position: absolute; left: -1px; right: -1px; border: 1.5px solid rgba(255,255,255,.6);
+  background:
+    linear-gradient(118deg, transparent 22%, rgba(255,255,255,.55) 30%, rgba(255,255,255,.1) 37%, transparent 42%, transparent 62%, rgba(255,255,255,.3) 68%, transparent 74%),
+    linear-gradient(200deg, rgba(255,255,255,.35), transparent 14%),
+    linear-gradient(20deg, rgba(255,255,255,.3), transparent 12%),
+    repeating-linear-gradient(72deg, transparent 0 9px, rgba(255,255,255,.09) 9px 10px, transparent 10px 23px),
+    rgba(225,235,255,.13);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.15), inset 0 0 22px rgba(255,255,255,.28), 0 0 0 1px rgba(0,0,0,.25); }
+.lacre-a { top: -1px; height: var(--corte); border-radius: 3.5cqw 3.5cqw 0 0; border-bottom: 0; transform-origin: 15% 100%; }
+.lacre-b { top: var(--corte); bottom: -1px; border-radius: 0 0 3.5cqw 3.5cqw; border-top: 0; transform-origin: 85% 0; }
+/* a tira de abrir: vermelha, com a ponta para fora da caixa */
+.lacre-fita { position: absolute; left: 0; right: -10%; top: calc(var(--corte) - 2.3cqw); height: 4.6cqw; display: flex; align-items: center; justify-content: space-between; padding: 0 2.4cqw 0 3cqw;
+  background: linear-gradient(#ff5544, #d62a1e 55%, #b51d14); box-shadow: 0 1px 2px rgba(0,0,0,.45); color: #fff; font: 700 3cqw/1 var(--fonte-mono); text-transform: uppercase; letter-spacing: .12em;
+  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%); }
+.lacre-fita i { font-style: normal; font-size: 2.6cqw; opacity: .9; }
+.lacre-fita i::after { content: ' ▸'; }
+@media (prefers-reduced-motion: no-preference) {
+  .vhs-caixa.lacrada:hover .lacre-fita, .vhs-caixa.lacrada:focus-visible .lacre-fita { animation: lacre-chama 1s ease-in-out infinite; }
+}
+@keyframes lacre-chama { 50% { transform: translateX(3%); } }
+.caixa-lacre.rasgando .lacre-a, .caixa-lacre.rasgando .lacre-b { background-color: rgba(235,240,255,.4); border-color: rgba(255,255,255,.9); box-shadow: inset 0 0 0 2px rgba(255,255,255,.3), inset 0 0 30px rgba(255,255,255,.5), 0 4px 10px rgba(0,0,0,.3); }

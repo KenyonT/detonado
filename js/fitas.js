@@ -48,8 +48,10 @@
     const J = JOGOS[f.jogo] || {};
     const tocando = f.id === atual;
     const completa = ids.length && n === ids.length;
-    return `<button type="button" class="vhs-caixa${tocando ? ' vazia' : ''}" data-fita="${esc(f.id)}" style="--a:${f.cores.a};--b:${f.cores.b}"
-        aria-label="${esc(f.titulo)}, ${esc(f.subtitulo)}: ${n} de ${ids.length}${tocando ? '. Está no videocassete' : ''}">
+    // nenhum passo feito: a fita ainda está lacrada (plástico e fita de abrir), e sai do lacre ao ser escolhida
+    const lacrada = !tocando && n === 0;
+    return `<button type="button" class="vhs-caixa${tocando ? ' vazia' : ''}${lacrada ? ' lacrada' : ''}" data-fita="${esc(f.id)}" style="--a:${f.cores.a};--b:${f.cores.b}"
+        aria-label="${esc(f.titulo)}, ${esc(f.subtitulo)}: ${n} de ${ids.length}${tocando ? '. Está no videocassete' : lacrada ? '. Lacrada' : ''}">
       <span class="caixa-corpo" aria-hidden="true">
         <span class="caixa-fundo"><span class="caixa-fita">${k7(f)}</span></span>
         <span class="caixa-lombada">
@@ -75,6 +77,7 @@
           </span>
           <span class="vhs-verso"></span>
         </span>
+        ${lacrada ? `<span class="caixa-lacre"><span class="lacre-a"></span><span class="lacre-b"></span><span class="lacre-fita"><b>Lacrado</b><i>puxe</i></span></span>` : ''}
       </span>
     </button>`;
   }
@@ -362,6 +365,40 @@
   }
 
   // A caixa voa da estante, abre, e a fita entra no videocassete.
+  // Unboxing: a tira de abrir é puxada para a direita, o plástico rasga na linha dela
+  // e as duas metades saem voando (a de cima sobe, a de baixo cai). Tudo em elementos planos.
+  async function tirarLacre(cx) {
+    const lacre = cx.querySelector('.caixa-lacre');
+    if (!lacre) return;
+    const tira = lacre.querySelector('.lacre-fita'), a = lacre.querySelector('.lacre-a'), b = lacre.querySelector('.lacre-b');
+    // a caixa treme um pouco quando a tira é pega
+    await animar(tira, [
+      { transform: 'translateX(0)' }, { transform: 'translateX(4%)', offset: .4 }, { transform: 'translateX(2%)' },
+    ], 320);
+    // puxa a tira: ela vai cortando o plástico da esquerda para a direita
+    await animar(tira, [
+      { transform: 'translateX(2%) rotate(0deg)', opacity: 1 },
+      { transform: 'translateX(70%) rotate(-4deg)', opacity: 1, offset: .6 },
+      { transform: 'translateX(150%) translateY(-40%) rotate(-18deg)', opacity: 0 },
+    ], 620);
+    // as metades do plástico soltam (e ficam mais brancas, amassadas)
+    lacre.classList.add('rasgando');
+    await Promise.all([
+      animar(a, [
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(-6%, -60%) rotate(-10deg)', opacity: 1, offset: .4 },
+        { transform: 'translate(-40%, -260%) rotate(-28deg)', opacity: 0 },
+      ], 700),
+      animar(b, [
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(4%, 4%) rotate(3deg) scale(.98)', opacity: 1, offset: .3 },
+        { transform: 'translate(30%, 75%) rotate(18deg) scale(.9)', opacity: 0 },
+      ], 820, { delay: 80 }),
+    ]);
+    lacre.remove();
+    cx.classList.remove('lacrada');
+  }
+
   async function colocar(id, botao) {
     if (animando || id === atual) {
       document.getElementById('toca-fitas').scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'start' });
@@ -407,6 +444,8 @@
           { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
           { transform: `translate(${cxT - cx0}px, ${cyT - cy0}px) scale(${escala}) rotate(-2deg)` },
         ], 520);
+        // fita nova: tira o lacre antes de abrir
+        if (cx.classList.contains('lacrada')) await tirarLacre(cx);
         // abre a capa
         cx.classList.add('aberta');
         await espera(520);
