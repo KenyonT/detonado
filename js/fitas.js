@@ -77,7 +77,7 @@
           </span>
           <span class="vhs-verso"></span>
         </span>
-        ${lacrada ? `<span class="caixa-lacre"><span class="lacre-a"></span><span class="lacre-b"></span><span class="lacre-fita"><b>Lacrado</b><i>puxe</i></span></span>` : ''}
+        ${lacrada ? `<span class="caixa-lacre"><span class="lacre-plastico"></span><span class="lacre-selo"><b>Lacrado</b><small>★ original ★</small></span></span>` : ''}
       </span>
     </button>`;
   }
@@ -365,36 +365,30 @@
   }
 
   // A caixa voa da estante, abre, e a fita entra no videocassete.
-  // Unboxing: a tira de abrir é puxada para a direita, o plástico rasga na linha dela
-  // e as duas metades saem voando (a de cima sobe, a de baixo cai). Tudo em elementos planos.
+  // Unboxing: o selo holográfico da beira da caixa descola e sai voando,
+  // depois o plástico solta pelo canto de cima e vai embora amassado. Tudo em elementos planos.
   async function tirarLacre(cx) {
     const lacre = cx.querySelector('.caixa-lacre');
     if (!lacre) return;
-    const tira = lacre.querySelector('.lacre-fita'), a = lacre.querySelector('.lacre-a'), b = lacre.querySelector('.lacre-b');
-    // a caixa treme um pouco quando a tira é pega
-    await animar(tira, [
-      { transform: 'translateX(0)' }, { transform: 'translateX(4%)', offset: .4 }, { transform: 'translateX(2%)' },
-    ], 320);
-    // puxa a tira: ela vai cortando o plástico da esquerda para a direita
-    await animar(tira, [
-      { transform: 'translateX(2%) rotate(0deg)', opacity: 1 },
-      { transform: 'translateX(70%) rotate(-4deg)', opacity: 1, offset: .6 },
-      { transform: 'translateX(150%) translateY(-40%) rotate(-18deg)', opacity: 0 },
-    ], 620);
-    // as metades do plástico soltam (e ficam mais brancas, amassadas)
+    const selo = lacre.querySelector('.lacre-selo'), plast = lacre.querySelector('.lacre-plastico');
+    // a unha pega o selo pela ponta e ele começa a descolar
+    await animar(selo, [
+      { transform: 'none' },
+      { transform: 'translateX(-4%) rotate(-3deg)', offset: .5 },
+      { transform: 'translateX(10%) rotate(4deg) scaleX(.92)' },
+    ], 380);
+    await animar(selo, [
+      { transform: 'translateX(10%) rotate(4deg) scaleX(.92)', opacity: 1 },
+      { transform: 'translate(70%, -30%) rotate(24deg) scaleX(.75)', opacity: 1, offset: .5 },
+      { transform: 'translate(170%, -90%) rotate(55deg) scaleX(.6)', opacity: 0 },
+    ], 560);
+    // o plástico solta pelo canto e sai amassando
     lacre.classList.add('rasgando');
-    await Promise.all([
-      animar(a, [
-        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
-        { transform: 'translate(-6%, -60%) rotate(-10deg)', opacity: 1, offset: .4 },
-        { transform: 'translate(-40%, -260%) rotate(-28deg)', opacity: 0 },
-      ], 700),
-      animar(b, [
-        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
-        { transform: 'translate(4%, 4%) rotate(3deg) scale(.98)', opacity: 1, offset: .3 },
-        { transform: 'translate(30%, 75%) rotate(18deg) scale(.9)', opacity: 0 },
-      ], 820, { delay: 80 }),
-    ]);
+    await animar(plast, [
+      { transform: 'none', opacity: 1 },
+      { transform: 'translate(4%, -4%) rotate(3deg) skewX(-2deg)', opacity: 1, offset: .3 },
+      { transform: 'translate(55%, -45%) rotate(20deg) scale(.82) skewX(-6deg)', opacity: 0 },
+    ], 780);
     lacre.remove();
     cx.classList.remove('lacrada');
   }
