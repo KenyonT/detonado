@@ -657,7 +657,7 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 .lomb-vhs { font-family: var(--fonte-titulo); font-weight: 400; font-size: 7cqw; color: var(--b); }
 .lomb-titulo { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--fonte-titulo); font-size: 9cqw; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; max-height: 60%; position: relative; z-index: 1; }
 .lomb-n { font-family: var(--fonte-mono); font-weight: 700; font-size: 6cqw; color: var(--b); }
-.caixa-topo { position: absolute; left: 0; right: 0; top: 0; height: var(--esp); transform-origin: top center; transform: rotateX(-90deg); background: #26231f; border: 2px solid #000; border-radius: 1.5cqw; }
+.caixa-topo { position: absolute; left: 0; right: 0; top: 0; height: var(--esp); transform-origin: top center; transform: rotateX(90deg); background: #26231f; border: 2px solid #000; border-radius: 1.5cqw; }
 /* capa: frente impressa sob o plástico; abre pela dobradiça da lombada */
 .caixa-capa { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; transform: translateZ(var(--esp)); transition: transform .5s cubic-bezier(.45,.05,.3,1); }
 .aberta .caixa-capa { transform: translateZ(var(--esp)) rotateY(-112deg); }
