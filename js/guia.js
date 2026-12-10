@@ -324,6 +324,7 @@
     const c = progresso.checks(slug);
     const nivelIds = b.niveis.map(x => `b-${b.id}-${x.n}`);
     const itemIds = b.itens.map((_, i) => `b-${b.id}-i${i + 1}`);
+    const temSlot = b.itens.some(it => it.slot);
     const proximo = b.niveis.find(x => !c[`b-${b.id}-${x.n}`]);
     const painel = document.getElementById('painel-build');
     painel.setAttribute('aria-labelledby', 'aba-' + b.id);
@@ -353,15 +354,20 @@
               <b>${esc(x.ganha)}</b>
               <span class="escolha">${esc(x.escolha)}</span>
               ${x.magias.length ? `<span class="magias">${x.magias.map(m => `<span class="magia">${esc(m)}</span>`).join('')}</span>` : ''}
+              ${x.opcoes ? `<span class="opcoes">${x.opcoes.map(([t, d]) => `<span class="opcao"><b>${esc(t)}</b> ${esc(d)}</span>`).join('')}</span>` : ''}
             </span>
           </label>
         </li>`;
       }).join('')}</ol>
-      <h4 class="build-sub">Equipamento, na ordem em que aparece ${contador(itemIds)}</h4>
+      <h4 class="build-sub">${temSlot ? 'Equipamento, ato por ato' : 'Equipamento, na ordem em que aparece'} ${contador(itemIds)}</h4>
+      ${temSlot ? '<p class="legenda-itens"><span class="tag tipo-rec">Recomendado</span> a escolha principal do guia para o espaço. <span class="tag tipo-alt">Alternativa</span> serve no mesmo espaço; fica a seu critério.</p>' : ''}
       <ul class="checks itens-build">${b.itens.map((it, i) => {
         const id = `b-${b.id}-i${i + 1}`;
-        return `<li id="p-${id}"><label><input type="checkbox" data-check="${id}" ${c[id] ? 'checked' : ''}><span><span class="tag">${esc(NOME_ATO[it.ato] || it.ato)}</span> <b>${esc(it.item)}</b>: ${esc(it.porque)} <small>Onde: ${esc(it.onde)}.</small></span></label></li>`;
+        const sep = temSlot && (i === 0 || b.itens[i - 1].ato !== it.ato) ? `<li class="ato-sep" aria-hidden="true">${esc(NOME_ATO[it.ato] || it.ato)}</li>` : '';
+        const marca = it.slot ? `<span class="tag slot">${esc(it.slot)}</span>${it.tipo ? ` <span class="tag tipo-${it.tipo}">${it.tipo === 'alt' ? 'Alternativa' : 'Recomendado'}</span>` : ''}` : `<span class="tag">${esc(NOME_ATO[it.ato] || it.ato)}</span>`;
+        return `${sep}<li id="p-${id}" class="${it.tipo === 'alt' ? 'item-alt' : ''}"><label><input type="checkbox" data-check="${id}" ${c[id] ? 'checked' : ''}><span>${marca} <b>${esc(it.item)}</b>: ${esc(it.porque)} <small>Onde: ${esc(it.onde)}.</small></span></label></li>`;
       }).join('')}</ul>
+      ${b.consumiveis ? `<div class="box"><span class="rotulo">Consumíveis</span><p style="margin:6px 0 0">${esc(b.consumiveis)}</p></div>` : ''}
       ${b.variacao ? `<div class="box"><span class="rotulo">Outro caminho</span><p style="margin:6px 0 0">${esc(b.variacao)}</p></div>` : ''}`;
   }
   function selecionarBuild(id, focar) {

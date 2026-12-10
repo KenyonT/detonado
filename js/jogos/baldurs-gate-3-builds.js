@@ -11,9 +11,9 @@
   if (!J) return;
 
   // N(nível, o que acontece, escolhas da redação, magias novas)
-  const N = (n, ganha, escolha, magias) => ({ n, ganha, escolha, magias: magias || [] });
-  // I(ato, item, onde, por quê)
-  const I = (ato, item, onde, porque) => ({ ato, item, onde, porque });
+  const N = (n, ganha, escolha, magias, opcoes) => ({ n, ganha, escolha, magias: magias || [], opcoes });
+  // I(ato, item, onde, por quê, espaço, 'rec' | 'alt'): espaço e tipo são opcionais
+  const I = (ato, item, onde, porque, slot, tipo) => ({ ato, item, onde, porque, slot, tipo });
 
   J.buildsIntro = 'A primeira aba é o seu personagem: uma build de Swords Bard arqueiro tirada da Gamestegy. Cada companheiro vem com uma classe pronta, mas o Withers (o morto-vivo do Dank Crypt, no Ato I) refaz qualquer um por 100 de ouro: volta ao nível 1 e deixa trocar classe, subclasse, atributos, magias e talentos. As builds dos companheiros são da redação: sem multiclasse, fortes no Tactician e no Honour Mode. Mantivemos a classe de origem de todos; só a Shadowheart troca de domínio. Marque cada nível conforme sobe: o progresso fica salvo junto com os troféus.';
 
@@ -26,7 +26,7 @@
       recruta: 'É o seu personagem: escolha Bardo na criação. Build da Gamestegy (Swords Bard Archer, nível S+).',
       atributos: 'FOR 8 · DES 17 · CON 14 · INT 8 · SAB 10 · CAR 16 (bônus racial +2 DES, +1 CAR). Raças boas: Halfling Lightfoot, Duergar, Half-Elf da Floresta, Gnomo ou Githyanki. Se não for pegar o cabelo da Auntie Ethel para DES, faça DES 16 e CAR 17.',
       resumo: 'No começo é um atirador com duas Hand Crossbows. No Ato II, com o Titanstring Bow e o Sharpshooter, vira um dos maiores danos do jogo. No Ato III, Helmet of Arcane Acuity e Band of the Mystic Scoundrel deixam você atirar, subir a CD das magias e jogar Hold Person, Hypnotic Pattern ou Confusion no mesmo turno.',
-      aviso: 'No nível 7 a build refaz o personagem no Withers (100 de ouro). Não atrapalha o Jack-of-all-Trades: no roteiro, quem faz as 12 classes é um mercenário, e só nele o respec é proibido.',
+      aviso: 'No nível 7 há dois caminhos: refazer o personagem no Withers (100 de ouro) ou só somar Guerreiro como multiclasse. Os dois servem. O respec não atrapalha o Jack-of-all-Trades: no roteiro, quem faz as 12 classes é um mercenário, e só nele o respec é proibido.',
       niveis: [
         N(1, 'Bardo 1. Bardic Inspiration.', 'Truques: Vicious Mockery e Friends. Perícias: Sleight of Hand e as de Carisma (Persuasion, Deception, Intimidation, Performance). Antecedente bom: Charlatan, para ser quem abre fechaduras e desarma armadilhas.', ['Healing Word', 'Dissonant Whispers', 'Faerie Fire', 'Longstrider']),
         N(2, 'Bardo 2. Jack of All Trades e Song of Rest (um descanso curto a mais).', 'Use duas Hand Crossbow +1: o ataque da mão secundária ocupa a ação bônus.', ['Feather Fall']),
@@ -34,7 +34,10 @@
         N(4, 'Bardo 4. Talento e um truque.', 'Talento: Sharpshooter (+10 de dano, −5 no acerto; desligue no livro de magias se o acerto cair abaixo de uns 70%). Truque: Light ou Minor Illusion.', ['Blindness']),
         N(5, 'Bardo 5. Font of Inspiration (inspiração volta no descanso curto) e inspiração d8.', 'Glyph of Warding no modo Sleep põe grupos para dormir sem limite de vida.', ['Glyph of Warding']),
         N(6, 'Bardo 6. Extra Attack e Countercharm.', 'Com Extra Attack e Slashing Flourish, dá para acertar 4 alvos num turno. Troque Faerie Fire por Hold Person.', ['Hypnotic Pattern', 'Hold Person (troca)']),
-        N(7, 'Respec no Withers: Guerreiro 1 e depois Bardo 1 a 6. Começar como Guerreiro dá proficiência em teste de resistência de CON (ajuda a manter a concentração), todas as armas e armaduras, Second Wind e um Fighting Style.', 'Fighting Style: Archery (+2 no acerto à distância, compensa o Sharpshooter). Repita os atributos da criação e refaça os níveis de Bardo com as mesmas escolhas. Se este personagem for fazer as 12 classes do Jack-of-all-Trades, não faça o respec: pegue Guerreiro 1 como multiclasse.', []),
+        N(7, 'Guerreiro 1. Dois caminhos, escolha um.', 'Fighting Style: Archery (+2 no acerto à distância, compensa o Sharpshooter). Second Wind vem nos dois caminhos.', [], [
+          ['Opção A, a da Gamestegy: respec no Withers', 'Pague 100 de ouro e refaça o personagem como Guerreiro 1, depois Bardo 1 a 6, com os mesmos atributos e escolhas. Começar como Guerreiro dá proficiência em teste de resistência de CON (segura a concentração nas magias) e em armadura pesada.'],
+          ['Opção B: só somar a classe', 'Sem respec e sem custo: no level up, pegue Guerreiro 1 como multiclasse. Ganha armas marciais, armadura leve e média e escudo, mas não o teste de CON nem armadura pesada. A build quase não usa armadura pesada, então a perda real é a concentração.'],
+        ]),
         N(8, 'Guerreiro 2. Action Surge: uma ação a mais por descanso curto.', 'Abra a luta com Action Surge: mais dois ataques, ou ataque e magia.', []),
         N(9, 'Bardo 7. Magias de 4º círculo.', 'Troque Cloud of Daggers por Fear.', ['Confusion', 'Fear (troca)']),
         N(10, 'Bardo 8. Talento.', 'Ability Improvement: +2 DES. Magia: Greater Invisibility (ou Freedom of Movement).', ['Greater Invisibility']),
@@ -42,19 +45,70 @@
         N(12, 'Bardo 10. Magical Secrets, mais duas Expertises, inspiração d10 e um truque.', 'Magical Secrets: Counterspell e Command (outras boas: Hunger of Hadar, Banishing Smite). Expertise em perícias de DES ou CAR. Truque: Mage Hand.', ['Counterspell', 'Command', 'Greater Restoration']),
       ],
       itens: [
-        I('1', 'Hand Crossbow +1 (duas)', 'Vendidas pelo Dammon, no Bosque Esmeralda; também pela Roah Moonglow (Shattered Sanctum) e pelo Derryth Bonecloak (Underdark)', 'A arma do começo: duas bestas de mão usam a ação bônus para atirar de novo.'),
-        I('1', 'Gloves of Archery', 'Vendidas pelo Grat, no Acampamento Goblin', '+2 de dano à distância e proficiência em arco longo.'),
-        I('1', "Auntie Ethel's Hair (+1 DES)", 'Na luta com a Auntie Ethel no Overgrown Tunnel: deixe-a abaixo de 20% da vida e aceite a barganha. Com Deception ou Intimidation CD 20 dá para soltar a Mayrina também', 'DES 18 sem gastar talento.'),
-        I('1', 'Titanstring Bow', 'Vendido pelo Brem, no porão dos Zhentarim, depois de Find the Missing Shipment (se não comprar, o Lann Tarv vende em Moonrise Towers, no Ato II)', 'O melhor arco do jogo: soma o modificador de FOR no dano.'),
-        I('1', 'Club of Hill Giant Strength', 'Na Arcane Tower do Underdark: quebre o Stool of Hill Giant Strength', 'Deixa FOR em 19 na mão secundária e liga o Titanstring Bow sem gastar elixir.'),
-        I('1', 'The Graceful Cloth', 'Vendida pela Lady Esther, na trilha do Rosymorn Monastery', '+2 DES até o Ato III.'),
-        I('1', 'Adamantine Scale Mail', 'Forjada na Adamantine Forge (Grymforge) com o molde de Scale Mail e Mithral', 'Ninguém acerta crítico em você, e todo dano recebido diminui.'),
-        I('2', 'Risky Ring', 'Vendido pela Araj Oblodra em Moonrise Towers (no Ato III, na Crimson Draughts)', 'Vantagem permanente nos ataques: anula o −5 do Sharpshooter.'),
-        I('3', 'Helmet of Arcane Acuity', 'Mason’s Guild: baú dourado trancado e com armadilha no porão secreto (Percepção CD 15 para ver, Sleight of Hand CD 21 para desarmar)', 'Cada acerto sobe a CD das suas magias. Peça central do Ato III.'),
-        I('3', 'Band of the Mystic Scoundrel', 'Na Jungle, para onde o Akabi manda quem ganha o prêmio máximo no Circus of the Last Days. Bardo ganha com Percepção passiva CD 20 e Persuasion ou Performance CD 15', 'Depois de acertar uma flecha, magia de ilusão ou encantamento sai como ação bônus.'),
-        I('3', 'Mirror of Loss (+2 DES)', 'Cloister of Sombre Embrace (House of Grief)', 'DES 20 ou mais, para trocar a Graceful Cloth.'),
-        I('3', 'Dolor Amarus', 'Com o Dolor, na Highberry’s Home; também vendido pelo Echo of Abazigal no Murder Tribunal', 'Segurada na mão secundária, dá dano extra nos críticos à distância. Combina com Hold Person e Hold Monster.'),
+        // Ato I
+        I('1', 'Club of Hill Giant Strength', 'Na Arcane Tower do Underdark: quebre o Stool of Hill Giant Strength', 'Na mão principal do conjunto corpo a corpo, deixa FOR em 19 enquanto você atira, e o Titanstring Bow soma FOR no dano. No Ato III vira alternativa para a mão secundária.', 'Mão principal', 'rec'),
+        I('1', 'Knife of the Undermountain King', 'Vendida pelo A’jak’nir Jeera, na Crèche Y’llek', 'Aumenta a margem de crítico, e isso vale também para os ataques à distância. Segue como alternativa no Ato III.', 'Mão principal', 'alt'),
+        I('1', 'Adamantine Shield', 'Forjado na Adamantine Forge (Grymforge) com o molde de escudo (Shield Mould) e Mithral', 'Fica no conjunto corpo a corpo e dá CA mesmo enquanto você atira. Quem te acerta corpo a corpo fica Reeling. Alternativa também no Ato III.', 'Mão secundária', 'rec'),
+        I('1', 'Safeguard Shield', 'Vendido pelo Dammon, no Bosque Esmeralda', 'Escudo +2 de CA e +1 em todos os testes de resistência. Bom até forjar o de adamantina.', 'Mão secundária', 'alt'),
+        I('1', 'Titanstring Bow', 'Vendido pelo Brem, no porão dos Zhentarim, depois de Find the Missing Shipment (se não comprar, o Lann Tarv vende em Moonrise Towers, no Ato II)', 'O melhor arco do jogo para esta build: soma o modificador de FOR no dano. Recomendado nos três atos.', 'À distância', 'rec'),
+        I('1', 'Bow of the Banshee', 'Com o Corsair Greymon, na balsa do Gekh rumo à Grymforge. Se você não o empurrar da balsa, ele vende o arco depois, na Grymforge', 'Arco curto +1 para usar até ter o Titanstring.', 'À distância', 'alt'),
+        I('1', 'Hand Crossbow +1 (duas)', 'Vendidas pelo Dammon, no Bosque Esmeralda; também pela Roah Moonglow (Shattered Sanctum) e pelo Derryth Bonecloak (Underdark)', 'A arma dos níveis 2 a 3: duas bestas de mão usam a ação bônus para atirar de novo.', 'À distância', 'alt'),
+        I('1', 'Diadem of Arcane Synergy', 'Com a Ardent Jhe’rezath, na Inquisitor’s Chamber da Crèche Y’llek', 'Junta ataque e magia: acertar com a arma fortalece o dano das magias. Segue como alternativa no Ato II.', 'Elmo', 'rec'),
+        I('1', 'Shadow of Menzoberranzan', 'Ebonlake Grotto (Underdark): no chão, ao lado do corpo do Xargrim the Pale, na área secreta aberta ao concluir Defeat the Duergar Intruders', 'Dano extra atacando de áreas escuras.', 'Elmo', 'alt'),
+        I('1', 'Haste Helm', 'Vila Arruinada, dentro do Moss-Covered Chest', 'Smooth Start: começa cada luta com mais mobilidade.', 'Elmo', 'alt'),
+        I('1', 'The Deathstalker Mantle', 'Só para o Dark Urge: o Sceleritas Fel entrega no acampamento', 'Fica invisível depois de matar. Se o seu personagem não for o Dark Urge, siga sem capa especial até o Ato II.', 'Capa', 'rec'),
+        I('1', 'Adamantine Scale Mail', 'Forjada na Adamantine Forge (Grymforge) com o molde de Scale Mail e Mithral', 'Ninguém acerta crítico em você, e todo dano recebido diminui.', 'Armadura', 'rec'),
+        I('1', 'Scale Mail +1', 'Aparece no estoque dos mercadores de armadura mágica entre os níveis 4 e 6 (é sorteado)', 'Armadura média para usar até a forja.', 'Armadura', 'alt'),
+        I('1', 'Githyanki Half Plate', 'Com a Lae’zel; com a patrulha githyanki no Risen Road; e com os Shadow-Cursed Githyanki Warriors no Last Light Inn (Ato II)', 'Meia-armadura de CA alta para o começo.', 'Armadura', 'alt'),
+        I('1', 'The Graceful Cloth', 'Vendida pela Lady Esther, na trilha do Rosymorn Monastery', 'É roupa: ocupa o lugar da armadura. Dá +2 DES (até 20) e +1 em resistência de DES. Só vale se a armadura do momento for fraca.', 'Armadura', 'alt'),
+        I('1', 'Gloves of Dexterity', 'Vendidas pelo A’jak’nir Jeera, na Crèche Y’llek', 'DES vai a 18 e +1 no acerto. Segue como alternativa no Ato II.', 'Luvas', 'rec'),
+        I('1', 'Gloves of Archery', 'Vendidas pelo Grat, no Acampamento Goblin', '+2 de dano à distância e proficiência em arco longo.', 'Luvas', 'alt'),
+        I('1', 'Disintegrating Night Walkers', 'Usadas pelo Nere, na Grymforge', 'Imunidade a teia e a terreno que prende, e um Misty Step por descanso longo. Alternativa também no Ato II.', 'Botas', 'rec'),
+        I('1', 'Boots of Striding', 'Usadas pela Minthara, no Shattered Sanctum', 'Enquanto você concentra numa magia, ninguém te empurra nem te derruba. Alternativa também no Ato II.', 'Botas', 'alt'),
+        I('1', 'Boots of Speed', 'Com a Thulla, na Ebonlake Grotto: recompensa de Cure the Poisoned Gnome', 'Dash como ação bônus.', 'Botas', 'alt'),
+        I('1', 'Broodmother’s Revenge', 'Com a Kagha, no Inner Sanctum do Bosque Esmeralda; ou na mesa de mercadorias do Koll, no High Hall (Underdark)', 'Depois de receber cura, seus ataques causam veneno a mais. Recomendado também no Ato II e alternativa no III.', 'Amuleto', 'rec'),
+        I('1', 'Caustic Band', 'Vendido pelo Derryth Bonecloak, na Ebonlake Grotto', '+2 de dano ácido em cada ataque com arma.', 'Anel', 'rec'),
+        I('1', 'Crusher’s Ring', 'Com o Crusher, no Acampamento Goblin (tire no diálogo do beija-pé ou do corpo dele)', '+3 m de deslocamento.', 'Anel', 'alt'),
+        I('1', 'Strange Conduit Ring', 'Baú elegante (elegant chest) na Inquisitor’s Chamber da Crèche Y’llek', 'Enquanto você concentra, ataques com arma causam 1d4 psíquico a mais. Recomendado de novo no Ato III.', 'Anel', 'rec'),
+        I('1', 'Ring of Protection', 'Recompensa da Mol por Steal the Sacred Idol, no Bosque Esmeralda', '+1 de CA e +1 nos testes de resistência. Alternativa também no Ato II.', 'Anel', 'alt'),
+        I('1', "Auntie Ethel's Hair (+1 DES)", 'Na luta com a Auntie Ethel no Overgrown Tunnel: deixe-a abaixo de 20% da vida e aceite a barganha. Com Deception ou Intimidation CD 20 dá para soltar a Mayrina também', 'DES 18 sem gastar talento.', 'Atributo', 'rec'),
+        // Ato II
+        I('2', 'Ketheric’s Shield', 'Com o Ketheric Thorm na luta do topo de Moonrise Towers (dá para desarmá-lo) e na Mind Flayer Colony', 'Escudo forte para o conjunto corpo a corpo.', 'Mão secundária', 'alt'),
+        I('2', 'Sentinel Shield', 'Vendido pelo Lann Tarv, no térreo de Moonrise Towers', 'Escudo +2 de CA. Quem te acerta corpo a corpo testa DES ou cai.', 'Mão secundária', 'alt'),
+        I('2', 'Marksmanship Hat', 'Vendido pela Roah Moonglow, no térreo de Moonrise Towers', '+1 no acerto à distância (vale para ataque de magia também).', 'Elmo', 'alt'),
+        I('2', 'Cloak of Elemental Absorption', 'Moonrise Towers: baú opulento nos aposentos do Ketheric Thorm, no 2º andar', 'Absorb Elements de graça: devolve dano elemental nos seus ataques.', 'Capa', 'rec'),
+        I('2', 'Cloak of Protection', 'Vendida pela Quartermaster Talli, perto do ponto de viagem do Last Light Inn', '+1 de CA e +1 nos testes de resistência.', 'Capa', 'alt'),
+        I('2', 'Dark Justiciar Half-Plate', 'Versão Rara: Gauntlet of Shar, no chão ao lado do altar da Spear of Night, depois da porta do enigma na Silent Library. Versão Muito Rara: recompensa da Shadowheart por matar a Nightsong, na Shadowfell', 'A melhor armadura do Ato II para a build. A versão Muito Rara exige que a Shadowheart mate a Nightsong; pense na história antes.', 'Armadura', 'rec'),
+        I('2', 'Yuan-Ti Scale Mail', 'Vendida pela Quartermaster Talli, no Last Light Inn', 'Armadura média forte, sem exigir a decisão da Nightsong.', 'Armadura', 'alt'),
+        I('2', 'Flawed Helldusk Gloves', 'Feitas pelo Dammon (no Last Light Inn) quando você entrega um terceiro Infernal Iron', 'Dano de fogo extra nos ataques com arma.', 'Luvas', 'rec'),
+        I('2', 'Evasive Shoes', 'Vendidas pelo Mattis, no Last Light Inn', '+1 de CA e +1 em Acrobatics. Recomendadas também no Ato III.', 'Botas', 'rec'),
+        I('2', 'Amulet of the Harpers', 'Vendido pela Quartermaster Talli, no Last Light Inn', 'Vantagem nos testes de resistência de SAB e um Shield por descanso.', 'Amuleto', 'alt'),
+        I('2', 'Spellcrux Amulet', 'Usado pelo Warden, na prisão de Moonrise Towers', 'Recupera um espaço de magia já gasto. A Gamestegy põe como alternativa no Ato III, mas ele aparece aqui.', 'Amuleto', 'alt'),
+        I('2', 'Risky Ring', 'Vendido pela Araj Oblodra em Moonrise Towers (no Ato III, na Crimson Draughts)', 'Vantagem permanente nos ataques: anula o −5 do Sharpshooter.', 'Anel', 'rec'),
+        I('2', 'Callous Glow Ring', 'Gauntlet of Shar: baú opulento na sala do cofre, perto do Balthazar', 'Dano radiante extra em alvos iluminados. Alternativa no Ato III.', 'Anel', 'rec'),
+        I('2', 'Shadow-Cloaked Ring', 'Ruined Battlefield: com o Shadow Mastiff Alpha, num acampamento amaldiçoado ao norte da olaria em ruínas. Destrua as everburning torches para ele aparecer', 'Ajuda quem luta das sombras. Alternativa também no Ato III.', 'Anel', 'alt'),
+        // Ato III
+        I('3', 'Dolor Amarus', 'Com o Dolor, na Highberry’s Home; também vendido pelo Echo of Abazigal no Murder Tribunal', 'Uma em cada mão no conjunto corpo a corpo: dano extra nos críticos, até à distância. Combina com Hold Person e Hold Monster.', 'Duas mãos (par)', 'rec'),
+        I('3', 'Rhapsody', 'Com o Cazador Szarr, no Cazador’s Dungeon', 'Cada inimigo morto dá bônus em acerto, dano e CD de magia.', 'Mão principal', 'alt'),
+        I('3', 'Gontr Mael', 'Com o Steel Watcher Titan, no Control Centre da Steel Watch Foundry', 'Arco longo lendário +3.', 'À distância', 'alt'),
+        I('3', 'The Dead Shot', 'Vendido pelo Fytz the Firecracker, na Stormshore Armoury (perto do ponto de viagem Lower City Central Wall)', 'Improved Critical: crítico com 19, em todos os ataques.', 'À distância', 'alt'),
+        I('3', 'Helmet of Arcane Acuity', 'Mason’s Guild: baú dourado trancado e com armadilha no porão secreto (Percepção CD 15 para ver, Sleight of Hand CD 21 para desarmar)', 'Cada acerto sobe a CD das suas magias. A Gamestegy já indica no Ato II, mas ele só aparece no Ato III. Peça central da build.', 'Elmo', 'rec'),
+        I('3', 'Cloak of Displacement', 'Vendida pelo Entharl Danthelon, na Danthelon’s Dancing Axe (Wyrm’s Crossing)', 'Ataques contra você com desvantagem até alguém te acertar.', 'Capa', 'rec'),
+        I('3', 'Bhaalist Armour', 'Vendida pelo Echo of Abazigal, no Murder Tribunal. Só se você aceitar virar Unholy Assassin em Impress the Murder Tribunal', 'A melhor armadura média do jogo para a build.', 'Armadura', 'rec'),
+        I('3', 'Armour of Agility', 'Vendida pelo Gloomy Fentonson, na Stormshore Armoury', 'Armadura média forte sem passar pelo Murder Tribunal.', 'Armadura', 'alt'),
+        I('3', 'Elegant Studded Leather', 'Counting House, no cofre de alta segurança nº9 (a chave vem de Return Rakath’s Gold)', 'Armadura leve com bônus para quem usa DES.', 'Armadura', 'alt'),
+        I('3', 'Helldusk Gloves', 'Usadas pelo Haarlep, no Boudoir da House of Hope', 'Dano de fogo extra e proteção contra fogo.', 'Luvas', 'rec'),
+        I('3', 'Legacy of the Masters', 'Vendidas pelo Dammon na Forge of the Nine (Ato III)', '+2 no acerto e no dano com arma.', 'Luvas', 'alt'),
+        I('3', 'Craterflesh Gloves', 'Vendidas pelo Echo of Abazigal, no Murder Tribunal (mesma condição da Bhaalist Armour)', 'Dano extra nos ataques com arma.', 'Luvas', 'alt'),
+        I('3', 'Gauntlets of Frost Giant Strength', 'House of Hope: pedestal no Archive (dá para pegar sem luta desarmando a armadilha, Sleight of Hand CD 20)', 'FOR 23: o Titanstring Bow bate ainda mais forte.', 'Luvas', 'alt'),
+        I('3', 'Helldusk Boots', 'Wyrm’s Rock Fortress: baú dourado trancado no último andar. Pegar depois da coroação do Gortash deixa ele e os Steel Watchers do andar hostis', 'Ninguém te empurra, e mais resistência.', 'Botas', 'alt'),
+        I('3', 'Amulet of the Devout', 'Stormshore Tabernacle: baú de oferendas principal do porão (quem saqueia fica amaldiçoado, a não ser a Jaheira com o Khalid’s Gift)', '+2 na CD das magias.', 'Amuleto', 'rec'),
+        I('3', 'Amulet of Greater Health', 'House of Hope: pedestal mais à esquerda do Archive', 'CON 23: mais vida e concentração mais firme.', 'Amuleto', 'alt'),
+        I('3', 'Band of the Mystic Scoundrel', 'Na Jungle, para onde o Akabi manda quem ganha o prêmio máximo no Circus of the Last Days. Bardo ganha com Percepção passiva CD 20 e Persuasion ou Performance CD 15', 'Depois de acertar uma flecha, magia de ilusão ou encantamento sai como ação bônus.', 'Anel', 'rec'),
+        I('3', 'Ring of Feywild Sparks', 'Com a Auntie Ethel, no Blushing Mermaid', 'Bônus na CD das magias (o jogo não mostra no texto do item).', 'Anel', 'alt'),
+        I('3', 'Mirror of Loss (+2 DES)', 'Cloister of Sombre Embrace (House of Grief)', 'DES 20 ou mais sem gastar talento.', 'Atributo', 'rec'),
       ],
+      consumiveis: 'Elixires: Bloodlust, Vigilance, Peerless Focus, Arcane Cultivation e Hill Giant Strength (a Auntie Ethel vende 3 por descanso longo; a Araj Oblodra e o Derryth Bonecloak também vendem) ou Cloud Giant Strength, para quem não usa o Club. Flechas: Arrow of Many Targets e as de Slaying para chefes. Óleos e poções: Oil of Accuracy, Diluted Oil of Sharpness e Potion of Speed.',
       variacao: 'Variações da própria Gamestegy: 10 Bardo / 1 Guerreiro / 1 Mago, para copiar magias de 6º círculo em pergaminho; ou 10 Bardo / 1 Guerreiro / 1 Clérigo da Guerra, para ataques com ação bônus e espaços de magia de 6º círculo.',
     },
     {

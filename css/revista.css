@@ -480,6 +480,15 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
 .nivel.piscar { animation: piscar 1.6s ease-out; }
 .itens-build .tag { margin-right: 2px; }
 .itens-build small { display: block; font-size: 13px; opacity: .8; margin-top: 2px; }
+.itens-build .ato-sep { font-family: var(--fonte-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 14px 0 4px; border-bottom: 2px solid var(--tinta); list-style: none; }
+.itens-build .ato-sep:first-child { padding-top: 4px; }
+.itens-build .tag.slot { background: var(--tinta); color: #fff; }
+.tag.tipo-rec { background: var(--magenta); color: #fff; }
+.tag.tipo-alt { background: transparent; color: inherit; border: 1px dashed currentColor; }
+.legenda-itens { font-size: 14px; margin: 4px 0 8px; }
+.opcoes { display: grid; gap: 6px; margin-top: 6px; }
+.opcao { display: block; font-size: 15px; padding: 6px 8px; border-left: 3px solid var(--magenta); background: rgba(0,0,0,.04); }
+.opcao b { display: block; font-size: 13px; text-transform: uppercase; font-family: var(--fonte-mono); }
 
 @media (max-width: 900px) {
   .abas { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
