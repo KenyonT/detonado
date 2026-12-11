@@ -31,11 +31,11 @@
     slug: 'baldurs-gate-3',
     plataforma: 'ps5',
     capa: 'assets/capas/baldurs-gate-3.jpg',
+    capaManual: 'assets/manuais/baldurs-gate-3.jpg',   // arte da capa do manual, enviada pelo leitor (sem faixa)
     paginas: [
       // capa
       (H, j) => ({ nome: 'Capa', cls: 'mn-capa', html: `
-        <div class="mn-capa-arte" style="background-image:url('assets/capas/baldurs-gate-3.jpg')"></div>
-        <div class="mn-capa-faixa"><b>Manual de instruções</b><span>Detonado · Nº ${H.dois(j.edicao)}</span></div>` }),
+        ${H.capaManual()}` }),
 
       // aviso e índice
       H => ({ nome: 'Aviso e índice', html: `

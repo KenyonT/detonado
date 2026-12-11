@@ -18,7 +18,7 @@
   const jogos = () => Object.values(window.DETONADO_JOGOS || {}).filter(j => MANUAIS[j.slug]).sort((a, b) => a.edicao - b.edicao);
   const dois = n => String(n).padStart(2, '0');
   const fontes = lista => `<p class="mn-fontes"><b>Fontes:</b> ${lista.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>`;
-  const H = { esc, dois, fontes, progresso };
+  const H = { esc, dois, fontes, progresso, capaManual: () => capaManual(atual.j, atual.m) };
 
   // ---------- a estante ----------
   function desenharEstante() {
@@ -68,12 +68,28 @@
   // ---------- o estojo abrindo ----------
   let atual = null, livro = null, ocupado = false, voltarFoco = null;
 
-  function htmlInterior(j, m) {
-    // lado direito do estojo: disco (PS5) ou cartucho (Switch 2). Desenho da redação, não é a mídia oficial.
-    const midia = m.plataforma === 'ps5'
-      ? `<div class="midia disco" aria-hidden="true"><span class="disco-rotulo" style="--cor:${j.cores.a}"><b>${esc(j.titulo)}</b><small>PS5</small></span><i class="disco-furo"></i></div>`
-      : `<div class="midia cartucho" aria-hidden="true"><span class="cart-rotulo" style="background-image:url('${esc(m.capa)}')"></span><small>${esc(j.tituloCurto || j.titulo)}</small></div>`;
-    return midia;
+  // Interior dos estojos, desenhado pela redação a partir de fotos de estojos reais:
+  // PS5: dois grampos em U na tampa (prendem o manual) e o encaixe redondo do disco na base.
+  // Switch 2: tampa lisa; na base, duas presilhas junto à lombada (prendem o manual) e o suporte do cartucho embaixo, à direita.
+  const CUBO = `<svg class="cubo" viewBox="0 0 100 100" aria-hidden="true">${Array.from({ length: 10 }, (_, i) =>
+    `<path d="M50 50 L46 16 Q50 12 54 16Z" transform="rotate(${i * 36} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="13"/><circle cx="50" cy="50" r="7" class="cubo-furo"/></svg>`;
+
+  function interior(j, m) {
+    const manual = `<div class="manual-no-grampo">${capaManual(j, m, true)}</div>`;
+    if (m.plataforma === 'ps5') {
+      // disco no estilo do da foto: arte da capa no disco inteiro, miolo transparente e faixa branca com o logo PS5 embaixo
+      const disco = `<div class="midia disco" aria-hidden="true"><span class="disco-arte" style="background-image:${[m.capaManual, m.capa].filter(Boolean).map(u => `url('${esc(u)}')`).join(', ')}"></span><span class="disco-faixa"><b>PS5</b></span><i class="disco-miolo"></i><i class="disco-furo"></i></div>`;
+      return {
+        base: `<i class="friso f1"></i><i class="friso f2"></i><div class="anel">${CUBO}${disco}</div>`,
+        verso: `<i class="friso f1"></i><i class="friso f2"></i>${manual}<i class="grampo-u g1"></i><i class="grampo-u g2"></i>`,
+      };
+    }
+    // cartucho no estilo do da foto: plástico vermelho, logo do Switch 2 em cima, arte e a faixa preta com o código
+    const cart = `<div class="suporte-cart"><i class="aba a1"></i><i class="aba a2"></i><div class="midia cartucho" aria-hidden="true"><span class="cart-logo"><b>2</b><small>NINTENDO SWITCH</small></span><span class="cart-rotulo" style="background-image:${[m.capaManual, m.capa].filter(Boolean).map(u => `url('${esc(u)}')`).join(', ')}"></span>${m.codigoCartucho ? `<span class="cart-codigo">${esc(m.codigoCartucho)}</span>` : ''}</div></div>`;
+    return {
+      base: `<i class="trava t1"></i><i class="trava t2"></i>${manual}<i class="presilha p1"></i><i class="presilha p2"></i>${cart}`,
+      verso: `<i class="trava t1"></i><i class="trava t2"></i>`,
+    };
   }
 
   async function abrirEstojo(slug, origem, direto) {
@@ -88,14 +104,15 @@
     palco.hidden = false;
     document.body.classList.add('palco-aberto');
     palco.dataset.plat = m.plataforma;
+    const dentro = interior(j, m);
     cena.innerHTML = `
       <div class="estojo" data-plat="${esc(m.plataforma)}" style="--proporcao:${m.plataforma === 'ps5' ? '0.766' : '0.618'}">
-        <div class="estojo-base">${htmlInterior(j, m)}<i class="estojo-pino"></i></div>
+        <div class="estojo-base">${dentro.base}</div>
         <div class="estojo-tampa">
           <div class="face frente"><img src="${esc(m.capa)}" alt="Capa de ${esc(j.titulo)}"><i class="em-brilho"></i></div>
-          <div class="face verso"><i class="grampo-manual g1"></i><i class="grampo-manual g2"></i><div class="manual-no-grampo">${capaManual(j, m, true)}</div></div>
+          <div class="face verso">${dentro.verso}</div>
         </div>
-        <i class="estojo-lombada"></i>
+        <i class="estojo-lombada"><i></i><i></i></i>
       </div>`;
     const estojo = cena.querySelector('.estojo');
     requestAnimationFrame(() => palco.classList.add('visivel'));
@@ -131,7 +148,9 @@
   }
 
   function capaManual(j, m, mini) {
-    return `<div class="mn-capa-arte${mini ? ' mini' : ''}" style="background-image:url('${esc(m.capa)}')"></div>`;
+    // a arte própria do manual vem primeiro; se o arquivo ainda não existir, fica a capa do estojo por baixo
+    const camadas = [m.capaManual, m.capa].filter(Boolean).map(u => `url('${esc(u)}')`).join(', ');
+    return `<div class="mn-capa-arte${mini ? ' mini' : ''}" style="background-image:${camadas}"></div>`;
   }
 
   async function tirarManual(direto) {
