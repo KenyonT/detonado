@@ -349,3 +349,11 @@ body.palco-aberto { overflow: hidden; }
 .livreto.dupla { grid-template-rows: 100%; } .livreto.dupla .lado { height: 100%; }
 /* altura e largura do livreto partem da mesma medida: a página fica exatamente no formato do manual do estojo */
 .livreto.dupla { height: min(78vh, 640px, calc(46vw / var(--p))); }
+
+/* PS5: a borda azul do plástico que contorna a capa continua por cima e por baixo da lombada (como no estojo de verdade);
+   a foto da lombada fica como veio, a borda só passa por cima das pontas */
+[data-plat="ps5"] .lomb-arte.foto::before, [data-plat="ps5"] .lomb-arte.foto::after { content: ''; position: absolute; left: 0; right: 0; }
+[data-plat="ps5"] .lomb-arte.foto::before { top: 0; height: 2.9%;
+  background: linear-gradient(180deg, #5f8fd0 0, #1c6ae0 12%, #0278f0 30%, #0687fb 50%, #0076ea 72%, #127fd8 86%, #0f6ac4 100%); }
+[data-plat="ps5"] .lomb-arte.foto::after { bottom: 0; height: 2.9%;
+  background: linear-gradient(180deg, #3870b0 0, #4492e0 12%, #0062c0 26%, #0f8af2 42%, #0e8cfb 52%, #0072e8 66%, #0158c4 82%, #043f86 94%, #3f6c90 100%); }
