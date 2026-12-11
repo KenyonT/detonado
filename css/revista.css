@@ -382,7 +382,7 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .indice { position: static; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .indice strong { width: 100%; }
   .indice a { border: 0; }
-  .topo nav a:not(.nav-fitas):not(.nav-secoes) { display: none; }
+  .topo nav a:not(.nav-fitas):not(.nav-secoes):not(.nav-revista) { display: none; }
 }
 @media (max-width: 600px) {
   body { font-size: 16px; }
@@ -1242,4 +1242,12 @@ html.chegou-revista body { animation: rev-chega .45s ease-out both; }
   .grau { box-shadow: none !important; }
   .painel-build { border: none !important; }
   .fontes { font-size: 8.5pt; }
+}
+
+/* celular estreito: Revista, Fitas e Seções no topo sem empurrar o botão de entrar */
+@media (max-width: 480px) {
+  .topo { gap: 8px; }
+  .topo nav { gap: 9px; margin-left: 0; font-size: 11.5px; }
+  .topo .marca { font-size: 25px; }
+  .topo .conta-btn { padding: 6px 9px; font-size: 12px; }
 }

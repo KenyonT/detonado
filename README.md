@@ -87,6 +87,15 @@ O WhatsApp e o Discord guardam a prévia de um link por um tempo; uma imagem nov
 - Ao fechar um guia (platina ou 100%), a parte "Brinde" do guia tira o pôster central do plástico: ele sai com o nome do leitor e a data, para baixar em PNG (`js/poster.js`). Na hora em que fecha, o pôster pula na tela com o som de "completa".
 - "Imprimir checklist" abre um painel para escolher as partes e imprimir só o que falta. Sai em preto e branco, com quadrados para riscar à caneta. Ctrl+P direto usa as escolhas da última vez.
 
+## Detonado Mensal (a revista do mês)
+
+`revista.html` é a revista para folhear: no computador, duas páginas por vez com a folha virando em 3D; no celular, uma página com arrasto para os lados. Setas do teclado, lista de páginas e link direto `revista.html?ed=2026-12#p=12`.
+
+- O motor fica em `js/revista.js` e o visual em `css/mensal.css`.
+- Cada edição é um arquivo `js/revistas/AAAA-MM.js` que chama `DetonadoMensal.edicao({ ... paginas: [H => ({ nome, cls, html })], poster: { desenhar(canvas) } })`. A ordem das páginas importa: a capa fica sozinha, depois os pares 2-3, 4-5... Deixe o pôster central num par (páginas pares/ímpares do meio) e marque as duas metades com `poster: true`.
+- Registre a edição em `js/revistas/lista.js`, com a mais nova primeiro.
+- A regra da casa vale aqui também: cada página leva `H.fontes([...])` no pé. O que não deu para conferir fica de fora, e a página diz isso. Dicas, macetes e glitches vêm dos campos `macetes` dos guias, que já têm fonte.
+
 ## Login e sincronização
 
 `js/conta.js` usa o Firebase Authentication (Google ou e-mail e senha) e guarda o progresso no Firestore, no documento `detonado/{uid}`. O app Web é o mesmo do projeto `retroprofiles`, que já autoriza o domínio `kenyont.github.io`. Os dados ficam numa coleção separada e não se misturam com os do RetroProfiles.
