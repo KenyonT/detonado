@@ -31,7 +31,8 @@
     slug: 'baldurs-gate-3',
     plataforma: 'ps5',
     capa: 'assets/capas/baldurs-gate-3.jpg',
-    capaManual: 'assets/manuais/baldurs-gate-3.jpg',   // arte da capa do manual, enviada pelo leitor (sem faixa)
+    capaManual: 'assets/manuais/baldurs-gate-3.jpg',
+    disco: 'assets/manuais/baldurs-gate-3-disco.jpg',   // recorte da foto do disco enviada pelo leitor   // arte da capa do manual, enviada pelo leitor (sem faixa)
     paginas: [
       // capa
       (H, j) => ({ nome: 'Capa', cls: 'mn-capa', html: `

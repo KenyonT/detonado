@@ -78,7 +78,9 @@
     const manual = `<div class="manual-no-grampo">${capaManual(j, m, true)}</div>`;
     if (m.plataforma === 'ps5') {
       // disco no estilo do da foto: arte da capa no disco inteiro, miolo transparente e faixa branca com o logo PS5 embaixo
-      const disco = `<div class="midia disco" aria-hidden="true"><span class="disco-arte" style="background-image:${[m.capaManual, m.capa].filter(Boolean).map(u => `url('${esc(u)}')`).join(', ')}"></span><span class="disco-faixa"><b>PS5</b></span><i class="disco-miolo"></i><i class="disco-furo"></i></div>`;
+      const disco = m.disco
+        ? `<div class="midia disco foto" aria-hidden="true" style="background-image:url('${esc(m.disco)}')"></div>`
+        : `<div class="midia disco" aria-hidden="true"><span class="disco-arte" style="background-image:${[m.capaManual, m.capa].filter(Boolean).map(u => `url('${esc(u)}')`).join(', ')}"></span><span class="disco-faixa"><b>PS5</b></span><i class="disco-miolo"></i><i class="disco-furo"></i></div>`;
       return {
         base: `<i class="friso f1"></i><i class="friso f2"></i><div class="anel">${CUBO}${disco}</div>`,
         verso: `<i class="friso f1"></i><i class="friso f2"></i>${manual}<i class="grampo-u g1"></i><i class="grampo-u g2"></i>`,
