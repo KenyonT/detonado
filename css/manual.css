@@ -13,7 +13,7 @@
 }
 .estojo-mini { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 8px; padding-bottom: 36px; text-align: center; }
 .estojo-mini { --pl: 29, 79, 210; }
-.estojo-mini[data-plat="switch2"] { --pl: 218, 30, 40; }
+.estojo-mini[data-plat="switch2"] { --pl: 224, 8, 19; }
 /* na estante o estojo é uma caixinha de verdade: frente, fundo e as quatro laterais com a espessura real
    (PS5: 135 × 170 × 14 mm; Switch 2: 105 × 170 × 11 mm) */
 .estojo-mini .em-caixa {
@@ -56,7 +56,7 @@ body.palco-aberto { overflow: hidden; }
   position: relative; height: var(--alt); width: calc(var(--alt) * var(--proporcao));
   transform-style: preserve-3d; transition: transform 1s cubic-bezier(.45,.05,.3,1);
 }
-.estojo[data-plat="switch2"] { --pl: 218, 30, 40; }
+.estojo[data-plat="switch2"] { --pl: 224, 8, 19; }
 .estojo.sem-animacao, .estojo.sem-animacao * { transition: none !important; }
 .estojo.aberto { transform: translateX(calc(50% + var(--lomb) / 2)); }
 .estojo-base, .estojo-tampa, .estojo-tampa .face { position: absolute; inset: 0; border-radius: 5px; }
@@ -275,3 +275,5 @@ body.palco-aberto { overflow: hidden; }
 .la-pe { flex: 0 0 9%; }
 /* aberto, a lombada só aparece por dentro do plástico: some a impressão */
 .estojo .lomb-arte { transition: opacity .25s .15s; } .estojo.aberto .lomb-arte { opacity: 0; }
+.lomb-arte.foto { background: center / 100% 100% no-repeat; }
+.lomb-arte.foto { background-size: 100% 100%; }

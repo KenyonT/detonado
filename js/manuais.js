@@ -74,7 +74,9 @@
   // as quatro laterais de plástico que dão espessura ao estojo (cima, baixo, lombada e borda de abrir)
   // parte: 'inteira' (estante), 'tampa' ou 'base' (no palco cada metade tem metade da lombada)
   function paredes(m, parte, extra = '') {
-    const lomb = m.lombada
+    const lomb = m.lombadaImg
+      ? `<span class="lomb-arte foto lomb-${parte}" style="background-image:url('${esc(m.lombadaImg)}')"></span>`
+      : m.lombada
       ? `<span class="lomb-arte lomb-${parte}"><b class="la-logo"><i></i>2</b><span class="la-titulo">${esc(m.lombada)}</span><b class="la-pe"></b></span>`
       : '';
     return `<span class="paredes${extra}"><i class="pa pa-t"></i><i class="pa pa-b"></i><i class="pa pa-e">${lomb}</i><i class="pa pa-d"></i></span>`;
