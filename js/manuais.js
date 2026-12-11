@@ -304,10 +304,9 @@
     folha.className = `folha ${frente ? 'vai' : 'volta'}`;
     folha.innerHTML = `<div class="face frente">${htmlPg(frente ? r0 : l0)}<i class="luz"></i></div><div class="face verso">${htmlPg(frente ? l1 : r1)}<i class="luz"></i></div>`;
     livro.appendChild(folha);
-    // as metades abertas ficam 7° levantadas a partir da dobra: a folha sai e chega nesse mesmo ângulo
-    const ini = frente ? -7 : 7, ang = frente ? -173 : 173, dur = 680;
+    const ini = 0, ang = frente ? -180 : 180, dur = 680;
     folha.querySelectorAll('.luz').forEach((x, i) => x.animate(i === 0 ? [{ opacity: 0 }, { opacity: .5 }] : [{ opacity: .5 }, { opacity: 0 }], { duration: dur, fill: 'forwards' }));
-    return folha.animate([{ transform: `rotateY(${ini}deg)` }, { transform: `rotateY(${ang}deg)` }], { duration: dur, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' })
+    return folha.animate([{ transform: `rotateY(${ini}deg)` }, { transform: `rotateY(${ang}deg)` }], { duration: dur, easing: 'ease-in-out', fill: 'forwards' })
       .finished.then(() => folha.remove(), () => folha.remove());
   }
 

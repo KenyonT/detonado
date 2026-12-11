@@ -326,11 +326,6 @@ body.palco-aberto { overflow: hidden; }
   background: linear-gradient(270deg, transparent, rgba(0,0,0,.06) 55%, rgba(0,0,0,.28) 92%, rgba(255,255,255,.25)); }
 .livreto:not(.dupla) .pg::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 6%; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.15) 30%, transparent); }
 .livreto .mn-capa::after { background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.25) 18%, transparent 45%) !important; width: 5% !important; left: 0 !important; right: auto !important; }
-/* aberto, as duas metades sobem um pouco a partir da dobra, como um livreto apoiado na mesa */
-.livreto.dupla .lado { transform-style: preserve-3d; transition: transform .4s; }
-.livreto.dupla .lado.esq { transform-origin: 100% 50%; transform: rotateY(5deg); }
-.livreto.dupla .lado.dir { transform-origin: 0 50%; transform: rotateY(-5deg); }
-.livreto.dupla .folha.vai { transform: rotateY(-5deg); } .livreto.dupla .folha.volta { transform: rotateY(5deg); }
 /* os dois grampos de metal na dobra */
 .grampo-livreto { position: absolute; z-index: 6; left: 50%; width: 3px; height: 5.5%; margin-left: -1.5px; border-radius: 2px; pointer-events: none; transition: opacity .3s;
   transform: translateZ(2px); background: linear-gradient(90deg, #7d8186, #f4f6f8 45%, #8f9398); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
@@ -343,6 +338,9 @@ body.palco-aberto { overflow: hidden; }
     linear-gradient(90deg, #8f9398, #f4f6f8 50%, #8f9398) 2px 20% / 3px 7% no-repeat,
     linear-gradient(90deg, #8f9398, #f4f6f8 50%, #8f9398) 2px 80% / 3px 7% no-repeat,
     linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.22) 4%, transparent 12%); }
+/* profundidade só com luz e sombra (as páginas não inclinam, então as duas têm sempre o mesmo tamanho):
+   a dobra afunda e as bordas de fora pegam um pouco de luz, como papel curvado */
+.livreto .lado.esq .pg { background: linear-gradient(90deg, rgba(0,0,0,.05), transparent 6%), #fbf8f1; }
+.livreto .lado.dir .pg { background: linear-gradient(270deg, rgba(0,0,0,.05), transparent 6%), #fbf8f1; }
 /* virando página: perspectiva mais distante, para a folha não "inchar" ao passar perto da tela */
-.palco-cena:has(.livreto) { perspective: 4500px; }
-.livreto.dupla .lado.esq { transform: rotateY(7deg); } .livreto.dupla .lado.dir { transform: rotateY(-7deg); }
+.palco-cena:has(.livreto) { perspective: 9000px; }
