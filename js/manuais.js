@@ -179,7 +179,7 @@
     const box = document.createElement('div');
     box.className = 'livreto';
     box.dataset.plat = m.plataforma;
-    box.innerHTML = `<div class="lado esq" id="mn-esq"></div><div class="lado dir" id="mn-dir"></div><div class="unica" id="mn-unica"></div>`;
+    box.innerHTML = `<div class="lado esq" id="mn-esq"></div><div class="lado dir" id="mn-dir"></div><div class="unica" id="mn-unica"></div><i class="grampo-livreto g1"></i><i class="grampo-livreto g2"></i>`;
     cena.appendChild(box);
     livro = box;
     pagAtual = 0;
