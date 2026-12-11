@@ -39,6 +39,20 @@
       return !!t[id];
     },
     marcarTrofeu(slug, id, quando) { jogo(slug).t[id] = quando || Date.now(); salvar(); },
+    // sessões de jogo: s = [[início, fim], ...] em ms; sa = início da sessão em andamento
+    sessoes: slug => (jogo(slug).s || []).slice(),
+    sessaoAtiva: slug => jogo(slug).sa || null,
+    comecarSessao(slug) { const j = jogo(slug); if (!j.sa) { j.sa = Date.now(); salvar(); } return j.sa; },
+    pararSessao(slug) {
+      const j = jogo(slug);
+      if (!j.sa) return null;
+      const sessao = [j.sa, Date.now()];
+      (j.s = j.s || []).push(sessao);
+      delete j.sa;
+      salvar();
+      return sessao;
+    },
+    apagarSessao(slug, inicio) { const j = jogo(slug); j.s = (j.s || []).filter(x => x[0] !== inicio); salvar(); },
     alternarCheck(slug, id, valor) {
       const c = jogo(slug).c;
       if (valor) c[id] = 1; else delete c[id];
@@ -59,6 +73,11 @@
         const t = { ...(ja.t || {}) };
         Object.entries(jb.t || {}).forEach(([k, v]) => { t[k] = t[k] ? Math.min(t[k], v) : v; });
         out.jogos[s] = { t, c: { ...(ja.c || {}), ...(jb.c || {}) } };
+        // sessões: junta as duas listas (a mesma sessão tem o mesmo início); a em andamento fica com o início mais antigo
+        const ses = new Map([...(ja.s || []), ...(jb.s || [])].map(x => [x[0], x]));
+        if (ses.size) out.jogos[s].s = [...ses.values()].sort((x, y) => x[0] - y[0]);
+        const sa = [ja.sa, jb.sa].filter(Boolean);
+        if (sa.length) out.jogos[s].sa = Math.min(...sa);
       });
       return out;
     },

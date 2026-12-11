@@ -12,7 +12,7 @@
   const espera = ms => new Promise(r => setTimeout(r, reduzir() ? 0 : ms));
 
   const MANUAIS = {};
-  window.DetonadoManuais = { manual(def) { MANUAIS[def.slug] = def; } };
+  window.DetonadoManuais = { manual(def) { MANUAIS[def.slug] = def; }, todos: () => MANUAIS };
 
   const raiz = document.getElementById('jogos-secao');
   const jogos = () => Object.values(window.DETONADO_JOGOS || {}).filter(j => MANUAIS[j.slug]).sort((a, b) => a.edicao - b.edicao);
