@@ -342,5 +342,10 @@ body.palco-aberto { overflow: hidden; }
    a dobra afunda e as bordas de fora pegam um pouco de luz, como papel curvado */
 .livreto .lado.esq .pg { background: linear-gradient(90deg, rgba(0,0,0,.05), transparent 6%), #fbf8f1; }
 .livreto .lado.dir .pg { background: linear-gradient(270deg, rgba(0,0,0,.05), transparent 6%), #fbf8f1; }
-/* virando página: perspectiva mais distante, para a folha não "inchar" ao passar perto da tela */
-.palco-cena:has(.livreto) { perspective: 9000px; }
+/* virando página sem perspectiva: a folha só estreita e alarga, nunca fica maior que a página */
+.palco-cena.com-livreto { perspective: none; }
+.livreto .lado .pg-nada { background: none !important; box-shadow: none; }
+/* as duas páginas ocupam a altura toda do livreto (a mesma da folha que vira) */
+.livreto.dupla { grid-template-rows: 100%; } .livreto.dupla .lado { height: 100%; }
+/* altura e largura do livreto partem da mesma medida: a página fica exatamente no formato do manual do estojo */
+.livreto.dupla { height: min(78vh, 640px, calc(46vw / var(--p))); }
