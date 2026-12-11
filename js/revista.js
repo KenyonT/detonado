@@ -1,4 +1,4 @@
-// DETONADO MENSAL — a revista do mês, para folhear.
+// DETONADO MENSAL — a revista do mês (e as edições especiais), para folhear.
 // O motor fica aqui; cada edição é um arquivo em js/revistas/AAAA-MM.js que chama DetonadoMensal.edicao({...}).
 // A lista de edições está em js/revistas/lista.js (a primeira é a mais nova).
 // No computador as páginas aparecem aos pares (como a revista aberta na mesa) e viram com uma folha em 3D;
@@ -52,7 +52,7 @@
   function htmlPagina(i) {
     if (i === null || i === undefined) return '<div class="pg pg-nada" aria-hidden="true"></div>';
     const p = paginas[i];
-    const folio = i === 0 || i === paginas.length - 1 || p.poster ? '' : `<span class="pg-folio">${i + 1} · Detonado Mensal · ${esc(E.mesCurto)}</span>`;
+    const folio = i === 0 || i === paginas.length - 1 || p.poster ? '' : `<span class="pg-folio">${i + 1} · Detonado ${E.especial ? 'Especial' : 'Mensal'} · ${esc(E.mesCurto)}</span>`;
     return `<article class="pg ${p.cls || ''}" data-n="${i}" aria-label="Página ${i + 1}: ${esc(p.nome)}"><div class="pg-in">${p.html}</div>${folio}</article>`;
   }
 
@@ -61,11 +61,11 @@
     raiz.innerHTML = `
       <header class="mensal-topo">
         <div>
-          <span class="kicker">Detonado Mensal · Nº ${dois(E.numero)}</span>
+          <span class="kicker">${E.especial ? 'Detonado Especial' : `Detonado Mensal · Nº ${dois(E.numero)}`}</span>
           <h1>${esc(E.mes)}</h1>
         </div>
         <label class="mensal-ed">Edição
-          <select id="mensal-ed">${LISTA.map(e => `<option value="${esc(e.ed)}"${e.ed === ED ? ' selected' : ''}>Nº ${dois(e.numero)} · ${esc(e.mes)}</option>`).join('')}</select>
+          <select id="mensal-ed">${LISTA.map(e => `<option value="${esc(e.ed)}"${e.ed === ED ? ' selected' : ''}>${e.especial ? 'Especial' : `Nº ${dois(e.numero)}`} · ${esc(e.mes)}</option>`).join('')}</select>
         </label>
       </header>
       <div class="mesa">
@@ -275,7 +275,7 @@
     posterCanvas.toBlob(blob => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `detonado-mensal-${ED}-poster.png`;
+      a.download = `detonado-${ED}-poster.png`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }, 'image/png');
