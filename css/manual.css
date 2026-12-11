@@ -315,3 +315,5 @@ body.palco-aberto { overflow: hidden; }
   /* se numa tela pequena o texto não couber, a página rola por dentro em vez de cortar */
   .livreto .pg-in { overflow-y: auto; }
 }
+/* a capa em miniatura dentro do estojo mostra a arte igual à capa do livreto aberto (mesmo enquadramento) */
+.manual-no-grampo .mn-capa-arte, .estojo[data-plat="switch2"] .manual-no-grampo .mn-capa-arte { inset: 0; background-position: center; }
