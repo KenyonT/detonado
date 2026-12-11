@@ -117,8 +117,20 @@
     return `<span class="paredes${extra}"><i class="pa pa-t"></i><i class="pa pa-b"></i><i class="pa pa-e">${lomb}</i><i class="pa pa-d"></i><i class="pa pc pc1"></i><i class="pa pc pc2"></i><i class="pa pc pc3"></i><i class="pa pc pc4"></i></span>`;
   }
 
-  const CUBO = `<svg class="cubo" viewBox="0 0 100 100" aria-hidden="true">${Array.from({ length: 10 }, (_, i) =>
-    `<path d="M50 50 L46 16 Q50 12 54 16Z" transform="rotate(${i * 36} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="13"/><circle cx="50" cy="50" r="7" class="cubo-furo"/></svg>`;
+  // bandeja do disco no PS5, como no estojo vazio da foto: aro grosso de plástico com dois rebaixos para os dedos
+  // (em cima à direita e embaixo à esquerda) e, no meio, o encaixe com garras em volta e o triângulo no centro
+  const CUBO = `<svg class="cubo bandeja" viewBox="0 0 100 100" aria-hidden="true">
+    <defs><linearGradient id="aro-luz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient></defs>
+    <g class="rebaixo"><path d="M66 6 Q86 12 94 32 L86 36 Q79 20 62 14Z"/><path d="M34 94 Q14 88 6 68 L14 64 Q21 80 38 86Z"/></g>
+    <circle cx="50" cy="50" r="46.5" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>
+    <circle cx="50" cy="50" r="44" fill="none" stroke="url(#aro-luz)" stroke-width="4.2"/>
+    <circle cx="50" cy="50" r="41.4" fill="none" stroke="rgba(0,0,0,.14)" stroke-width=".8"/>
+    <circle cx="50" cy="50" r="17" class="cubo-base"/>
+    <g class="garras">${Array.from({ length: 12 }, (_, i) => `<path d="M48.6 39 L47.6 31.5 Q50 30 52.4 31.5 L51.4 39Z" transform="rotate(${i * 30 + 15} 50 50)"/>`).join('')}</g>
+    <circle cx="50" cy="50" r="9.5" class="cubo-centro"/>
+    <path d="M45.6 53 L50 45.2 L54.4 53Z" class="cubo-tri"/>
+    <rect x="47.4" y="59.5" width="5.2" height="6.5" rx="1" class="cubo-aba"/>
+  </svg>`;
 
   function interior(j, m) {
     const manual = `<div class="manual-no-grampo">${capaManual(j, m, true)}</div>`;

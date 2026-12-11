@@ -134,3 +134,12 @@
 /* o encaixe do disco no estojo divide o nome com o anel de progresso da revista: sem o fundo dele */
 .estojo .anel { background: none; border: 0; }
 .estojo .anel::before { content: none; }
+/* bandeja do disco (estojo PS5) desenhada pela foto do estojo vazio */
+.estojo .cubo.bandeja { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: none; }
+.bandeja .rebaixo path { fill: rgba(0,0,0,.13); stroke: rgba(255,255,255,.45); stroke-width: .7; }
+.bandeja .cubo-base { fill: rgba(255,255,255,.07); stroke: rgba(255,255,255,.3); stroke-width: .6; }
+.bandeja .garras path { fill: rgba(255,255,255,.3); stroke: rgba(0,0,0,.18); stroke-width: .35; }
+.bandeja .cubo-centro { fill: rgba(255,255,255,.18); stroke: rgba(255,255,255,.55); stroke-width: .8; }
+.bandeja .cubo-tri { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 1.1; stroke-linejoin: round; }
+.bandeja .cubo-aba { fill: rgba(255,255,255,.22); stroke: rgba(0,0,0,.15); stroke-width: .35; }
+.estojo .anel { box-shadow: none; }
