@@ -179,7 +179,7 @@
     const box = document.createElement('div');
     box.className = 'livreto';
     box.dataset.plat = m.plataforma;
-    box.innerHTML = `<div class="lado esq" id="mn-esq"></div><div class="lado dir" id="mn-dir"></div><div class="unica" id="mn-unica"></div><i class="grampo-livreto g1"></i><i class="grampo-livreto g2"></i>`;
+    box.innerHTML = `<div class="lado esq" id="mn-esq"></div><div class="lado dir" id="mn-dir"></div><div class="unica" id="mn-unica"></div>`;
     cena.appendChild(box);
     livro = box;
     pagAtual = 0;
@@ -237,13 +237,6 @@
     return `<article class="pg ${p.cls || ''}" data-n="${i}" aria-label="Página ${i + 1}: ${esc(p.nome)}"><div class="pg-in">${p.html}</div>${num}</article>`;
   }
 
-  // grossura do bloco de folhas de cada lado (um livreto grampeado: cada folha dobrada vale 2 páginas de cada metade)
-  function folhas(lidas) {
-    const total = Math.ceil(paginas.length / 2), esq = Math.min(total, Math.ceil(lidas / 2)), dir = total - esq;
-    livro.style.setProperty('--fe', `${esq ? esq * 1.4 + 1 : 0}px`);
-    livro.style.setProperty('--fd', `${dir ? dir * 1.4 + 1 : 0}px`);
-  }
-
   function desenhar() {
     if (!livro) return;
     const esq = livro.querySelector('#mn-esq'), dir = livro.querySelector('#mn-dir'), uni = livro.querySelector('#mn-unica');
@@ -253,11 +246,9 @@
       esq.innerHTML = htmlPg(l); dir.innerHTML = htmlPg(r); uni.innerHTML = '';
       livro.classList.toggle('fechado-frente', l === null);
       livro.classList.toggle('fechado-tras', r === null);
-      folhas(l === null ? 0 : l + 1);
     } else {
       uni.innerHTML = htmlPg(pagAtual); esq.innerHTML = dir.innerHTML = '';
       livro.classList.remove('fechado-frente', 'fechado-tras');
-      folhas(pagAtual);
     }
     atualizarControles();
   }
