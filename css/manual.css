@@ -317,3 +317,41 @@ body.palco-aberto { overflow: hidden; }
 }
 /* a capa em miniatura dentro do estojo mostra a arte igual à capa do livreto aberto (mesmo enquadramento) */
 .manual-no-grampo .mn-capa-arte, .estojo[data-plat="switch2"] .manual-no-grampo .mn-capa-arte { inset: 0; background-position: center; }
+
+/* ---------- o livreto com corpo de livreto ---------- */
+/* bloco de folhas por baixo de cada lado: a borda listrada das folhas aparece na lateral e embaixo,
+   mais grossa do lado que ainda tem mais páginas */
+.livreto .lado::before, .livreto .unica::before { content: ''; position: absolute; z-index: -1; top: 1px; pointer-events: none; transition: opacity .3s;
+  box-shadow: 0 12px 28px rgba(0,0,0,.55); }
+.livreto .lado.esq::before { right: 0; left: calc(var(--fe, 0px) * -1); bottom: calc(var(--fe, 0px) * -.6);
+  background: repeating-linear-gradient(90deg, #f4efe3 0 1px, #cfc6b1 1px 1.4px); border-radius: 3px 0 0 3px; }
+.livreto .lado.dir::before { left: 0; right: calc(var(--fd, 0px) * -1); bottom: calc(var(--fd, 0px) * -.6);
+  background: repeating-linear-gradient(90deg, #f4efe3 0 1px, #cfc6b1 1px 1.4px); border-radius: 0 3px 3px 0; }
+.livreto:not(.dupla) .unica::before { left: 0; right: calc(var(--fd, 0px) * -1); bottom: calc(var(--fd, 0px) * -.6);
+  background: repeating-linear-gradient(90deg, #f4efe3 0 1px, #cfc6b1 1px 1.4px); border-radius: 0 3px 3px 0; }
+.livreto .lado:has(.pg-nada)::before { display: none; }
+.livreto:not(.pronto) .lado::before, .livreto:not(.pronto) .unica::before, .livreto:not(.pronto) .grampo-livreto { opacity: 0; }
+/* a dobra do meio: papel que afunda e faz sombra perto do grampo */
+.livreto .lado.esq .pg::after, .livreto .folha.vai .verso .pg::after, .livreto .folha.volta .frente .pg::after { width: 14%;
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,.06) 55%, rgba(0,0,0,.28) 92%, rgba(255,255,255,.25)); }
+.livreto .lado.dir .pg::after, .livreto .folha.vai .frente .pg::after, .livreto .folha.volta .verso .pg::after { width: 14%;
+  background: linear-gradient(270deg, transparent, rgba(0,0,0,.06) 55%, rgba(0,0,0,.28) 92%, rgba(255,255,255,.25)); }
+.livreto:not(.dupla) .pg::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 6%; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.15) 30%, transparent); }
+.livreto .mn-capa::after { background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.25) 18%, transparent 45%) !important; width: 5% !important; left: 0 !important; right: auto !important; }
+/* os dois grampos de metal na dobra */
+.grampo-livreto { position: absolute; z-index: 6; left: 50%; width: 3px; height: 5.5%; margin-left: -1.5px; border-radius: 2px; pointer-events: none; transition: opacity .3s;
+  background: linear-gradient(90deg, #8b8f94, #f2f4f6 45%, #9da1a6); box-shadow: 0 1px 1px rgba(0,0,0,.45); }
+.grampo-livreto.g1 { top: 21%; } .grampo-livreto.g2 { bottom: 21%; }
+.livreto:not(.dupla) .grampo-livreto { left: 4px; }
+/* o manual dentro do estojo também tem corpo: borda das folhas, dobra e grampos na lombada */
+.manual-no-grampo { box-shadow: 1px 1px 0 #efe9dc, 2px 2px 0 #d6cdb9, 3px 3px 0 #efe9dc, 4px 4px 0 #cbc2ad, 5px 6px 10px rgba(0,0,0,.5); }
+.manual-no-grampo::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(#a9adb2, #a9adb2) 2px 20% / 2px 7% no-repeat,
+    linear-gradient(#a9adb2, #a9adb2) 2px 80% / 2px 7% no-repeat,
+    linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.22) 4%, transparent 12%); }
+/* aberto, as duas metades sobem um pouco a partir da dobra, como um livreto apoiado na mesa */
+.livreto.dupla .lado { transform-style: preserve-3d; transition: transform .4s; }
+.livreto.dupla .lado.esq { transform-origin: 100% 50%; transform: rotateY(5deg); }
+.livreto.dupla .lado.dir { transform-origin: 0 50%; transform: rotateY(-5deg); }
+.livreto.dupla .folha.vai { transform: rotateY(-5deg); } .livreto.dupla .folha.volta { transform: rotateY(5deg); }
