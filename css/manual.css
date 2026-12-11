@@ -343,3 +343,6 @@ body.palco-aberto { overflow: hidden; }
     linear-gradient(90deg, #8f9398, #f4f6f8 50%, #8f9398) 2px 20% / 3px 7% no-repeat,
     linear-gradient(90deg, #8f9398, #f4f6f8 50%, #8f9398) 2px 80% / 3px 7% no-repeat,
     linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.22) 4%, transparent 12%); }
+/* virando página: perspectiva mais distante, para a folha não "inchar" ao passar perto da tela */
+.palco-cena:has(.livreto) { perspective: 4500px; }
+.livreto.dupla .lado.esq { transform: rotateY(7deg); } .livreto.dupla .lado.dir { transform: rotateY(-7deg); }
