@@ -192,11 +192,15 @@
       noGrampo.style.visibility = 'hidden';
       const t0 = getComputedStyle(estojo).transform;
       estojo.animate([{ opacity: 1, transform: t0 }, { opacity: 0, transform: `translateY(40px) scale(.92) ${t0 === 'none' ? '' : t0}` }], { duration: 650, delay: 350, easing: 'ease-in', fill: 'forwards' });
+      // sai exatamente do tamanho e da posição em que estava no estojo e cresce aos poucos até a página
+      const sx = de.width / para.width, sy = de.height / para.height;
+      const dx = de.left - para.left, dy = de.top - para.top;
       await capa.animate([
-        { transform: `translate(${de.left - para.left}px, ${de.top - para.top}px) scale(${de.width / para.width})`, transformOrigin: '0 0' },
-        { transform: `translate(${(de.left - para.left) * .4}px, ${(de.top - para.top) * .4 - 60}px) scale(${(de.width / para.width + 1) / 2}) rotate(-4deg)`, transformOrigin: '0 0', offset: .45 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, transformOrigin: '0 0' },
+        { transform: `translate(${dx}px, ${dy - 24}px) scale(${sx}, ${sy}) rotate(-2deg)`, transformOrigin: '0 0', offset: .25 },
+        { transform: `translate(${dx * .5}px, ${dy * .5 - 30}px) scale(${(sx + 1) / 2}, ${(sy + 1) / 2}) rotate(-3deg)`, transformOrigin: '0 0', offset: .6 },
         { transform: 'none', transformOrigin: '0 0' },
-      ], { duration: 950, easing: 'cubic-bezier(.3,.6,.3,1)' }).finished.catch(() => {});
+      ], { duration: 1300, easing: 'ease-in-out' }).finished.catch(() => {});
     }
     estojo.remove();
     box.classList.add('pronto');

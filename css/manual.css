@@ -300,3 +300,8 @@ body.palco-aberto { overflow: hidden; }
 .pa-t, .pa-b { left: 0; }
 .pa-e { top: 0; bottom: 0; }
 .pc1, .pc4 { display: none; }
+
+/* o manual dentro do estojo tem a mesma proporção do livreto aberto na tela, para não mudar de forma ao ser tirado */
+.estojo[data-plat="switch2"] .manual-no-grampo { left: 7%; right: auto; top: 6%; height: 58%; width: auto; aspect-ratio: .66; }
+.estojo[data-plat="switch2"] .manual-no-grampo .mn-capa-arte { background-position: center; }
+.estojo[data-plat="ps5"] .manual-no-grampo { left: 50%; top: 7%; height: 86%; width: auto; aspect-ratio: .74; transform: translateX(-50%); }
