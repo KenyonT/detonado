@@ -235,3 +235,4 @@ body.palco-aberto { overflow: hidden; }
 .estojo[data-plat="switch2"] .trava { width: 4%; }
 .estojo[data-plat="switch2"] .trava.t1 { top: 9%; height: 9%; } .estojo[data-plat="switch2"] .trava.t2 { top: 77%; bottom: auto; height: 11%; }
 .estojo[data-plat="switch2"] .verso .trava.t1 { top: 10%; } .estojo[data-plat="switch2"] .verso .trava.t2 { top: 74%; height: 18%; }
+.estojo[data-plat="switch2"] .manual-no-grampo .mn-capa-arte { background-position: 50% 0; }

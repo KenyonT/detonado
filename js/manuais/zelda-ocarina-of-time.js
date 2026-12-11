@@ -28,7 +28,7 @@
     slug: 'zelda-ocarina-of-time',
     plataforma: 'switch2',
     capa: 'assets/capas/zelda-ocarina-of-time.jpg',
-    capaManual: 'assets/manuais/zelda-ocarina-of-time.jpg',   // arte da capa do manual, enviada pelo leitor (sem faixa)
+    capaManual: 'assets/manuais/zelda-ocarina-of-time.jpg',   // arte da capa do manual enviada pelo leitor (sem faixa)
     codigoCartucho: 'LB-AA9JA-USA-0',   // impresso no cartucho da foto enviada pelo leitor
     paginas: [
       (H, j) => ({ nome: 'Capa', cls: 'mn-capa', html: `
