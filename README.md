@@ -16,6 +16,7 @@ detonado/
 ├── guia.html               # página de um guia (guia.html?jogo=<slug>)
 ├── <slug>.html             # página de compartilhamento de cada edição (gerada; manda para o guia)
 ├── fitas.html              # fitas de vídeo: coleções com vídeo (fitas.html?fita=<id>)
+├── secoes.html             # Seções: Dicas & Macetes, Cartas dos leitores, Detonador do mês
 ├── css/revista.css         # todo o visual
 ├── js/
 │   ├── comum.js            # progresso no localStorage, cabeçalho, rodapé, D20, avisos
@@ -23,6 +24,9 @@ detonado/
 │   ├── capa.js             # monta a página inicial
 │   ├── guia.js             # monta a página do guia
 │   ├── fitas.js            # monta a página das fitas (prateleira, TV e lista de cenas)
+│   ├── secoes.js           # monta a página Seções
+│   ├── cartas.js           # cartas e detonadores publicados (vêm dos formulários do GitHub)
+│   ├── poster.js           # desenha o pôster central (brinde de quem fecha um guia)
 │   ├── sons.js             # toca os sons das fitas (gravações reais em sons/, créditos em sons/CREDITOS.md)
 │   ├── firebase-config.js  # configuração pública do app Web do Firebase
 │   ├── paginas.js          # edições com página de compartilhamento (gerado)
@@ -72,6 +76,16 @@ node ferramentas/compartilhar.js
 ```
 
 O WhatsApp e o Discord guardam a prévia de um link por um tempo; uma imagem nova pode demorar a aparecer em links que já foram compartilhados.
+
+## Seções: dicas, cartas e Detonador do mês
+
+- **Dicas & Macetes** vêm do campo `macetes` de cada guia: `[tipo, título, texto, [nome da fonte, link], [ids de troféus]]`, com tipo `dica`, `macete`, `segredo` ou `glitch`. Só entra o que a fonte diz, com o link. Glitch sai com o aviso de que a redação não testou.
+- **Cartas** e **Detonador do mês** chegam pelos formulários do GitHub (`.github/ISSUE_TEMPLATE/carta.yml` e `detonador.yml`, com as etiquetas `carta` e `detonador`). Para publicar, copie para `js/cartas.js` no formato descrito lá, só com o que o leitor autorizou. Nada de carta ou detonador inventado: seção vazia diz que está vazia.
+
+## Brinde e impressão
+
+- Ao fechar um guia (platina ou 100%), a parte "Brinde" do guia tira o pôster central do plástico: ele sai com o nome do leitor e a data, para baixar em PNG (`js/poster.js`). Na hora em que fecha, o pôster pula na tela com o som de "completa".
+- "Imprimir checklist" abre um painel para escolher as partes e imprimir só o que falta. Sai em preto e branco, com quadrados para riscar à caneta. Ctrl+P direto usa as escolhas da última vez.
 
 ## Login e sincronização
 

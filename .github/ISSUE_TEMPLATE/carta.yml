@@ -1,0 +1,46 @@
+name: Carta para a redação
+description: Elogio, crítica, pergunta ou dica para o Detonado. As melhores saem na seção Cartas dos leitores, com resposta.
+title: "Carta: "
+labels: ["carta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Escreva como nas cartas das revistas de antigamente. A redação lê todas e publica as melhores na página **Seções**, com resposta.
+        **Atenção:** esta carta fica pública aqui no GitHub assim que você enviar.
+  - type: input
+    id: nome
+    attributes:
+      label: Seu nome ou apelido
+      description: Do jeito que vai sair publicado.
+    validations:
+      required: true
+  - type: input
+    id: cidade
+    attributes:
+      label: Cidade e estado (opcional)
+      placeholder: "Ex.: Recife, PE"
+  - type: dropdown
+    id: edicao
+    attributes:
+      label: Sobre o quê?
+      options:
+        - O site em geral
+        - "Nº 01: Baldur's Gate 3"
+        - "Nº 02: The Legend of Zelda: Ocarina of Time"
+        - Outra edição ou um pedido de jogo
+    validations:
+      required: true
+  - type: textarea
+    id: carta
+    attributes:
+      label: Sua carta
+    validations:
+      required: true
+  - type: checkboxes
+    id: autorizo
+    attributes:
+      label: Publicação
+      options:
+        - label: Pode publicar meu nome (ou apelido) e a carta no site do Detonado.
+          required: true

@@ -1,0 +1,51 @@
+name: Detonador do mês
+description: Fez a platina ou o 100% com o Detonado? Mande a prova para aparecer na seção Detonador do mês.
+title: "Detonador: "
+labels: ["detonador"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fechou um guia? Mande a prova e o seu nome pode sair no **Detonador do mês**, na página Seções.
+        Dica: ao completar um guia, o site libera um pôster com o seu nome para baixar. Ele serve de lembrança, mas a prova é o print do jogo ou o perfil.
+        **Atenção:** este envio fica público aqui no GitHub.
+  - type: input
+    id: nome
+    attributes:
+      label: Seu nome ou apelido
+      description: Do jeito que vai sair publicado.
+    validations:
+      required: true
+  - type: dropdown
+    id: edicao
+    attributes:
+      label: Qual edição?
+      options:
+        - "Nº 01: Baldur's Gate 3 (platina)"
+        - "Nº 02: The Legend of Zelda: Ocarina of Time (100%)"
+    validations:
+      required: true
+  - type: input
+    id: quando
+    attributes:
+      label: Quando você terminou?
+      placeholder: "Ex.: 10/12/2026"
+  - type: textarea
+    id: prova
+    attributes:
+      label: A prova
+      description: Arraste aqui um print ou uma foto da tela, ou cole o link do seu perfil (PSN, por exemplo).
+    validations:
+      required: true
+  - type: textarea
+    id: recado
+    attributes:
+      label: Um recado para os outros leitores (opcional)
+      description: O que foi mais difícil? Alguma dica que não está no guia?
+  - type: checkboxes
+    id: autorizo
+    attributes:
+      label: Publicação
+      options:
+        - label: Pode publicar meu nome (ou apelido), a conquista e o recado no site do Detonado.
+          required: true

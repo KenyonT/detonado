@@ -71,6 +71,7 @@
 
   // ---------- esqueleto fixo ----------
   raiz.innerHTML = `
+    <div class="cabeca-impressao" id="cabeca-impressao" aria-hidden="true"></div>
     <header class="abertura" style="--cor-a:${J.cores.a}">
       <div class="d20">${arte(J, J.cores.b)}</div>
       <div class="abertura-in">
@@ -107,6 +108,7 @@
             <span class="sf-dica" id="so-falta-n"></span>
             <span class="sf-carimbo" aria-hidden="true">Ligado</span>
           </button>
+          <button type="button" class="imprimir-btn" id="imprimir"><span aria-hidden="true">⎙</span> Imprimir checklist</button>
         </div>
         <strong>Nesta matéria</strong>
         <a href="#roteiro">1. Roteiro</a>
@@ -114,7 +116,8 @@
         <a href="#trofeus">3. ${eh100 ? 'Checklist de 100%' : 'Troféus'}</a>
         <a href="#checklists">4. ${eh100 ? 'Extras' : 'Checklists'}</a>
         ${temBuilds ? '<a href="#builds">5. Builds do grupo</a>' : ''}
-        <a href="#fontes">${temBuilds ? 6 : 5}. Fontes</a>
+        <a href="#brinde">${temBuilds ? 6 : 5}. Brinde: pôster</a>
+        <a href="#fontes">${temBuilds ? 7 : 6}. Fontes</a>
       </nav>
       <div class="conteudo">
         <section id="roteiro" aria-labelledby="roteiro-t">
@@ -161,8 +164,13 @@
           <div class="abas" role="tablist" aria-label="Escolha o personagem" id="abas-builds"></div>
           <div class="painel-build" role="tabpanel" id="painel-build" aria-live="polite"></div>
         </section>` : ''}
-        <section id="fontes" aria-labelledby="fontes-t">
+        <section id="brinde" aria-labelledby="brinde-t">
           <span class="kicker">Parte ${temBuilds ? 6 : 5}</span>
+          <h2 id="brinde-t">Brinde: <em>pôster central</em></h2>
+          <div class="brinde" id="brinde-corpo"></div>
+        </section>
+        <section id="fontes" aria-labelledby="fontes-t">
+          <span class="kicker">Parte ${temBuilds ? 7 : 6}</span>
           <h2 id="fontes-t">Fontes</h2>
           <p class="fontes">${esc(J.fontesNota || 'Nomes e descrições oficiais em inglês vêm da lista de conquistas da Steam. Tipo de troféu e porcentagem no PSN vêm do PlatPursuit. As traduções e as dicas são da redação, conferidas nas páginas abaixo.')}</p>
           <ul class="fontes">${J.fontes.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>
@@ -486,8 +494,7 @@
     if (focar) document.getElementById('aba-' + id).focus();
   }
 
-  function tudo() { desenharProgresso(); desenharRoteiro(); desenharPerdiveis(); desenharFiltros(); desenharTrofeus(); desenharChecklists(); desenharAbas(); desenharBuild(); contarEscondidos(); }
-  tudo();
+  function tudo() { desenharProgresso(); desenharRoteiro(); desenharPerdiveis(); desenharFiltros(); desenharTrofeus(); desenharChecklists(); desenharAbas(); desenharBuild(); contarEscondidos(); desenharBrinde(); }
 
   // ---------- platina automática ----------
   function conferirPlatina() {
@@ -506,6 +513,180 @@
       progresso.alternarTrofeu(slug, platina.id);
     }
   }
+
+  // ---------- brinde: pôster central ----------
+  // Lacrado até o guia fechar (todos os troféus da platina, ou todos os itens do 100%). Aí sai com o nome do leitor.
+  const PREF_NOME = 'detonado-nome';
+  const CHAVE_CONCLUIU = 'detonado-concluiu-' + slug;
+  const completo = () => { const p = progresso.percentual(J); return p.total > 0 && p.feitos === p.total; };
+  function dataConclusao() {
+    if (platina) { const ts = progresso.trofeus(slug)[platina.id]; if (ts) return dataBR(ts); }
+    let ts = +localStorage.getItem(CHAVE_CONCLUIU);
+    if (!ts && completo()) { ts = Date.now(); localStorage.setItem(CHAVE_CONCLUIU, String(ts)); }
+    return ts ? dataBR(ts) : '';
+  }
+  const nomeLeitor = () => localStorage.getItem(PREF_NOME) || '';
+  const pintarPoster = (canvas, vazio) => window.DetonadoPoster
+    ? window.DetonadoPoster.desenhar(canvas, J, { nome: vazio ? '' : nomeLeitor(), data: vazio ? '' : dataConclusao(), arteSvg: arte(J, J.cores.b) })
+    : Promise.resolve();
+  const baixarPoster = canvas => window.DetonadoPoster.baixar(canvas, `detonado-${String(J.edicao).padStart(2, '0')}-${slug}-poster.png`);
+  let brindeEstado = null;
+  function desenharBrinde() {
+    const el = document.getElementById('brinde-corpo');
+    if (!el) return;
+    const ok = completo();
+    const p = progresso.percentual(J);
+    if (brindeEstado === ok) { // só os números mudam: não refaz o formulário (não perde o foco)
+      const f = document.getElementById('brinde-faltam');
+      if (f) f.textContent = `${p.total - p.feitos}`;
+      const b = document.getElementById('brinde-barra');
+      if (b) b.style.width = `${p.pct}%`;
+      return;
+    }
+    brindeEstado = ok;
+    el.innerHTML = `
+      <div class="brinde-poster${ok ? '' : ' lacrado'}">
+        <canvas id="poster-canvas" width="1800" height="1200" role="img" aria-label="Pôster central da edição ${J.edicao}: ${esc(J.titulo)}"></canvas>
+        ${ok ? '' : '<div class="brinde-plastico" aria-hidden="true"></div><span class="brinde-selo" aria-hidden="true">Lacrado<small>abre no ' + (eh100 ? '100%' : 'platinado') + '</small></span>'}
+      </div>
+      <div class="brinde-lado">
+        ${ok ? `
+          <p class="brinde-chamada">Destaque e pendure!</p>
+          <p>Você fechou a edição${dataConclusao() ? ` em <b>${dataConclusao()}</b>` : ''}. O pôster central é seu: escreva o nome do jeito que quer ver impresso e baixe.</p>
+          <label class="brinde-nome">Seu nome no pôster<input id="poster-nome" type="text" maxlength="28" autocomplete="nickname" value="${esc(nomeLeitor())}" placeholder="Seu nome ou apelido"></label>
+          <p class="btn-linha"><button type="button" class="btn" id="poster-baixar">Baixar pôster (PNG)</button>
+          <a class="btn sec" href="secoes.html#detonador">Detonador do mês</a></p>
+          <p class="nota-pequena">O pôster fica só no seu aparelho até você baixar. Para sair na seção Detonador do mês, mande o print da conquista.</p>`
+        : `
+          <p class="brinde-chamada">Vem lacrado nesta edição.</p>
+          <p>Feche o guia e o pôster central sai do plástico com o seu nome e a data em que você terminou, pronto para baixar.</p>
+          <div class="brinde-progresso" aria-hidden="true"><span id="brinde-barra" style="width:${p.pct}%"></span></div>
+          <p class="brinde-falta">Faltam <b id="brinde-faltam">${p.total - p.feitos}</b> ${unidade(J)}.</p>`}
+      </div>`;
+    pintarPoster(document.getElementById('poster-canvas'), !ok);
+  }
+  let pintando = null;
+  raiz.addEventListener('input', e => {
+    if (e.target.id !== 'poster-nome' && e.target.id !== 'poster-nome-dlg') return;
+    localStorage.setItem(PREF_NOME, e.target.value);
+    clearTimeout(pintando);
+    pintando = setTimeout(() => {
+      const c = e.target.id === 'poster-nome' ? document.getElementById('poster-canvas') : document.getElementById('poster-canvas-dlg');
+      if (c) pintarPoster(c, false);
+    }, 180);
+  });
+  raiz.addEventListener('click', e => {
+    if (e.target.id === 'poster-baixar') baixarPoster(document.getElementById('poster-canvas'));
+  });
+
+  // Fechou agora: o pôster pula da revista, com o som de "completa" das fitas.
+  let estavaCompleto = completo();
+  function celebrar() {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'brinde-dlg';
+    dlg.innerHTML = `
+      <span class="carimbo-chance grande brinde-dlg-carimbo">${eh100 ? '100%!' : 'Platinou!'}</span>
+      <h2>Brinde destacado: <em>pôster central</em></h2>
+      <canvas id="poster-canvas-dlg" width="1800" height="1200" role="img" aria-label="Seu pôster central"></canvas>
+      <label class="brinde-nome">Seu nome no pôster<input id="poster-nome-dlg" type="text" maxlength="28" autocomplete="nickname" value="${esc(nomeLeitor())}" placeholder="Seu nome ou apelido"></label>
+      <p class="btn-linha">
+        <button type="button" class="btn" data-dlg="baixar">Baixar pôster (PNG)</button>
+        <button type="button" class="btn sec" data-dlg="fechar">Depois</button>
+      </p>`;
+    raiz.appendChild(dlg); // dentro do #guia, para os ouvintes de input valerem
+    pintarPoster(dlg.querySelector('canvas'), false);
+    dlg.addEventListener('click', ev => {
+      const a = ev.target.closest('[data-dlg]');
+      if (a && a.dataset.dlg === 'baixar') baixarPoster(dlg.querySelector('canvas'));
+      if ((a && a.dataset.dlg === 'fechar') || ev.target === dlg) dlg.close();
+    });
+    dlg.addEventListener('close', () => { dlg.remove(); brindeEstado = null; desenharBrinde(); });
+    dlg.showModal();
+    const som = window.DetonadoSons;
+    if (som && som.completa) som.completa();
+  }
+  function conferirBrinde(origem) {
+    const agora = completo();
+    if (agora && !estavaCompleto && origem === 'local') {
+      dataConclusao(); // guarda a data de hoje
+      // na platina, deixa o carimbo "Platinou!" aparecer primeiro
+      setTimeout(celebrar, platina ? 1900 : 350);
+    }
+    if (!agora) localStorage.removeItem(CHAVE_CONCLUIU);
+    estavaCompleto = agora;
+  }
+
+  // ---------- impressão ----------
+  // Vira folha de papel: o checklist para riscar à caneta. Dá para escolher as partes e imprimir só o que falta.
+  const PARTES = [
+    ['roteiro', 'Roteiro'], ['perdiveis', eh100 ? 'Cuidados' : 'Perdíveis'], ['trofeus', eh100 ? 'Checklist de 100%' : 'Troféus'],
+    ['checklists', eh100 ? 'Extras' : 'Checklists de campo'], ...(temBuilds ? [['builds', 'Build do personagem aberto']] : []), ['fontes', 'Fontes'],
+  ];
+  const PREF_IMP = 'detonado-pref-impressao';
+  let impressaoPreparada = false, estadoAntes = null;
+  function lerPrefImp() {
+    try { return JSON.parse(localStorage.getItem(PREF_IMP)) || {}; } catch (e) { return {}; }
+  }
+  function prepararImpressao(op) {
+    if (impressaoPreparada) return;
+    impressaoPreparada = true;
+    estadoAntes = { soFalta, filtro };
+    const html = document.documentElement;
+    PARTES.forEach(([k]) => html.classList.toggle('imp-sem-' + k, op.partes ? !op.partes.includes(k) : false));
+    html.classList.add('imprimindo');
+    if (op.soFalta !== undefined) { soFalta = op.soFalta; filtro = soFalta ? 'faltando' : 'todos'; }
+    tudo();
+    raiz.querySelectorAll('details.capitulo').forEach(d => { d.open = true; });
+    const p = progresso.percentual(J);
+    document.getElementById('cabeca-impressao').innerHTML = `
+      <div><b class="ci-logo">DETONADO</b> <span>Nº ${String(J.edicao).padStart(2, '0')} · ${eh100 ? 'Guia de 100%' : 'Guia de platina'} · checklist de campo${soFalta ? ' · só o que falta' : ''}</span>
+        <strong class="ci-titulo">${esc(J.titulo)}</strong></div>
+      <div class="ci-campos"><span>Jogador: ______________________</span><span>Começou em: ___/___/______</span>
+        <small>Impresso em ${dataBR(Date.now())} · ${p.feitos} de ${p.total} ${unidade(J)} · kenyont.github.io/detonado/${esc(slug)}.html</small></div>`;
+  }
+  function desfazerImpressao() {
+    if (!impressaoPreparada) return;
+    impressaoPreparada = false;
+    const html = document.documentElement;
+    html.classList.remove('imprimindo');
+    PARTES.forEach(([k]) => html.classList.remove('imp-sem-' + k));
+    if (estadoAntes) { soFalta = estadoAntes.soFalta; filtro = estadoAntes.filtro; }
+    tudo(); // os capítulos voltam a abrir e fechar como estavam
+  }
+  // Ctrl+P direto, sem o painel: imprime com as escolhas da última vez
+  addEventListener('beforeprint', () => prepararImpressao(lerPrefImp()));
+  addEventListener('afterprint', desfazerImpressao);
+  let dlgImp = null;
+  function abrirImpressao() {
+    const pref = lerPrefImp();
+    const marcada = k => (pref.partes ? pref.partes.includes(k) : k !== 'builds');
+    if (!dlgImp) { dlgImp = document.createElement('dialog'); dlgImp.className = 'impressao-dlg'; document.body.appendChild(dlgImp); }
+    dlgImp.innerHTML = `
+      <form method="dialog">
+        <span class="kicker">Folha de papel</span>
+        <h2>Imprimir o checklist</h2>
+        <p>Sai em preto e branco, com quadradinhos para riscar à caneta do lado do videogame. Os capítulos saem todos abertos.</p>
+        <fieldset><legend>O que entra</legend>
+          ${PARTES.map(([k, v]) => `<label><input type="checkbox" name="parte" value="${k}" ${marcada(k) ? 'checked' : ''}> ${esc(v)}</label>`).join('')}
+        </fieldset>
+        <label class="imp-falta"><input type="checkbox" name="falta" ${(pref.soFalta ?? soFalta) ? 'checked' : ''}> Só o que falta <small>(esconde o que você já marcou)</small></label>
+        <p class="btn-linha"><button class="btn" value="imprimir">Imprimir</button><button class="btn sec" value="cancelar" formnovalidate>Cancelar</button></p>
+      </form>`;
+    dlgImp.onclose = () => {
+      if (dlgImp.returnValue !== 'imprimir') return;
+      const f = dlgImp.querySelector('form');
+      const op = { partes: [...f.querySelectorAll('[name=parte]:checked')].map(x => x.value), soFalta: f.querySelector('[name=falta]').checked };
+      localStorage.setItem(PREF_IMP, JSON.stringify(op));
+      prepararImpressao(op);
+      setTimeout(() => { window.print(); }, 60);
+    };
+    dlgImp.returnValue = '';
+    dlgImp.showModal();
+  }
+  document.getElementById('imprimir').addEventListener('click', abrirImpressao);
+
+  // primeiro desenho: depois de tudo o que ele usa estar declarado
+  tudo();
 
   // ---------- busca ----------
   // Procura em tudo o que o guia tem: capítulos, passos, troféus, itens do 100%, checklists e builds.
@@ -761,6 +942,8 @@
       }
     }
     contarEscondidos();
+    desenharBrinde();
+    conferirBrinde(e.detail.origem);
   });
 
   if (location.hash) setTimeout(() => {

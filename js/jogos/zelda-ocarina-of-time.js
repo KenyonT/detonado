@@ -704,6 +704,20 @@
     antes: 'O Switch não tem troféus, então esta edição é de 100%, montada a partir das listas das fontes. Os capítulos seguem a rota do walkthrough do Zelda Central: os passos da história vêm primeiro, e logo abaixo ficam os coletáveis daquele trecho. Marcar um item no roteiro marca o mesmo item no checklist, e vice-versa.',
     fontesNota: 'O jogo não tem troféus nem uma porcentagem oficial. A lista de 100% junta o que as fontes abaixo contam, conferido em 09/12/2026. Nomes ficam em inglês, como nelas. A tradução dos textos e a ordem do roteiro são da redação.',
     atos: [['crianca', 'Criança'], ['adulto', 'Adulto'], ['fim', 'Final']],
+    // Dicas & Macetes (página Seções). Só o que a fonte diz, com o link. Conferido em 11/12/2026.
+    // Glitch: só o que a fonte descreve, com o aviso dela; a redação não testou.
+    macetes: [
+      ['segredo', 'A quinta garrafa', 'O remake tem 5 Empty Bottles, uma a mais que o original. A nova sai da Potion Shop de Hyrule Castle Town: o dono pede para você pegar um inseto que fugiu.', ['Zelda Central: mudanças', 'https://zeldacentral.com/games/ocarina-of-time-remake/changes-from-the-original/']],
+      ['segredo', 'Echo Gem no lugar da Stone of Agony', 'Com 20 tokens de Gold Skulltula, a House of Skulltula dá a Echo Gem, que reage com luz e som quando uma Gold Skulltula está perto. Ajuda a achar as outras 80.', ['Zelda Central: mudanças', 'https://zeldacentral.com/games/ocarina-of-time-remake/changes-from-the-original/']],
+      ['dica', 'Carteira maior', 'A primeira carteira já guarda 200 rupias (no original eram 99). A Adult\'s Wallet sai com 10 tokens e guarda 500; a Giant\'s Wallet, com 30 tokens, guarda 1.000.', ['Zelda Central: mudanças', 'https://zeldacentral.com/games/ocarina-of-time-remake/changes-from-the-original/']],
+      ['dica', 'Dormir muda a hora', 'O tempo passa nas cidades e nas dungeons, e dormir numa cama muda a hora do dia e recupera a vida. A Sun\'s Song continua trocando o dia pela noite.', ['Zelda Central: mudanças', 'https://zeldacentral.com/games/ocarina-of-time-remake/changes-from-the-original/']],
+      ['dica', 'O mapa conta para você', 'O mapa de cada região mostra a contagem de Heart Pieces e Gold Skulltulas daquela área. Bom para saber onde ainda vale procurar.', ['Zelda Xtreme: dicas', 'https://www.zeldaxtreme.com/ocarina-of-time-remake/beginner-tips/']],
+      ['dica', 'Ouça as fadas', 'Os Fairy\'s Thoughts não são só enfeite: alguns resolvem um quebra-cabeça e outros levam a Heart Pieces.', ['Zelda Central: mudanças', 'https://zeldacentral.com/games/ocarina-of-time-remake/changes-from-the-original/']],
+      ['dica', 'Botas no direcional', 'As botas e a Lens of Truth ficam em atalhos do direcional. Agora é um item por vez, usado no ZR, em vez dos três botões C do original.', ['Zelda Central: mudanças', 'https://zeldacentral.com/games/ocarina-of-time-remake/changes-from-the-original/']],
+      ['macete', 'Pierre, o espantalho', 'Aprenda a Scarecrow\'s Song no Lake Hylia ainda criança e volte adulto: o Pierre vira um alvo de Hookshot, necessário para alguns Heart Pieces.', ['Zelda Xtreme: dicas', 'https://www.zeldaxtreme.com/ocarina-of-time-remake/beginner-tips/']],
+      ['glitch', 'Gold Skulltula infinita', 'Segundo o Zelda Xtreme, a Gold Skulltula da gruta de Hyrule Castle (aberta com a Song of Storms, com Link criança) volta se você resetar a área: trocar de idade no Temple of Time ou ir para longe. O checklist deste guia conta só as 100 diferentes.', ['Zelda Xtreme: glitches', 'https://www.zeldaxtreme.com/ocarina-of-time-remake/glitches/']],
+      ['glitch', 'Actor Jump', 'Segundo o Zelda Xtreme, usar o Hookshot a partir de um baú ou de uma lápide que se move, travando a mira antes de a animação acabar, lança o Link para o alto. Speedrunners usam para chegar cedo ao Shadow Temple.', ['Zelda Xtreme: glitches', 'https://www.zeldaxtreme.com/ocarina-of-time-remake/glitches/']],
+    ],
     trofeus: [],
     roteiro, objetivos, cuidados,
     checklists: [],

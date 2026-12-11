@@ -493,6 +493,17 @@
     },
     // Em lista para manter a ordem (chaves numéricas de objeto vão para o começo em JS).
     atos: [['prologo', 'Prólogo'], ['1', 'Ato I'], ['2', 'Ato II'], ['3', 'Ato III'], ['fim', 'Final'], ['qualquer', 'A qualquer momento']],
+    // Dicas & Macetes (página Seções). Só o que a fonte diz, com o link. Conferido em 11/12/2026.
+    macetes: [
+      ['dica', 'Empurrão no abismo', 'Shove é ação bônus. Empurrar uma criatura num abismo mata na hora, mas o corpo e o que ela carrega costumam se perder para sempre. Queda de 4 m ou mais já causa dano; de 8 m ou mais, ela cai derrubada (Prone), sem teste.', ['bg3.wiki: Shove', 'https://bg3.wiki/wiki/Shove'], ['shove-off']],
+      ['dica', 'Empurrar um aliado sempre funciona', 'Desde o Patch 6, Shove num aliado não pede teste: sempre dá certo. Serve para tirar alguém do fogo ou de cima de uma armadilha sem gastar a ação.', ['bg3.wiki: Shove', 'https://bg3.wiki/wiki/Shove']],
+      ['macete', 'Lâmina no fogo', 'Dip é ação bônus: molhe a arma numa superfície de fogo, numa chama do inferno ou num objeto ou criatura em chamas e ela causa 1d4 de fogo a mais por 3 turnos. Água lava a cobertura. Arma arremessada não leva o bônus.', ['bg3.wiki: Dip', 'https://bg3.wiki/wiki/Dip']],
+      ['macete', 'Barril de pólvora', 'O Smokepowder Barrel explode se for arremessado ou cair no fogo: 4d4+18 de dano de força num raio de 6 m (metade com teste de Destreza) e empurra quem estiver perto. Há barris no esconderijo Zhentarim e no Shattered Sanctum (Ato I) e na Felogyr\'s Fireworks (Ato III).', ['bg3.wiki: Smokepowder Barrel', 'https://bg3.wiki/wiki/Smokepowder_Barrel']],
+      ['dica', 'Tudo vira arma', 'Throw arremessa armas, itens, objetos do cenário e até criaturas. O dano vem do peso: abaixo de 10 kg, 1; de 10 a 50 kg, 1d4; acima de 50 kg, 2d4. Criatura arremessada sempre cai derrubada.', ['bg3.wiki: Throw', 'https://bg3.wiki/wiki/Throw']],
+      ['dica', 'Sair do corpo a corpo', 'Ataque de oportunidade acontece quando você sai do alcance de um inimigo. A ação Disengage evita isso no turno. Ninguém faz ataque de oportunidade com arma à distância, nem cego, nem contra alvo invisível.', ['bg3.wiki: Opportunity Attack', 'https://bg3.wiki/wiki/Opportunity_Attack']],
+      ['dica', 'Withers resolve', 'Achado na Dank Crypt no Ato I, Withers vai para o acampamento e fica o jogo todo. Por 100 de ouro refaz a ficha de um personagem (classe, atributos, perícias, magias), e por 200 ressuscita um companheiro. No High Hall, no fim do jogo, ele não faz mais respec.', ['bg3.wiki: Withers', 'https://bg3.wiki/wiki/Withers']],
+      ['dica', 'Mochila leve', 'Qualquer item do inventário pode ir direto para o baú do acampamento (Traveller\'s Chest) com a opção Send to Camp, de qualquer lugar. Nos consoles, o ouro guardado no baú ainda não conta para compras (Patch 7, Hotfix 29).', ['bg3.wiki: Traveller\'s Chest', 'https://bg3.wiki/wiki/Traveller%27s_Chest']],
+    ],
     trofeus, roteiro, checklists,
     // Troféus de grupos extras (DLC/atualização) não contam para a platina nem para a porcentagem.
     extras: { foehammer: 'Honour mode' },

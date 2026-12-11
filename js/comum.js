@@ -122,7 +122,7 @@
     topo.className = 'topo';
     topo.innerHTML = `
       <a class="marca" href="./" aria-label="Detonado, página inicial"><b>DETONA</b><i>DO</i></a>
-      <nav aria-label="Seções"><a href="./#edicoes">Edições</a><a href="fitas.html" class="nav-fitas">Fitas</a><a href="./#estante">Minha estante</a><a href="./#manifesto">Sobre</a></nav>
+      <nav aria-label="Seções"><a href="./#edicoes">Edições</a><a href="fitas.html" class="nav-fitas">Fitas</a><a href="secoes.html" class="nav-secoes">Seções</a><a href="./#estante">Minha estante</a><a href="./#manifesto">Sobre</a></nav>
       <span class="espaco"></span>
       <button class="conta-btn" type="button" data-status="local"><span class="bolinha"></span><span class="txt">Entrar</span></button>`;
     document.body.prepend(topo);
