@@ -2,31 +2,19 @@
 
 .sessao { margin-top: 46px; border-top: 3px solid var(--tinta); padding-top: 22px; }
 .sessao-topo h2 { font-family: var(--fonte-titulo); font-weight: 400; font-size: clamp(34px, 5.5vw, 56px); line-height: .95; margin: 4px 0 6px; text-transform: uppercase; }
-.sessao-mesa { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 26px; margin-top: 20px; align-items: start; }
 
-/* ---------- os jogos para escolher ---------- */
-.sessao-jogos { display: grid; gap: 12px; }
-.sj { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; padding: 10px;
-  background: #fff; border: 3px solid var(--tinta); box-shadow: 4px 4px 0 var(--tinta); transition: transform .12s, box-shadow .12s; }
-.sj:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--tinta); }
-.sj:focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; }
-.sj.sel { background: var(--amarelo); }
-.sj-caixa { position: relative; display: block; width: 76px; }
-.sj-caixa img { display: block; width: 76px; aspect-ratio: .79; object-fit: cover; border-radius: 0 4px 4px 0; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
-.sj[data-plat="switch2"] .sj-caixa img { aspect-ratio: .62; border: 3px solid #e00813; border-left-width: 0; box-sizing: border-box; }
-.sj[data-plat="ps5"] .sj-caixa img { border: 3px solid #1d4fd2; border-left-width: 0; box-sizing: border-box; }
-.sj-txt { display: grid; gap: 3px; min-width: 0; }
-.sj-txt b { font-family: var(--fonte-titulo); font-weight: 400; font-size: 20px; line-height: 1.05; text-transform: uppercase; }
-.sj-txt small { font-family: var(--fonte-mono); font-size: 12px; }
-.sj-total { opacity: .75; }
+/* ---------- na estante: onde está a mídia e o tempo de jogo ---------- */
+.em-sessao { display: grid; gap: 2px; margin-top: -4px; font-family: var(--fonte-mono); font-size: 12px; }
+.em-sessao small { font-size: 11px; opacity: .75; }
 .ao-vivo { font-style: normal; color: var(--vermelho); font-weight: 700; }
-/* a mídia aparece saindo da capa: o disco espia por trás, o cartucho na frente, embaixo */
-.sj-midia { position: absolute; transition: transform .25s; }
-.sj-caixa .sm-disco.sj-midia { width: 58px; height: 58px; right: -26px; top: 18%; z-index: -1; }
-.sj-caixa .sm-cart.sj-midia { width: 30px; height: 37px; right: -10px; bottom: -8px; }
-.sj { isolation: isolate; }
-.sj:hover .sm-disco.sj-midia { transform: translateX(8px) rotate(25deg); }
-.sj:hover .sm-cart.sj-midia { transform: translateY(-4px) rotate(-6deg); }
+
+/* ---------- no palco: ler o manual ou pegar a mídia ---------- */
+.palco-escolha { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding-top: 10px; max-width: 640px; }
+.palco-escolha[hidden] { display: none; }
+.palco-escolha .btn { cursor: pointer; font-size: 19px; }
+.palco-escolha .btn:disabled { opacity: .4; cursor: default; }
+.pe-aviso { width: 100%; margin: 0; text-align: center; color: #f3ecdc; font-family: var(--fonte-mono); font-size: 13px; }
+.midia.fora { visibility: hidden; }
 
 /* ---------- disco e cartucho ---------- */
 .sm-disco { display: block; width: 100%; height: 100%; border-radius: 50%; background: center / cover no-repeat #ddd;
@@ -43,7 +31,7 @@
 .sm-voo .sm-cart b { font-size: 12px; } .sm-voo .sm-cart small { font-size: 6px; }
 
 /* ---------- os videogames ---------- */
-.sessao-consoles { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; align-items: end; }
+.sessao-consoles { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(22px, 5vw, 70px); align-items: end; max-width: 980px; margin: 24px auto 0; }
 .console { display: grid; justify-items: center; gap: 10px; min-width: 0; }
 .console-nome { font-family: var(--fonte-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
 .console-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 48px; align-items: center; }
@@ -113,6 +101,9 @@
 
 /* ---------- histórico ---------- */
 .sessao-hist { margin-top: 30px; background: #fff; border: 3px solid var(--tinta); box-shadow: var(--sombra); padding: 18px clamp(14px, 3vw, 26px) 20px; }
+.sh-abas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.sh-aba { cursor: pointer; border: 2.5px solid var(--tinta); background: #fff; padding: 5px 10px; font: 700 12px var(--fonte-mono); text-transform: uppercase; box-shadow: 2px 2px 0 var(--tinta); }
+.sh-aba[aria-pressed="true"] { background: var(--amarelo); }
 .sh-tit { font-family: var(--fonte-titulo); font-weight: 400; font-size: 26px; text-transform: uppercase; margin: 0 0 12px; }
 .sh-numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
 .sh-numeros div { border: 2.5px solid var(--tinta); padding: 8px 10px; background: var(--papel); }
@@ -129,10 +120,6 @@
 .sh-apagar:hover, .sh-apagar:focus-visible { opacity: 1; border-color: var(--tinta); }
 .sh-vazio { font-family: var(--fonte-mono); font-size: 13px; margin: 0; opacity: .8; }
 
-@media (max-width: 900px) {
-  .sessao-mesa { grid-template-columns: 1fr; }
-  .sessao-jogos { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-}
 @media (max-width: 640px) {
   .sessao-consoles { grid-template-columns: 1fr; gap: 30px; }
   .sh-numeros { grid-template-columns: 1fr 1fr; }
@@ -144,3 +131,6 @@
 @media (prefers-reduced-motion: reduce) {
   .tela-boot, .tela-jogo, .tela-info, .rec { animation: none; }
 }
+/* o encaixe do disco no estojo divide o nome com o anel de progresso da revista: sem o fundo dele */
+.estojo .anel { background: none; border: 0; }
+.estojo .anel::before { content: none; }

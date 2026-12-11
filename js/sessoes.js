@@ -89,18 +89,15 @@
       <header class="jogos-topo sessao-topo">
         <span class="kicker">Hora de jogar</span>
         <h2 id="sessao-tit">Iniciar sessão</h2>
-        <p class="linha-fina">Escolha o jogo: o disco ou o cartucho sai do estojo e vai para o videogame. Aperte Começar quando pegar o controle e Parar quando largar. Cada sessão fica guardada no histórico daquele jogo.</p>
+        <p class="linha-fina">Abra um estojo na estante e escolha <b>pegar o disco</b> (ou o cartucho): ele vai para o videogame. Aperte Começar quando pegar o controle e Parar quando largar. Cada sessão fica guardada no histórico daquele jogo.</p>
       </header>
-      <div class="sessao-mesa">
-        <div class="sessao-jogos" id="sessao-jogos"></div>
-        <div class="sessao-consoles">${htmlConsoles()}</div>
-      </div>
+      <div class="sessao-consoles">${htmlConsoles()}</div>
       <div class="sessao-hist" id="sessao-hist" aria-live="polite"></div>`;
     const nota = secao.querySelector('.jogos-nota');
     secao.insertBefore(raiz, nota ? nota.nextSibling : null);
     raiz.addEventListener('click', clique);
     const topo = secao.querySelector('.jogos-topo');
-    if (topo) topo.insertAdjacentHTML('beforeend', '<a class="btn sessao-atalho" href="#sessao">▶ Iniciar sessão</a>');
+    if (topo) topo.insertAdjacentHTML('beforeend', '<a class="btn sessao-atalho" href="#sessao">▶ Sessões de jogo</a>');
     desenharTudo();
     relogio = setInterval(tique, 1000);
     document.addEventListener('detonado:progresso', e => {
@@ -111,19 +108,18 @@
     });
   }
 
-  function desenharTudo() { desenharJogos(); ['ps5', 'switch2'].forEach(desenharConsole); desenharHist(); }
+  function desenharTudo() { desenharEstante(); ['ps5', 'switch2'].forEach(desenharConsole); desenharHist(); }
 
-  function desenharJogos() {
-    raiz.querySelector('#sessao-jogos').innerHTML = jogos.map(j => {
+  // na estante, embaixo de cada estojo: onde está a mídia e quanto tempo de jogo
+  function desenharEstante() {
+    jogos.forEach(j => {
+      const b = document.querySelector(`.estojo-mini[data-jogo="${j.slug}"]`);
+      if (!b) return;
       const m = M[j.slug], dentro = noConsole[m.plataforma] === j.slug, rodando = !!progresso.sessaoAtiva(j.slug);
-      return `<button type="button" class="sj${j.slug === selecionado.slug ? ' sel' : ''}${dentro ? ' dentro' : ''}" data-jogo="${esc(j.slug)}" data-plat="${esc(m.plataforma)}"
-          aria-label="${dentro ? `${esc(j.titulo)}: está no ${PLATS[m.plataforma]}` : `Pôr ${esc(j.titulo)} no ${PLATS[m.plataforma]}`}">
-        <span class="sj-caixa"><img src="${esc(m.capa)}" alt="" loading="lazy">${dentro ? '' : midia(m, 'sj-midia')}</span>
-        <span class="sj-txt"><b>${esc(j.titulo)}</b>
-          <small>${PLATS[m.plataforma]} · ${dentro ? (rodando ? '<em class="ao-vivo">jogando agora</em>' : 'no console') : (m.plataforma === 'ps5' ? 'pegar o disco' : 'pegar o cartucho')}</small>
-          <small class="sj-total" data-total="${esc(j.slug)}">${duracao(total(j.slug))} jogados</small></span>
-      </button>`;
-    }).join('');
+      let el = b.querySelector('.em-sessao');
+      if (!el) { el = document.createElement('span'); el.className = 'em-sessao'; b.appendChild(el); }
+      el.innerHTML = `${dentro ? (rodando ? '<em class="ao-vivo">● jogando agora</em>' : `${m.plataforma === 'ps5' ? 'disco' : 'cartucho'} no ${PLATS[m.plataforma]}`) : ''}<small data-total="${esc(j.slug)}">${duracao(total(j.slug))} jogados</small>`;
+    });
   }
 
   function desenharConsole(plat) {
@@ -143,7 +139,7 @@
       <button type="button" class="btn sb-comecar" data-acao="comecar" data-jogo="${esc(slug)}" ${ativa ? 'disabled' : ''}>▶ Começar</button>
       <button type="button" class="btn sb-parar" data-acao="parar" data-jogo="${esc(slug)}" ${ativa ? '' : 'disabled'}>■ Parar</button>
       <button type="button" class="btn sec" data-acao="ejetar" data-plat="${plat}" ${ativa ? 'disabled' : ''}>⏏ ${plat === 'ps5' ? 'Ejetar' : 'Tirar'}</button>`
-      : `<p class="console-dica">Escolha um jogo de ${PLATS[plat]} para pôr aqui.</p>`;
+      : `<p class="console-dica">Abra um estojo de ${PLATS[plat]} e pegue ${plat === 'ps5' ? 'o disco' : 'o cartucho'}.</p>`;
   }
 
   function desenharHist() {
@@ -154,6 +150,7 @@
     const tot = total(j.slug);
     const n = lista.length + (ativa ? 1 : 0);
     raiz.querySelector('#sessao-hist').innerHTML = `
+      <div class="sh-abas" role="group" aria-label="Histórico de qual jogo">${jogos.map(x => `<button type="button" class="sh-aba" data-hist="${esc(x.slug)}" aria-pressed="${x.slug === j.slug}">${esc(x.titulo)}</button>`).join('')}</div>
       <h3 class="sh-tit">Sessões de ${esc(j.titulo)}</h3>
       <div class="sh-numeros">
         <div><b data-total="${esc(j.slug)}">${duracao(tot)}</b><span>tempo total</span></div>
@@ -165,7 +162,7 @@
         ${ativa ? `<li class="agora"><span class="sh-data">${data(ativa)}</span><span class="sh-hora">${hora(ativa)} – agora</span><span class="sh-dur" data-tempo-curto="${esc(j.slug)}">${duracao(Date.now() - ativa)}</span><i></i></li>` : ''}
         ${lista.map(([i, f], k) => `<li><span class="sh-data">${data(i)}</span><span class="sh-hora">${hora(i)} – ${hora(f)}</span><span class="sh-dur">${duracao(f - i)}</span>
           <button type="button" class="sh-apagar" data-acao="apagar" data-jogo="${esc(j.slug)}" data-inicio="${i}" aria-label="Apagar a sessão de ${esc(data(i))}, ${hora(i)}">✕</button></li>`).join('')}
-      </ol>` : `<p class="sh-vazio">Nenhuma sessão ainda. Ponha ${m.plataforma === 'ps5' ? 'o disco no PS5' : 'o cartucho no Switch 2'} e aperte Começar.</p>`}`;
+      </ol>` : `<p class="sh-vazio">Nenhuma sessão ainda. Abra o estojo, pegue ${m.plataforma === 'ps5' ? 'o disco' : 'o cartucho'} e aperte Começar.</p>`}`;
   }
 
   // a cada segundo: o cronômetro da tela, o tempo da sessão em andamento e os totais
@@ -177,6 +174,9 @@
       if (!progresso.sessaoAtiva(el.dataset.total)) return;
       el.textContent = duracao(total(el.dataset.total)) + (el.tagName === 'SMALL' ? ' jogados' : '');
     });
+    document.querySelectorAll('.em-sessao [data-total]').forEach(el => {
+      if (progresso.sessaoAtiva(el.dataset.total)) el.textContent = duracao(total(el.dataset.total)) + ' jogados';
+    });
   }
 
   // ---------- ações ----------
@@ -184,7 +184,7 @@
     const b = e.target.closest('button');
     if (!b || ocupado) return;
     const acao = b.dataset.acao;
-    if (b.classList.contains('sj')) return escolher(b.dataset.jogo, b);
+    if (b.dataset.hist) { selecionado = window.DETONADO_JOGOS[b.dataset.hist]; desenharHist(); foco(`[data-hist="${b.dataset.hist}"]`); return; }
     if (acao === 'comecar') { som('botao'); progresso.comecarSessao(b.dataset.jogo); selecionado = window.DETONADO_JOGOS[b.dataset.jogo]; desenharTudo(); foco(`[data-acao="parar"][data-jogo="${b.dataset.jogo}"]`); }
     else if (acao === 'parar') { som('botao'); progresso.pararSessao(b.dataset.jogo); desenharTudo(); foco(`[data-acao="comecar"][data-jogo="${b.dataset.jogo}"]`); }
     else if (acao === 'ejetar') { await ejetar(b.dataset.plat); desenharTudo(); }
@@ -195,25 +195,37 @@
   }
   const foco = sel => { const el = raiz.querySelector(sel); if (el) el.focus(); };
 
-  async function escolher(slug, botao) {
-    const j = window.DETONADO_JOGOS[slug], m = M[slug], plat = m.plataforma;
-    selecionado = j;
-    if (noConsole[plat] === slug) { desenharJogos(); desenharHist(); return; }
-    const outro = noConsole[plat];
-    if (outro && progresso.sessaoAtiva(outro)) {
-      desenharJogos(); desenharHist();
-      avisar(`Pare a sessão de ${window.DETONADO_JOGOS[outro].titulo} antes de trocar o jogo do ${PLATS[plat]}.`);
-      return;
-    }
-    ocupado = true;
-    // no celular os videogames ficam embaixo dos jogos: rola até o console antes de a mídia voar
+  // o que o estojo pode oferecer: a mídia já está no console? há outra sessão rodando nele?
+  function situacao(slug) {
+    const m = M[slug], plat = m.plataforma, outro = noConsole[plat];
+    return {
+      console: PLATS[plat],
+      noConsole: outro === slug,
+      bloqueio: outro && outro !== slug && progresso.sessaoAtiva(outro)
+        ? `Tem uma sessão de ${window.DETONADO_JOGOS[outro].titulo} rodando no ${PLATS[plat]}. Pare ela antes de trocar o jogo.` : null,
+    };
+  }
+
+  async function irAte(plat) {
     const cons = raiz.querySelector(`.console[data-plat="${plat}"]`), r = cons.getBoundingClientRect();
-    if (r.top < 60 || r.bottom > innerHeight) { cons.scrollIntoView({ behavior: reduzir() ? 'auto' : 'smooth', block: 'center' }); await espera(550); }
-    if (outro) await ejetar(plat);
-    await colocar(slug, botao);
+    if (r.top < 60 || r.bottom > innerHeight) { cons.scrollIntoView({ behavior: reduzir() ? 'auto' : 'smooth', block: 'center' }); await espera(600); }
+  }
+
+  // chamado pelo estojo: a mídia sai de onde estava (de: retângulo na tela) e vai para o videogame
+  async function pegar(slug, de) {
+    const m = M[slug], plat = m.plataforma;
+    selecionado = window.DETONADO_JOGOS[slug];
+    if (situacao(slug).bloqueio) return false;
+    ocupado = true;
+    await irAte(plat);
+    if (noConsole[plat] !== slug) {
+      if (noConsole[plat]) await ejetar(plat);
+      await colocar(slug, de);
+    }
     ocupado = false;
     desenharTudo();
     foco(`[data-acao="comecar"][data-jogo="${slug}"]`);
+    return true;
   }
 
   function avisar(txt) {
@@ -222,23 +234,22 @@
   }
 
   // a mídia sai da capa do jogo e voa até a entrada do videogame
-  async function colocar(slug, botao) {
+  async function colocar(slug, de) {
     const m = M[slug], plat = m.plataforma;
-    const de = (botao.querySelector('.sj-midia') || botao).getBoundingClientRect();
     const alvo = raiz.querySelector(`.alvo-${plat}`).getBoundingClientRect();
     const voa = document.createElement('div');
     voa.className = 'sm-voo';
     voa.innerHTML = midia(m);
     Object.assign(voa.style, { left: de.left + 'px', top: de.top + 'px', width: de.width + 'px', height: de.height + 'px' });
     document.body.appendChild(voa);
-    botao.querySelector('.sj-midia') && (botao.querySelector('.sj-midia').style.visibility = 'hidden');
-    som('puxar');
+    // tamanho final: o do disco junto à fenda do PS5, ou o do cartucho sobre a entrada do Switch 2
+    const k = (plat === 'ps5' ? 60 : 34) / de.width;
     const dx = alvo.left + alvo.width / 2 - (de.left + de.width / 2), dy = alvo.top + alvo.height / 2 - (de.top + de.height / 2);
     // disco: chega em pé junto à fenda e entra deslizando; cartucho: chega por cima da fenda e desce
     const fim = plat === 'ps5'
-      ? [{ transform: `translate(${dx + 30}px, ${dy}px) scale(.05, .62)`, opacity: 1, offset: .72 }, { transform: `translate(${dx}px, ${dy}px) scale(.02, .62)`, opacity: 0 }]
-      : [{ transform: `translate(${dx}px, ${dy - 46}px) scale(.42)`, opacity: 1, offset: .72 }, { transform: `translate(${dx}px, ${dy + 4}px) scale(.42)`, opacity: 0 }];
-    await voa.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .5}px, ${dy * .5 - 70}px) scale(.85) rotate(${plat === 'ps5' ? 90 : -6}deg)`, opacity: 1, offset: .38 }, ...fim],
+      ? [{ transform: `translate(${dx + 30}px, ${dy}px) scale(${k * .08}, ${k})`, opacity: 1, offset: .72 }, { transform: `translate(${dx}px, ${dy}px) scale(${k * .03}, ${k})`, opacity: 0 }]
+      : [{ transform: `translate(${dx}px, ${dy - 46}px) scale(${k})`, opacity: 1, offset: .72 }, { transform: `translate(${dx}px, ${dy + 4}px) scale(${k})`, opacity: 0 }];
+    await voa.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .5}px, ${dy * .5 - 70}px) scale(${(1 + k) / 2}) rotate(${plat === 'ps5' ? 90 : -6}deg)`, opacity: 1, offset: .38 }, ...fim],
       { duration: reduzir() ? 1 : 1100, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' }).finished.catch(() => {});
     voa.remove();
     som('engolir');
@@ -275,5 +286,6 @@
     lembrar();
   }
 
+  window.DetonadoSessoes = { situacao, pegar, irAte: async slug => { selecionado = window.DETONADO_JOGOS[slug]; desenharHist(); await irAte(M[slug].plataforma); }, noConsole: slug => noConsole[M[slug].plataforma] === slug };
   window.addEventListener('DOMContentLoaded', montar);
 })();

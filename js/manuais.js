@@ -65,7 +65,7 @@
       <div class="prateleira-jogos">
         ${jogos().map(j => {
           const m = MANUAIS[j.slug];
-          return `<button type="button" class="estojo-mini" data-plat="${esc(m.plataforma)}" data-jogo="${esc(j.slug)}" aria-label="Abrir o estojo de ${esc(j.titulo)} e pegar o manual">
+          return `<button type="button" class="estojo-mini" data-plat="${esc(m.plataforma)}" data-jogo="${esc(j.slug)}" aria-label="Abrir o estojo de ${esc(j.titulo)}: ler o manual ou pegar ${m.plataforma === 'ps5' ? 'o disco' : 'o cartucho'}">
             <span class="em-caixa"><span class="em-fundo"></span>${paredes(m, 'inteira')}<span class="em-frente"><img src="${esc(m.capa)}" alt="" loading="lazy"><i class="em-brilho"></i></span></span>
             <span class="em-nome">${esc(j.titulo)}</span>
             <span class="em-plat">${esc(j.plataforma)} · Manual Nº ${dois(j.edicao)}</span>
@@ -76,6 +76,7 @@
       <div class="palco" id="palco" hidden role="dialog" aria-modal="true" aria-label="Estojo e manual">
         <button type="button" class="palco-fechar" id="palco-fechar" aria-label="Guardar o manual e fechar">✕</button>
         <div class="palco-cena" id="palco-cena"></div>
+        <div class="palco-escolha" id="palco-escolha" hidden></div>
         <div class="palco-controles" id="palco-controles" hidden>
           <button type="button" class="mc-btn" id="mn-ant" aria-label="Página anterior">◀</button>
           <span class="mc-conta" id="mn-conta" aria-live="polite"></span>
@@ -148,6 +149,7 @@
     history.replaceState(null, '', `${location.pathname}#manual=${slug}`);
     const palco = document.getElementById('palco'), cena = document.getElementById('palco-cena');
     document.getElementById('palco-controles').hidden = true;
+    document.getElementById('palco-escolha').hidden = true;
     palco.hidden = false;
     document.body.classList.add('palco-aberto');
     palco.dataset.plat = m.plataforma;
@@ -192,9 +194,45 @@
     som('abrir');
     estojo.classList.add('aberto');
     await espera(1050);
-    // 3. tira o manual do grampo
-    await tirarManual(false);
+    // 3. com o estojo aberto, você escolhe: ler o manual ou pegar a mídia para jogar
     ocupado = false;
+    mostrarEscolha();
+  }
+
+  function mostrarEscolha() {
+    const { j, m } = atual, S = window.DetonadoSessoes;
+    const nome = m.plataforma === 'ps5' ? 'disco' : 'cartucho';
+    const st = S ? S.situacao(j.slug) : null;
+    const cena = document.getElementById('palco-cena');
+    // se a mídia está no videogame, o lugar dela no estojo fica vazio
+    if (st && st.noConsole) cena.querySelectorAll('.midia').forEach(x => x.classList.add('fora'));
+    const box = document.getElementById('palco-escolha');
+    box.innerHTML = `
+      <button type="button" class="btn" data-escolha="manual">Ler o manual</button>
+      ${!st ? '' : st.noConsole
+        ? `<button type="button" class="btn sec" data-escolha="ir">O ${nome} está no ${st.console}: ir até lá</button>`
+        : `<button type="button" class="btn" data-escolha="midia" ${st.bloqueio ? 'disabled' : ''}>Pegar o ${nome} e jogar</button>`}
+      ${st && st.bloqueio ? `<p class="pe-aviso">${esc(st.bloqueio)}</p>` : ''}`;
+    box.hidden = false;
+    box.querySelector('[data-escolha="manual"]').focus();
+    box.onclick = async e => {
+      const b = e.target.closest('[data-escolha]');
+      if (!b || ocupado) return;
+      ocupado = true;
+      box.hidden = true;
+      if (b.dataset.escolha === 'manual') { await tirarManual(false); ocupado = false; return; }
+      if (b.dataset.escolha === 'ir') { ocupado = false; fechar(); await espera(320); S.irAte(j.slug); return; }
+      // a mídia sobe do estojo, o palco fecha e ela voa até o videogame
+      const midia = cena.querySelector('.midia');
+      som('deslizar');
+      await midia.animate([{ transform: 'none' }, { transform: 'translateY(-34px) scale(1.04)' }], { duration: reduzir() ? 1 : 420, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
+      const de = midia.getBoundingClientRect();
+      midia.style.visibility = 'hidden';
+      ocupado = false;
+      fechar(true);
+      await espera(250);
+      S.pegar(j.slug, de);
+    };
   }
 
   function capaManual(j, m, mini) {
@@ -243,10 +281,10 @@
     atualizarControles();
   }
 
-  function fechar() {
+  function fechar(semSom) {
     const palco = document.getElementById('palco');
     if (palco.hidden) return;
-    som('fechar');
+    if (semSom !== true) som('fechar');
     palco.classList.remove('visivel');
     document.body.classList.remove('palco-aberto');
     history.replaceState(null, '', location.pathname);
@@ -255,7 +293,7 @@
       document.getElementById('palco-cena').innerHTML = '';
       document.getElementById('palco-cena').classList.remove('com-livreto');
       livro = null; atual = null; ocupado = false; virando = false;
-      if (voltarFoco) voltarFoco.focus();
+      if (voltarFoco) voltarFoco.focus({ preventScroll: true });
     }, reduzir() ? 0 : 300);
   }
 
