@@ -18,7 +18,41 @@
   const jogos = () => Object.values(window.DETONADO_JOGOS || {}).filter(j => MANUAIS[j.slug]).sort((a, b) => a.edicao - b.edicao);
   const dois = n => String(n).padStart(2, '0');
   const fontes = lista => `<p class="mn-fontes"><b>Fontes:</b> ${lista.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>`;
-  const H = { esc, dois, fontes, progresso, capaManual: () => capaManual(atual.j, atual.m) };
+  // retrato recortado de uma arte: (fx, fy) é o ponto da arte que fica no centro, de 0 a 1; z é o zoom
+  // (1 = a arte inteira na largura); ar é a altura/largura da arte e q a altura/largura do quadro
+  const retrato = (url, fx, fy, z, ar, q = 1) => {
+    const px = (fx * z - .5) / (z - 1) * 100, py = (fy * z * ar - q / 2) / (z * ar - q) * 100;
+    return `<span class="mn-foto" style="background-image:url('${esc(url)}');background-size:${z * 100}% auto;background-position:${px.toFixed(1)}% ${py.toFixed(1)}%"></span>`;
+  };
+  // controle desenhado com setas até cada botão, os nomes nas colunas dos lados (como nos manuais antigos)
+  // pontos: [x, y, 'e' | 'd', 'botão', 'o que faz']
+  const controle = (desenho, pontos, alt = 220, col = 100) => {
+    const linhas = ['e', 'd'].map(lado => {
+      const ps = pontos.filter(p => p[2] === lado).sort((a, b) => a[1] - b[1]);
+      const passo = ps.length > 1 ? (alt - 30) / (ps.length - 1) : 0;
+      return ps.map(([x, y, , b, a], k) => {
+        const ly = ps.length > 1 ? 12 + k * passo : y;
+        const tx = lado === 'e' ? 2 : 398, anc = lado === 'e' ? 'start' : 'end', fim = lado === 'e' ? col : 400 - col, cot = lado === 'e' ? col + 6 : 394 - col;
+        return `<path class="cl" d="M${tx} ${ly + 14} L${cot} ${ly + 14} L${x} ${y}"/><circle class="cp" cx="${x}" cy="${y}" r="1.8"/>
+          <text class="cb" x="${tx}" y="${ly}" text-anchor="${anc}">${esc(b)}</text><text class="ca" x="${tx}" y="${ly + 10}" text-anchor="${anc}">${esc(a)}</text>`;
+      }).join('');
+    }).join('');
+    return `<svg class="mn-ctrl" viewBox="0 0 400 ${alt}" role="img" aria-label="Controle com o nome de cada botão">${desenho}${linhas}</svg>`;
+  };
+  const H = { esc, dois, fontes, progresso, retrato, controle, capaManual: () => capaManual(atual.j, atual.m) };
+
+  // monta o livrinho: completa com páginas de anotações até um múltiplo de 4 (um livreto grampeado é feito de folhas dobradas)
+  // e escreve o índice a partir dos nomes das páginas
+  function montar(j, m) {
+    const ps = m.paginas.map(fn => fn(H, j));
+    const contra = ps.pop();
+    while ((ps.length + 1) % 4) ps.push({ nome: 'Anotações', cls: 'mn-notas', html: '<h2 class="mn-tit">Anotações</h2><div class="mn-linhas"></div>' });
+    ps.push(contra);
+    const itens = ps.map((p, i) => [p, i]).filter(([p, i]) => i > 1 && i < ps.length - 1 && p.nome !== 'Anotações');
+    const indice = `<ol class="mn-indice">${itens.map(([p, i]) => `<li><span>${esc(p.nome)}</span><i></i><b>${dois(i)}</b></li>`).join('')}</ol>`;
+    ps.forEach(p => { p.html = p.html.replace('%INDICE%', indice); });
+    return ps;
+  }
 
   // ---------- a estante ----------
   function desenharEstante() {
@@ -175,7 +209,7 @@
     const estojo = cena.querySelector('.estojo');
     const noGrampo = cena.querySelector('.manual-no-grampo');
     const de = noGrampo.getBoundingClientRect();
-    paginas = m.paginas.map(fn => fn(H, j));
+    paginas = montar(j, m);
     const box = document.createElement('div');
     box.className = 'livreto';
     box.dataset.plat = m.plataforma;
@@ -235,8 +269,11 @@
   function htmlPg(i) {
     if (i === null || i === undefined) return '<div class="pg pg-nada" aria-hidden="true"></div>';
     const p = paginas[i];
-    const num = i === 0 || i === paginas.length - 1 ? '' : `<span class="mn-num">${i}</span>`;
-    return `<article class="pg ${p.cls || ''}" data-n="${i}" aria-label="Página ${i + 1}: ${esc(p.nome)}"><div class="pg-in">${p.html}</div>${num}</article>`;
+    const capas = i === 0 || i === paginas.length - 1;
+    // como nos livrinhos antigos: cabeçalho corrido com o jogo e a seção, e o número numa aba no canto de fora
+    const num = capas ? '' : `<span class="mn-num ${i % 2 ? 'impar' : 'par'}">${dois(i)}</span>`;
+    const cab = capas ? '' : `<header class="mn-cab"><span>${esc(atual.m.curto || atual.j.titulo)}</span><span>${esc(p.nome)}</span></header>`;
+    return `<article class="pg ${p.cls || ''}" data-n="${i}" aria-label="Página ${i + 1}: ${esc(p.nome)}"><div class="pg-in">${cab}${p.html}</div>${num}</article>`;
   }
 
   function desenhar() {

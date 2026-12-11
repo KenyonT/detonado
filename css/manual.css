@@ -357,3 +357,75 @@ body.palco-aberto { overflow: hidden; }
   background: linear-gradient(180deg, #5f8fd0 0, #1c6ae0 12%, #0278f0 30%, #0687fb 50%, #0076ea 72%, #127fd8 86%, #0f6ac4 100%); }
 [data-plat="ps5"] .lomb-arte.foto::after { bottom: 0; height: 2.9%;
   background: linear-gradient(180deg, #3870b0 0, #4492e0 12%, #0062c0 26%, #0f8af2 42%, #0e8cfb 52%, #0072e8 66%, #0158c4 82%, #043f86 94%, #3f6c90 100%); }
+
+/* ---------- manual caprichado: no jeito dos livrinhos de instrução antigos ---------- */
+.livreto[data-plat="ps5"] { --mn: #1d4f9e; --mn2: #0e2c63; --mn-claro: #e3ebf7; }
+.livreto[data-plat="switch2"] { --mn: #c4202a; --mn2: #6e1016; --mn-claro: #f7e7dc; }
+.livreto .pg-in { padding-top: 4.6cqw; }
+/* cabeçalho corrido: o jogo de um lado, a seção do outro */
+.mn-cab { display: flex; justify-content: space-between; gap: 2cqw; font-family: var(--fonte-mono); font-size: max(7px, 2.2cqw); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--mn); padding-bottom: 1.1cqw; margin-bottom: 3.4cqw;
+  border-bottom: 1px solid var(--mn); box-shadow: 0 2px 0 -1px #fbf8f1, 0 3px 0 -1px var(--mn); }
+.mn-cab span:last-child { opacity: .75; }
+/* título numa faixa, com a sombra deslocada dos impressos antigos */
+.mn-tit { position: relative; align-self: flex-start; background: var(--mn); color: #fff; border: 0; font-size: 1.75em; letter-spacing: .02em;
+  padding: .24em .55em .18em .5em; margin: 0 0 .75em; box-shadow: .14em .14em 0 var(--mn2); }
+.mn-tit::after { content: ''; position: absolute; left: 100%; top: 0; bottom: 0; width: .45em; background: var(--mn);
+  clip-path: polygon(0 0, 100% 0, 30% 50%, 100% 100%, 0 100%); }
+.mn-sub { display: flex; align-items: center; gap: .45em; font-size: 1.1em; margin: .7em 0 .35em; }
+.mn-sub::before { content: ''; width: .55em; height: .55em; background: var(--mn); transform: rotate(45deg); flex: none; }
+.mn-sub::after { content: ''; flex: 1; border-bottom: 1px solid var(--mn); opacity: .5; }
+/* número da página numa aba no canto de fora */
+.livreto .mn-num { bottom: 0; left: auto; right: auto; width: 10cqw; height: 6.6cqw; display: grid; place-items: center; background: var(--mn); color: #fff;
+  font-size: max(8px, 2.8cqw); letter-spacing: .05em; }
+.livreto .mn-num.impar { left: 0; } .livreto .mn-num.par { right: 0; }
+.livreto .mn-num::before { content: ''; position: absolute; bottom: 0; width: 26cqw; height: 2px; background: var(--mn); }
+.livreto .mn-num.impar::before { left: 100%; } .livreto .mn-num.par::before { right: 100%; }
+.livreto .pg-in { padding-bottom: 9.5cqw; }
+.mn-fontes { border-top: 1px dashed rgba(20,18,16,.35); }
+/* quadros com etiqueta, como os "DICA" e "ATENÇÃO" dos manuais */
+.mn-quadro { position: relative; border: 2px solid var(--mn); background: var(--mn-claro); padding: 1.05em .8em .55em; margin: .9em 0 .7em; font-size: .92em; }
+.mn-quadro::before { content: attr(data-rot); position: absolute; top: -.75em; left: .6em; background: var(--mn); color: #fff; font-family: var(--fonte-mono);
+  font-weight: 700; font-size: .72em; letter-spacing: .1em; padding: .15em .6em; text-transform: uppercase; }
+.mn-quadro p:last-child { margin-bottom: 0; }
+.mn-quadro.alerta { border-color: var(--tinta); background: #fff; } .mn-quadro.alerta::before { background: var(--tinta); }
+.mn-box { border-color: var(--mn); background: var(--mn-claro); }
+/* índice com números em caixinha */
+.mn-indice li { margin-bottom: .28em; font-size: .95em; }
+.mn-indice b { background: var(--mn); color: #fff; padding: 0 .35em; font-size: .85em; }
+/* controle com setas apontando cada botão */
+.mn-ctrl { width: 100%; display: block; margin: -.2em 0 .5em; overflow: visible; }
+.mn-ctrl .cl { stroke: var(--mn); stroke-width: .8; fill: none; }
+.mn-ctrl .cp { fill: var(--mn); }
+.mn-ctrl .cb { font-family: var(--fonte-mono); font-weight: 700; font-size: 8.6px; fill: var(--mn); }
+.mn-ctrl .ca { font-family: var(--fonte-texto, Literata, Georgia, serif); font-size: 8.8px; fill: var(--tinta); }
+/* retratos recortados da arte do manual */
+.mn-elenco { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75em .7em; margin-bottom: .5em; }
+.mn-elenco.dois { grid-template-columns: 1fr 1fr; }
+.mn-p { display: flex; flex-direction: column; gap: .15em; font-size: .78em; line-height: 1.25; }
+.mn-p .mn-foto { display: block; aspect-ratio: 1; background-repeat: no-repeat; border: 2px solid var(--tinta); box-shadow: inset 0 0 0 2px #fbf8f1, .2em .2em 0 var(--mn); margin-bottom: .25em; }
+.mn-p b { font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; font-size: 1.3em; line-height: 1; }
+.mn-p em { font-style: normal; font-family: var(--fonte-mono); font-size: .82em; color: var(--mn); font-weight: 700; }
+.mn-destaque { display: grid; grid-template-columns: 38% 1fr; gap: .9em; align-items: start; margin-bottom: .4em; }
+.mn-destaque .mn-foto { display: block; aspect-ratio: .8; background-repeat: no-repeat; border: 2px solid var(--tinta); box-shadow: inset 0 0 0 2px #fbf8f1, .25em .25em 0 var(--mn); }
+.mn-povos div { grid-template-columns: 34% 1fr; }
+/* páginas de anotações, com pauta */
+.mn-linhas { flex: 1; margin-bottom: .5em; background: repeating-linear-gradient(180deg, transparent 0 calc(1.75em - 1px), rgba(29,79,158,.28) calc(1.75em - 1px) 1.75em); }
+.livreto[data-plat="switch2"] .mn-linhas { background: repeating-linear-gradient(180deg, transparent 0 calc(1.75em - 1px), rgba(196,32,42,.25) calc(1.75em - 1px) 1.75em); }
+/* números grandes da ficha */
+.mn-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5em; margin: .6em 0; text-align: center; }
+.mn-numeros div { border: 2px solid var(--mn); padding: .35em .2em; background: #fff; }
+.mn-numeros b { display: block; font-family: var(--fonte-titulo); font-weight: 400; font-size: 1.9em; line-height: 1; color: var(--mn); }
+.mn-numeros span { font-family: var(--fonte-mono); font-size: .66em; text-transform: uppercase; font-weight: 700; }
+.mn-ficha div { padding: .25em 0; }
+.mn-ficha dd { font-size: .92em; }
+/* contracapa mais caprichada */
+.mn-contra .pg-in { background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.14), transparent 55%), repeating-linear-gradient(45deg, rgba(0,0,0,.06) 0 6px, transparent 6px 12px), var(--mn); }
+.mn-contra .pg-in::before { content: ''; position: absolute; inset: 4cqw; border: 2px solid rgba(255,255,255,.5); outline: 1px solid rgba(255,255,255,.25); outline-offset: -2.2cqw; pointer-events: none; }
+.livreto .mn-sub { border: 0; padding: 0; }
+.mn-indice li { margin-bottom: .12em; font-size: .88em; }
+.mn-elenco { gap: .55em .6em; }
+.mn-p { font-size: .7em; line-height: 1.2; }
+.mn-p .mn-foto { aspect-ratio: 1.2; }
+.mn-quadro { margin: .85em 0 .55em; }
+@media (max-width: 859px) { .livreto .pg-in { padding-bottom: 8.5cqw; } }
