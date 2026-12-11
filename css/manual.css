@@ -277,3 +277,15 @@ body.palco-aberto { overflow: hidden; }
 .estojo .lomb-arte { transition: opacity .25s .15s; } .estojo.aberto .lomb-arte { opacity: 0; }
 .lomb-arte.foto { background: center / 100% 100% no-repeat; }
 .lomb-arte.foto { background-size: 100% 100%; }
+
+/* cantos arredondados: as faces ganham raio, as laterais recuam o raio e cada canto
+   é fechado por uma faceta inclinada a 45° (a corda do quarto de círculo) */
+.estojo, .estojo-mini .em-caixa { --raio: calc(var(--alt) * .028); }
+.estojo-base, .estojo-tampa, .estojo-tampa .face, .em-frente, .em-fundo { border-radius: var(--raio); }
+.pa-t, .pa-b { left: var(--raio); right: var(--raio); }
+.pa-e, .pa-d { top: var(--raio); bottom: var(--raio); }
+.pc { width: calc(var(--raio) * 1.4142); height: var(--pa); transform-origin: 0 0; filter: brightness(.9); }
+.pc1 { left: 0; top: var(--raio); transform: rotateZ(-45deg) rotateX(-90deg); }
+.pc2 { left: calc(100% - var(--raio)); top: 0; transform: rotateZ(45deg) rotateX(-90deg); }
+.pc3 { left: 100%; top: calc(100% - var(--raio)); transform: rotateZ(135deg) rotateX(-90deg); }
+.pc4 { left: var(--raio); top: 100%; transform: rotateZ(-135deg) rotateX(-90deg); }

@@ -79,7 +79,7 @@
       : m.lombada
       ? `<span class="lomb-arte lomb-${parte}"><b class="la-logo"><i></i>2</b><span class="la-titulo">${esc(m.lombada)}</span><b class="la-pe"></b></span>`
       : '';
-    return `<span class="paredes${extra}"><i class="pa pa-t"></i><i class="pa pa-b"></i><i class="pa pa-e">${lomb}</i><i class="pa pa-d"></i></span>`;
+    return `<span class="paredes${extra}"><i class="pa pa-t"></i><i class="pa pa-b"></i><i class="pa pa-e">${lomb}</i><i class="pa pa-d"></i><i class="pa pc pc1"></i><i class="pa pc pc2"></i><i class="pa pc pc3"></i><i class="pa pc pc4"></i></span>`;
   }
 
   const CUBO = `<svg class="cubo" viewBox="0 0 100 100" aria-hidden="true">${Array.from({ length: 10 }, (_, i) =>
