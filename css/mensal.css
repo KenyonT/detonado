@@ -291,3 +291,35 @@
 .gta-ficha dt { font-family: var(--fonte-mono); font-size: .7em; font-weight: 700; text-transform: uppercase; color: var(--magenta); }
 .gta-ficha dd { margin: 0; font-weight: 700; font-size: .92em; }
 .mc-miniaturas[hidden] { display: none; }
+
+/* ---------- especial The Game Awards ---------- */
+.pg-capa-tga .capa-m-logo b { color: var(--ouro); }
+.pg-capa-tga .capa-m-mensal { color: var(--ouro); border: .3cqw solid var(--ouro); }
+.pg-capa-tga .capa-m-chamada h2 { color: var(--amarelo); font-size: 27cqw; }
+.pg-capa-tga .capa-m-chamada p { box-shadow: .8cqw .8cqw 0 var(--ouro); }
+.pg-capa-tga .capa-m-linhas li { border-left-color: var(--ouro); }
+.ficha-noite { margin: 1em 0 0; display: grid; grid-template-columns: 1fr 1fr; border: 3px solid var(--tinta); background: #fff; }
+.ficha-noite div { padding: .4em .7em; border-bottom: 1px solid rgba(20,18,16,.25); }
+.ficha-noite div:nth-child(odd) { border-right: 1px solid rgba(20,18,16,.25); }
+.ficha-noite dt { font-family: var(--fonte-mono); font-size: .7em; font-weight: 700; text-transform: uppercase; color: var(--magenta); }
+.ficha-noite dd { margin: 0; font-weight: 700; font-size: .92em; }
+.tga-sub { color: var(--ouro); }
+.tga-oito { columns: 2; column-gap: 1.2em; padding-left: 1.4em; margin: 0 0 1em; font-family: var(--fonte-titulo); text-transform: uppercase; font-size: 1.15em; line-height: 1.25; }
+.tga-oito li { break-inside: avoid; margin-bottom: .3em; }
+.tga-oito li::marker { color: var(--ouro); }
+.tga-tab { width: 100%; border-collapse: collapse; margin-bottom: .6em; }
+.tga-tab th, .tga-tab td { text-align: left; vertical-align: top; padding: .32em .4em; border-bottom: 1.5px solid rgba(20,18,16,.25); }
+.tga-tab th { width: 42%; font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; font-size: 1.05em; line-height: 1.05; }
+.tga-tab small { display: block; font-family: var(--fonte-mono); font-size: .66em; font-weight: 400; text-transform: none; opacity: .7; }
+.tga-tab td b { line-height: 1.15; }
+.tga-gta td, .tga-gta th { background: var(--amarelo); }
+.pg-venc .pg-titulo em { color: var(--ouro); }
+.anun-grade { display: grid; grid-template-columns: 1fr 1fr; gap: .55em; }
+.anun { background: var(--tinta); color: #fff; padding: .45em .6em; border-left: .4em solid var(--ouro); font-size: .84em; }
+.anun b { display: block; font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; color: var(--amarelo); font-size: 1.25em; line-height: 1.05; }
+.anun span { display: block; font-family: var(--fonte-mono); font-size: .72em; color: var(--ouro); margin: .15em 0 .25em; }
+.anun p { margin: 0; line-height: 1.3; }
+.bast { padding-left: 1.1em; margin: 0 0 1em; }
+.bast li { margin-bottom: .5em; font-size: .95em; }
+.bast-links a { display: inline-block; margin: .8em 1em 0 0; font-weight: 700; color: var(--magenta); }
+@media (max-width: 899px) { .anun-grade, .tga-oito { grid-template-columns: 1fr; columns: 1; } }

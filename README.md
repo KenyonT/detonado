@@ -89,11 +89,12 @@ O WhatsApp e o Discord guardam a prévia de um link por um tempo; uma imagem nov
 
 ## Detonado Mensal (a revista do mês)
 
-`revista.html` é a revista para folhear: no computador, duas páginas por vez com a folha virando em 3D; no celular, uma página com arrasto para os lados. Setas do teclado, lista de páginas e link direto `revista.html?ed=2026-12#p=12`.
+`revista.html` é a revista para folhear: no computador, duas páginas por vez com a folha virando em 3D; no celular, uma página com arrasto para os lados. Setas do teclado, lista de páginas e link direto `revista.html?ed=especial-tga-2026#p=10`.
 
 - O motor fica em `js/revista.js` e o visual em `css/mensal.css`.
 - Cada edição é um arquivo `js/revistas/AAAA-MM.js` que chama `DetonadoMensal.edicao({ ... paginas: [H => ({ nome, cls, html })], poster: { desenhar(canvas) } })`. A ordem das páginas importa: a capa fica sozinha, depois os pares 2-3, 4-5... Deixe o pôster central num par (páginas pares/ímpares do meio) e marque as duas metades com `poster: true`.
 - Registre a edição em `js/revistas/lista.js`, com a mais nova primeiro.
+- A edição mensal sai no **último dia do mês**, cobrindo tudo o que lançou e foi anunciado no mês. Eventos grandes ganham edição especial avulsa (`especial: true` na lista e na edição; aparece como "Detonado Especial" no lugar do número). No ar: o especial do The Game Awards 2026.
 - A regra da casa vale aqui também: cada página leva `H.fontes([...])` no pé. O que não deu para conferir fica de fora, e a página diz isso. Dicas, macetes e glitches vêm dos campos `macetes` dos guias, que já têm fonte.
 
 ## Login e sincronização
