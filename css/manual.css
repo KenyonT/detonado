@@ -294,3 +294,9 @@ body.palco-aberto { overflow: hidden; }
 .pa, .pa-e { background: rgb(var(--pl)); box-shadow: none; }
 .pa-t { filter: brightness(1.12); } .pa-b { filter: brightness(.72); } .pa-e { filter: brightness(.92); } .pa-d { filter: brightness(.82); }
 .pc { filter: brightness(1.02); }
+/* do lado da lombada a caixa é reta e maciça (é a dobradiça); só os cantos do lado de abrir são arredondados */
+.estojo-base, .estojo-tampa, .estojo-tampa .frente, .em-frente, .em-fundo { border-radius: 0 var(--raio) var(--raio) 0; }
+.estojo-tampa .verso { border-radius: var(--raio) 0 0 var(--raio); }
+.pa-t, .pa-b { left: 0; }
+.pa-e { top: 0; bottom: 0; }
+.pc1, .pc4 { display: none; }
