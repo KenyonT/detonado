@@ -12,17 +12,23 @@
   border-bottom: 3px solid var(--tinta);
 }
 .estojo-mini { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 8px; padding-bottom: 36px; text-align: center; }
+.estojo-mini { --pl: 29, 79, 210; }
+.estojo-mini[data-plat="switch2"] { --pl: 218, 30, 40; }
+/* na estante o estojo é uma caixinha de verdade: frente, fundo e as quatro laterais com a espessura real
+   (PS5: 135 × 170 × 14 mm; Switch 2: 105 × 170 × 11 mm) */
 .estojo-mini .em-caixa {
-  position: relative; display: block; height: clamp(220px, 34vw, 320px); transform: rotateY(-14deg); transform-style: preserve-3d;
-  box-shadow: 10px 6px 0 rgba(0,0,0,.25), 2px 2px 0 var(--tinta); transition: transform .35s cubic-bezier(.2,.8,.3,1), box-shadow .35s;
-  border-radius: 4px; overflow: hidden;
+  --alt: clamp(220px, 34vw, 320px); --prof: calc(var(--alt) * .082); --pa: var(--prof);
+  position: relative; display: block; height: var(--alt); transform: rotateX(4deg) rotateY(22deg); transform-style: preserve-3d;
+  transition: transform .35s cubic-bezier(.2,.8,.3,1);
 }
-.estojo-mini .em-caixa::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: linear-gradient(90deg, rgba(0,0,0,.45), rgba(255,255,255,.15) 60%, transparent); z-index: 1; }
+.estojo-mini[data-plat="switch2"] .em-caixa { --prof: calc(var(--alt) * .065); }
+.em-frente { position: relative; display: block; height: 100%; border-radius: 4px; overflow: hidden; transform: translateZ(0); }
+.em-fundo { position: absolute; inset: 0; border-radius: 4px; background: rgb(var(--pl)); transform: translateZ(calc(var(--prof) * -1)); box-shadow: 14px 10px 18px rgba(0,0,0,.35); }
 .estojo-mini img { display: block; height: 100%; width: auto; }
 .em-brilho { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.28) 45%, transparent 60%); background-size: 260% 100%; background-position: 100% 0; transition: background-position .6s; pointer-events: none; }
-.estojo-mini:hover .em-caixa, .estojo-mini:focus-visible .em-caixa { transform: rotateY(0) translateY(-10px); box-shadow: 14px 16px 0 rgba(0,0,0,.25), 2px 2px 0 var(--tinta); }
+.estojo-mini:hover .em-caixa, .estojo-mini:focus-visible .em-caixa { transform: translateY(-10px) rotateX(2deg) rotateY(8deg); }
 .estojo-mini:hover .em-brilho, .estojo-mini:focus-visible .em-brilho { background-position: 0 0; }
-.estojo-mini:focus-visible .em-caixa { outline: 3px solid var(--magenta); outline-offset: 4px; }
+.estojo-mini:focus-visible .em-frente { outline: 3px solid var(--magenta); outline-offset: 4px; }
 .em-nome { font-family: var(--fonte-titulo); text-transform: uppercase; font-size: 19px; line-height: 1; max-width: 230px; }
 .em-plat { font-family: var(--fonte-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--magenta); }
 
@@ -237,3 +243,22 @@ body.palco-aberto { overflow: hidden; }
 .estojo[data-plat="switch2"] .verso .trava.t1 { top: 10%; } .estojo[data-plat="switch2"] .verso .trava.t2 { top: 74%; height: 18%; }
 .estojo[data-plat="switch2"] .manual-no-grampo .mn-capa-arte { background-position: 50% 0; }
 .disco.foto { background-size: cover; background-position: center; }
+
+/* ---------- espessura do estojo ---------- */
+/* laterais de plástico: cada uma sai da borda da peça e vai para trás (--pa de profundidade) */
+.paredes { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.pa { position: absolute; display: block; background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(0,0,0,.12)), rgb(var(--pl)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.pa-t { left: 0; right: 0; top: 0; height: var(--pa); transform-origin: 50% 0; transform: rotateX(-90deg); }
+.pa-b { left: 0; right: 0; bottom: 0; height: var(--pa); transform-origin: 50% 100%; transform: rotateX(90deg); filter: brightness(.75); }
+.pa-e { top: 0; bottom: 0; left: 0; width: var(--pa); transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(90deg, rgba(0,0,0,.2), rgba(255,255,255,.2) 50%, rgba(0,0,0,.2)), rgb(var(--pl)); }
+.pa-d { top: 0; bottom: 0; right: 0; width: var(--pa); transform-origin: 100% 50%; transform: rotateY(-90deg); filter: brightness(.85); }
+/* no palco: a tampa e a base têm metade da espessura cada; fechado, o estojo fica de leve de lado para mostrar a lombada */
+.estojo { --prof: calc(var(--alt) * .082); --pa: calc(var(--prof) / 2); transform: rotateX(8deg) rotateY(28deg); }
+.estojo[data-plat="switch2"] { --prof: calc(var(--alt) * .065); }
+.estojo.aberto { transform: translateX(calc(50% + var(--lomb) / 2)) rotateX(14deg); }
+.estojo-base { transform: translateZ(calc(var(--prof) * -1)); }
+.p-base { transform: translateZ(calc(var(--prof) / -2)); }
+.estojo-tampa { transform-origin: calc(var(--lomb) / -2) 50% calc(var(--prof) / -2); }
+.estojo-tampa .verso { transform: translateZ(-1px) rotateY(180deg); }
+.estojo-tampa .frente { box-shadow: none; }
+.estojo-lombada { transform: translateZ(calc(var(--prof) * -1)); }
