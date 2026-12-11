@@ -289,3 +289,8 @@ body.palco-aberto { overflow: hidden; }
 .pc2 { left: calc(100% - var(--raio)); top: 0; transform: rotateZ(45deg) rotateX(-90deg); }
 .pc3 { left: 100%; top: calc(100% - var(--raio)); transform: rotateZ(135deg) rotateX(-90deg); }
 .pc4 { left: var(--raio); top: 100%; transform: rotateZ(-135deg) rotateX(-90deg); }
+/* laterais maciças: cor única em cada face, sem degradê nem filete, para a tampa e a base
+   formarem uma lateral contínua (sem parecer um sulco na emenda) */
+.pa, .pa-e { background: rgb(var(--pl)); box-shadow: none; }
+.pa-t { filter: brightness(1.12); } .pa-b { filter: brightness(.72); } .pa-e { filter: brightness(.92); } .pa-d { filter: brightness(.82); }
+.pc { filter: brightness(1.02); }
