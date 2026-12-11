@@ -32,7 +32,7 @@
         ${jogos().map(j => {
           const m = MANUAIS[j.slug];
           return `<button type="button" class="estojo-mini" data-plat="${esc(m.plataforma)}" data-jogo="${esc(j.slug)}" aria-label="Abrir o estojo de ${esc(j.titulo)} e pegar o manual">
-            <span class="em-caixa"><span class="em-fundo"></span>${PAREDES}<span class="em-frente"><img src="${esc(m.capa)}" alt="" loading="lazy"><i class="em-brilho"></i></span></span>
+            <span class="em-caixa"><span class="em-fundo"></span>${paredes(m, 'inteira')}<span class="em-frente"><img src="${esc(m.capa)}" alt="" loading="lazy"><i class="em-brilho"></i></span></span>
             <span class="em-nome">${esc(j.titulo)}</span>
             <span class="em-plat">${esc(j.plataforma)} · Manual Nº ${dois(j.edicao)}</span>
           </button>`;
@@ -72,7 +72,13 @@
   // PS5: dois grampos em U na tampa (prendem o manual) e o encaixe redondo do disco na base.
   // Switch 2: tampa lisa; na base, duas presilhas junto à lombada (prendem o manual) e o suporte do cartucho embaixo, à direita.
   // as quatro laterais de plástico que dão espessura ao estojo (cima, baixo, lombada e borda de abrir)
-  const PAREDES = `<span class="paredes"><i class="pa pa-t"></i><i class="pa pa-b"></i><i class="pa pa-e"></i><i class="pa pa-d"></i></span>`;
+  // parte: 'inteira' (estante), 'tampa' ou 'base' (no palco cada metade tem metade da lombada)
+  function paredes(m, parte, extra = '') {
+    const lomb = m.lombada
+      ? `<span class="lomb-arte lomb-${parte}"><b class="la-logo"><i></i>2</b><span class="la-titulo">${esc(m.lombada)}</span><b class="la-pe"></b></span>`
+      : '';
+    return `<span class="paredes${extra}"><i class="pa pa-t"></i><i class="pa pa-b"></i><i class="pa pa-e">${lomb}</i><i class="pa pa-d"></i></span>`;
+  }
 
   const CUBO = `<svg class="cubo" viewBox="0 0 100 100" aria-hidden="true">${Array.from({ length: 10 }, (_, i) =>
     `<path d="M50 50 L46 16 Q50 12 54 16Z" transform="rotate(${i * 36} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="13"/><circle cx="50" cy="50" r="7" class="cubo-furo"/></svg>`;
@@ -113,9 +119,9 @@
     cena.innerHTML = `
       <div class="estojo" data-plat="${esc(m.plataforma)}" style="--proporcao:${m.plataforma === 'ps5' ? '0.766' : '0.618'}">
         <div class="estojo-base">${dentro.base}</div>
-        ${PAREDES.replace('class="paredes"', 'class="paredes p-base"')}
+        ${paredes(m, 'base', ' p-base')}
         <div class="estojo-tampa">
-          ${PAREDES}
+          ${paredes(m, 'tampa')}
           <div class="face frente"><img src="${esc(m.capa)}" alt="Capa de ${esc(j.titulo)}"><i class="em-brilho"></i></div>
           <div class="face verso">${dentro.verso}</div>
         </div>
