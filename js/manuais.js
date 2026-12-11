@@ -1,0 +1,301 @@
+// DETONADO — seção Jogos: a estante com os estojos dos jogos. Clicou, o estojo vem para a frente, abre,
+// e o manual sai do grampo para você folhear, como os livrinhos que vinham na caixa.
+// Os manuais são do Detonado (feitos por fã), não os oficiais. Cada um fica em js/manuais/<slug>.js e chama
+// DetonadoManuais.manual({ slug, plataforma: 'ps5' | 'switch2', capa, paginas: [H => ({ nome, cls, html })] }).
+// Regra da casa: nada inventado. Cada página que afirma alguma coisa leva a fonte no pé.
+(function () {
+  const { esc, cabecalho, rodape, progresso } = window.Detonado;
+  cabecalho();
+  rodape();
+  const som = n => { const S = window.DetonadoSons; if (S && S[n]) S[n](); };
+  const reduzir = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const espera = ms => new Promise(r => setTimeout(r, reduzir() ? 0 : ms));
+
+  const MANUAIS = {};
+  window.DetonadoManuais = { manual(def) { MANUAIS[def.slug] = def; } };
+
+  const raiz = document.getElementById('jogos-secao');
+  const jogos = () => Object.values(window.DETONADO_JOGOS || {}).filter(j => MANUAIS[j.slug]).sort((a, b) => a.edicao - b.edicao);
+  const dois = n => String(n).padStart(2, '0');
+  const fontes = lista => `<p class="mn-fontes"><b>Fontes:</b> ${lista.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>`;
+  const H = { esc, dois, fontes, progresso };
+
+  // ---------- a estante ----------
+  function desenharEstante() {
+    raiz.innerHTML = `
+      <header class="jogos-topo">
+        <span class="kicker">Seção</span>
+        <h1>Jogos</h1>
+        <p class="linha-fina">Os jogos que têm guia aqui, cada um no seu estojo. Abra a caixa e pegue o manual: um livrinho de instruções feito pela redação, como os que vinham dentro da caixa.</p>
+      </header>
+      <div class="prateleira-jogos">
+        ${jogos().map(j => {
+          const m = MANUAIS[j.slug];
+          return `<button type="button" class="estojo-mini" data-plat="${esc(m.plataforma)}" data-jogo="${esc(j.slug)}" aria-label="Abrir o estojo de ${esc(j.titulo)} e pegar o manual">
+            <span class="em-caixa"><img src="${esc(m.capa)}" alt="" loading="lazy"><i class="em-brilho"></i></span>
+            <span class="em-nome">${esc(j.titulo)}</span>
+            <span class="em-plat">${esc(j.plataforma)} · Manual Nº ${dois(j.edicao)}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <p class="jogos-nota">Manuais do Detonado, feitos por fã. Não são os manuais oficiais dos jogos. As capas são as das caixas.</p>
+      <div class="palco" id="palco" hidden role="dialog" aria-modal="true" aria-label="Estojo e manual">
+        <button type="button" class="palco-fechar" id="palco-fechar" aria-label="Guardar o manual e fechar">✕</button>
+        <div class="palco-cena" id="palco-cena"></div>
+        <div class="palco-controles" id="palco-controles" hidden>
+          <button type="button" class="mc-btn" id="mn-ant" aria-label="Página anterior">◀</button>
+          <span class="mc-conta" id="mn-conta" aria-live="polite"></span>
+          <button type="button" class="mc-btn" id="mn-prox" aria-label="Próxima página">▶</button>
+        </div>
+      </div>`;
+    raiz.querySelectorAll('.estojo-mini').forEach(b => b.addEventListener('click', () => abrirEstojo(b.dataset.jogo, b)));
+    document.getElementById('palco-fechar').addEventListener('click', fechar);
+    document.getElementById('mn-ant').addEventListener('click', () => andar(-1));
+    document.getElementById('mn-prox').addEventListener('click', () => andar(1));
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('palco').hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); fechar(); }
+      else if (!livro) return;
+      else if (e.key === 'ArrowRight') { e.preventDefault(); andar(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); andar(-1); }
+    });
+    arrastar(document.getElementById('palco-cena'));
+    // link direto: jogos.html#manual=slug
+    const m = location.hash.match(/manual=([\w-]+)/);
+    if (m && MANUAIS[m[1]]) abrirEstojo(m[1], raiz.querySelector(`[data-jogo="${m[1]}"]`), true);
+  }
+
+  // ---------- o estojo abrindo ----------
+  let atual = null, livro = null, ocupado = false, voltarFoco = null;
+
+  function htmlInterior(j, m) {
+    // lado direito do estojo: disco (PS5) ou cartucho (Switch 2). Desenho da redação, não é a mídia oficial.
+    const midia = m.plataforma === 'ps5'
+      ? `<div class="midia disco" aria-hidden="true"><span class="disco-rotulo" style="--cor:${j.cores.a}"><b>${esc(j.titulo)}</b><small>PS5</small></span><i class="disco-furo"></i></div>`
+      : `<div class="midia cartucho" aria-hidden="true"><span class="cart-rotulo" style="background-image:url('${esc(m.capa)}')"></span><small>${esc(j.tituloCurto || j.titulo)}</small></div>`;
+    return midia;
+  }
+
+  async function abrirEstojo(slug, origem, direto) {
+    if (ocupado) return;
+    ocupado = true;
+    const j = window.DETONADO_JOGOS[slug], m = MANUAIS[slug];
+    atual = { j, m };
+    voltarFoco = origem;
+    history.replaceState(null, '', `${location.pathname}#manual=${slug}`);
+    const palco = document.getElementById('palco'), cena = document.getElementById('palco-cena');
+    document.getElementById('palco-controles').hidden = true;
+    palco.hidden = false;
+    document.body.classList.add('palco-aberto');
+    palco.dataset.plat = m.plataforma;
+    cena.innerHTML = `
+      <div class="estojo" data-plat="${esc(m.plataforma)}" style="--proporcao:${m.plataforma === 'ps5' ? '0.766' : '0.618'}">
+        <div class="estojo-base">${htmlInterior(j, m)}<i class="estojo-pino"></i></div>
+        <div class="estojo-tampa">
+          <div class="face frente"><img src="${esc(m.capa)}" alt="Capa de ${esc(j.titulo)}"><i class="em-brilho"></i></div>
+          <div class="face verso"><i class="grampo-manual g1"></i><i class="grampo-manual g2"></i><div class="manual-no-grampo">${capaManual(j, m, true)}</div></div>
+        </div>
+        <i class="estojo-lombada"></i>
+      </div>`;
+    const estojo = cena.querySelector('.estojo');
+    requestAnimationFrame(() => palco.classList.add('visivel'));
+    document.getElementById('palco-fechar').focus();
+
+    if (direto || reduzir()) {
+      cena.querySelector('.estojo').classList.add('sem-animacao');
+      estojo.classList.add('aberto');
+      await espera(0);
+      tirarManual(true);
+      ocupado = false;
+      return;
+    }
+    // 1. o estojo sai da estante e vem para o meio
+    if (origem) {
+      const de = origem.querySelector('.em-caixa').getBoundingClientRect();
+      const para = estojo.getBoundingClientRect();
+      const s = de.width / para.width;
+      estojo.animate([
+        { transform: `translate(${de.left + de.width / 2 - (para.left + para.width / 2)}px, ${de.top + de.height / 2 - (para.top + para.height / 2)}px) scale(${s}) rotateY(-12deg)` },
+        { transform: 'none' },
+      ], { duration: 620, easing: 'cubic-bezier(.2,.75,.25,1)' });
+    }
+    som('puxar');
+    await espera(700);
+    // 2. abre a tampa (a dobradiça fica na lombada, à esquerda)
+    som('abrir');
+    estojo.classList.add('aberto');
+    await espera(1050);
+    // 3. tira o manual do grampo
+    await tirarManual(false);
+    ocupado = false;
+  }
+
+  function capaManual(j, m, mini) {
+    return `<div class="mn-capa-arte${mini ? ' mini' : ''}" style="background-image:url('${esc(m.capa)}')"></div>`;
+  }
+
+  async function tirarManual(direto) {
+    const { j, m } = atual;
+    const cena = document.getElementById('palco-cena');
+    const estojo = cena.querySelector('.estojo');
+    const noGrampo = cena.querySelector('.manual-no-grampo');
+    const de = noGrampo.getBoundingClientRect();
+    paginas = m.paginas.map(fn => fn(H, j));
+    const box = document.createElement('div');
+    box.className = 'livreto';
+    box.dataset.plat = m.plataforma;
+    box.innerHTML = `<div class="lado esq" id="mn-esq"></div><div class="lado dir" id="mn-dir"></div><div class="unica" id="mn-unica"></div>`;
+    cena.appendChild(box);
+    livro = box;
+    pagAtual = 0;
+    desenhar();
+    if (!direto) {
+      som('deslizar');
+      // o manual sobe do grampo e vai para o centro; o estojo vai saindo de cena
+      const capa = box.querySelector('.pg[data-n="0"]');
+      const para = capa.getBoundingClientRect();
+      noGrampo.style.visibility = 'hidden';
+      estojo.animate([{ opacity: 1, transform: estojo.style.transform || 'none' }, { opacity: 0, transform: 'translateY(40px) scale(.92)' }], { duration: 650, delay: 350, easing: 'ease-in', fill: 'forwards' });
+      await capa.animate([
+        { transform: `translate(${de.left - para.left}px, ${de.top - para.top}px) scale(${de.width / para.width})`, transformOrigin: '0 0' },
+        { transform: `translate(${(de.left - para.left) * .4}px, ${(de.top - para.top) * .4 - 60}px) scale(${(de.width / para.width + 1) / 2}) rotate(-4deg)`, transformOrigin: '0 0', offset: .45 },
+        { transform: 'none', transformOrigin: '0 0' },
+      ], { duration: 950, easing: 'cubic-bezier(.3,.6,.3,1)' }).finished.catch(() => {});
+    }
+    estojo.remove();
+    box.classList.add('pronto');
+    document.getElementById('palco-controles').hidden = false;
+    atualizarControles();
+  }
+
+  function fechar() {
+    const palco = document.getElementById('palco');
+    if (palco.hidden) return;
+    som('fechar');
+    palco.classList.remove('visivel');
+    document.body.classList.remove('palco-aberto');
+    history.replaceState(null, '', location.pathname);
+    setTimeout(() => {
+      palco.hidden = true;
+      document.getElementById('palco-cena').innerHTML = '';
+      livro = null; atual = null; ocupado = false; virando = false;
+      if (voltarFoco) voltarFoco.focus();
+    }, reduzir() ? 0 : 300);
+  }
+
+  // ---------- o livrinho (mesma técnica da revista: dupla no computador, uma página no celular) ----------
+  let paginas = [], pagAtual = 0, virando = false, fila = null;
+  const dupla = () => matchMedia('(min-width: 860px)').matches;
+  const parDe = i => (i === 0 ? 0 : Math.ceil(i / 2));
+  const doPar = k => (k === 0 ? [null, 0] : [2 * k - 1, 2 * k < paginas.length ? 2 * k : null]);
+  const totalPares = () => parDe(paginas.length - 1) + 1;
+
+  function htmlPg(i) {
+    if (i === null || i === undefined) return '<div class="pg pg-nada" aria-hidden="true"></div>';
+    const p = paginas[i];
+    const num = i === 0 || i === paginas.length - 1 ? '' : `<span class="mn-num">${i}</span>`;
+    return `<article class="pg ${p.cls || ''}" data-n="${i}" aria-label="Página ${i + 1}: ${esc(p.nome)}"><div class="pg-in">${p.html}</div>${num}</article>`;
+  }
+
+  function desenhar() {
+    if (!livro) return;
+    const esq = livro.querySelector('#mn-esq'), dir = livro.querySelector('#mn-dir'), uni = livro.querySelector('#mn-unica');
+    livro.classList.toggle('dupla', dupla());
+    if (dupla()) {
+      const [l, r] = doPar(parDe(pagAtual));
+      esq.innerHTML = htmlPg(l); dir.innerHTML = htmlPg(r); uni.innerHTML = '';
+      livro.classList.toggle('fechado-frente', l === null);
+      livro.classList.toggle('fechado-tras', r === null);
+    } else {
+      uni.innerHTML = htmlPg(pagAtual); esq.innerHTML = dir.innerHTML = '';
+      livro.classList.remove('fechado-frente', 'fechado-tras');
+    }
+    atualizarControles();
+  }
+  matchMedia('(min-width: 860px)').addEventListener('change', desenhar);
+
+  function atualizarControles() {
+    if (!livro) return;
+    const conta = document.getElementById('mn-conta');
+    if (dupla()) {
+      const [l, r] = doPar(parDe(pagAtual));
+      conta.textContent = l === null ? 'Capa' : r === null ? 'Contracapa' : `Páginas ${l}–${r}`;
+      document.getElementById('mn-ant').disabled = parDe(pagAtual) === 0;
+      document.getElementById('mn-prox').disabled = parDe(pagAtual) === totalPares() - 1;
+    } else {
+      conta.textContent = pagAtual === 0 ? 'Capa' : pagAtual === paginas.length - 1 ? 'Contracapa' : `Página ${pagAtual}`;
+      document.getElementById('mn-ant').disabled = pagAtual === 0;
+      document.getElementById('mn-prox').disabled = pagAtual === paginas.length - 1;
+    }
+  }
+
+  function andar(d) {
+    if (!livro) return;
+    if (dupla()) {
+      const k = parDe(pagAtual) + d;
+      if (k < 0 || k >= totalPares()) return;
+      const [l, r] = doPar(k);
+      ir(d > 0 ? (l ?? r) : (r ?? l));
+    } else ir(pagAtual + d);
+  }
+
+  function ir(n) {
+    n = Math.max(0, Math.min(paginas.length - 1, n));
+    if (virando) { fila = n; return; }
+    const de = pagAtual;
+    if (dupla() ? parDe(n) === parDe(de) : n === de) return;
+    pagAtual = n;
+    som('pagina');
+    if (reduzir()) { desenhar(); return; }
+    virando = true;
+    const fim = () => { virando = false; desenhar(); if (fila !== null) { const f = fila; fila = null; if (f !== pagAtual) ir(f); } };
+    (dupla() ? virarFolha(parDe(de), parDe(n)) : deslizar(de, n)).then(fim);
+  }
+
+  function virarFolha(kDe, kPara) {
+    const [l0, r0] = doPar(kDe), [l1, r1] = doPar(kPara);
+    const frente = kPara > kDe;
+    const esq = livro.querySelector('#mn-esq'), dir = livro.querySelector('#mn-dir');
+    esq.innerHTML = htmlPg(frente ? l0 : l1);
+    dir.innerHTML = htmlPg(frente ? r1 : r0);
+    livro.classList.toggle('fechado-frente', (frente ? l0 : l1) === null);
+    livro.classList.toggle('fechado-tras', (frente ? r1 : r0) === null);
+    const folha = document.createElement('div');
+    folha.className = `folha ${frente ? 'vai' : 'volta'}`;
+    folha.innerHTML = `<div class="face frente">${htmlPg(frente ? r0 : l0)}<i class="luz"></i></div><div class="face verso">${htmlPg(frente ? l1 : r1)}<i class="luz"></i></div>`;
+    livro.appendChild(folha);
+    const ang = frente ? -180 : 180, dur = 680;
+    folha.querySelectorAll('.luz').forEach((x, i) => x.animate(i === 0 ? [{ opacity: 0 }, { opacity: .5 }] : [{ opacity: .5 }, { opacity: 0 }], { duration: dur, fill: 'forwards' }));
+    return folha.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${ang}deg)` }], { duration: dur, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' })
+      .finished.then(() => folha.remove(), () => folha.remove());
+  }
+
+  function deslizar(de, para) {
+    const uni = livro.querySelector('#mn-unica');
+    const frente = para > de;
+    const velha = uni.firstElementChild;
+    uni.insertAdjacentHTML('beforeend', htmlPg(para));
+    const nova = uni.lastElementChild;
+    velha.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${frente ? -50 : 50}%) rotate(${frente ? -5 : 5}deg)`, opacity: 0 }], { duration: 320, fill: 'forwards' });
+    return nova.animate([{ transform: `translateX(${frente ? 35 : -35}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).finished;
+  }
+
+  function arrastar(el) {
+    let x0 = null, y0 = 0;
+    el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { x0 = e.clientX; y0 = e.clientY; } });
+    el.addEventListener('pointerup', e => {
+      if (x0 === null || !livro) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) andar(dx < 0 ? 1 : -1);
+    });
+  }
+  // clicar na metade direita/esquerda do livrinho também vira (menos em links)
+  document.addEventListener('click', e => {
+    if (!livro || !e.target.closest('.livreto') || e.target.closest('a, button')) return;
+    const r = livro.getBoundingClientRect();
+    andar(e.clientX > r.left + r.width / 2 ? 1 : -1);
+  });
+
+  // espera os arquivos dos manuais (carregados depois deste) e desenha
+  window.addEventListener('DOMContentLoaded', desenharEstante);
+})();

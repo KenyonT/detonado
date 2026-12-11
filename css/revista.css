@@ -382,7 +382,7 @@ dialog.conta::backdrop { background: rgba(20, 18, 16, .6); }
   .indice { position: static; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .indice strong { width: 100%; }
   .indice a { border: 0; }
-  .topo nav a:not(.nav-fitas):not(.nav-secoes):not(.nav-revista) { display: none; }
+  .topo nav a:not(.nav-fitas):not(.nav-secoes):not(.nav-revista):not(.nav-jogos) { display: none; }
 }
 @media (max-width: 600px) {
   body { font-size: 16px; }
@@ -1251,3 +1251,4 @@ html.chegou-revista body { animation: rev-chega .45s ease-out both; }
   .topo .marca { font-size: 25px; }
   .topo .conta-btn { padding: 6px 9px; font-size: 12px; }
 }
+@media (max-width: 420px) { .topo nav a.nav-secoes { display: none; } }

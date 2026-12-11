@@ -97,6 +97,14 @@ O WhatsApp e o Discord guardam a prévia de um link por um tempo; uma imagem nov
 - A edição mensal sai no **último dia do mês**, cobrindo tudo o que lançou e foi anunciado no mês. Eventos grandes ganham edição especial avulsa (`especial: true` na lista e na edição; aparece como "Detonado Especial" no lugar do número). No ar: o especial do The Game Awards 2026.
 - A regra da casa vale aqui também: cada página leva `H.fontes([...])` no pé. O que não deu para conferir fica de fora, e a página diz isso. Dicas, macetes e glitches vêm dos campos `macetes` dos guias, que já têm fonte.
 
+## Jogos: estojos e manuais
+
+`jogos.html` mostra os estojos na estante. Clicou, o estojo vem para a frente, a tampa abre (disco no PS5, cartucho no Switch 2) e o manual sai do grampo para folhear. Link direto: `jogos.html#manual=<slug>`.
+
+- Motor em `js/manuais.js`, visual em `css/manual.css`. As capas ficam em `assets/capas/<slug>.jpg` (as imagens das caixas mandadas pelo dono do site).
+- Cada manual é um arquivo `js/manuais/<slug>.js` que chama `DetonadoManuais.manual({ slug, plataforma: 'ps5' | 'switch2', capa, paginas: [(H, jogo) => ({ nome, cls, html })] })`. Carregue-o em `jogos.html` depois de `js/manuais.js`.
+- São manuais do Detonado, feitos por fã, não os oficiais. Regra da casa: só entra o que tem fonte (`H.fontes([...])` no pé). Controle que a fonte não lista não aparece no manual.
+
 ## Login e sincronização
 
 `js/conta.js` usa o Firebase Authentication (Google ou e-mail e senha) e guarda o progresso no Firestore, no documento `detonado/{uid}`. O app Web é o mesmo do projeto `retroprofiles`, que já autoriza o domínio `kenyont.github.io`. Os dados ficam numa coleção separada e não se misturam com os do RetroProfiles.
