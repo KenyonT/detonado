@@ -301,7 +301,17 @@ body.palco-aberto { overflow: hidden; }
 .pa-e { top: 0; bottom: 0; }
 .pc1, .pc4 { display: none; }
 
-/* o manual dentro do estojo tem a mesma proporção do livreto aberto na tela, para não mudar de forma ao ser tirado */
-.estojo[data-plat="switch2"] .manual-no-grampo { left: 7%; right: auto; top: 6%; height: 58%; width: auto; aspect-ratio: .66; }
-.estojo[data-plat="switch2"] .manual-no-grampo .mn-capa-arte { background-position: center; }
-.estojo[data-plat="ps5"] .manual-no-grampo { left: 50%; top: 7%; height: 86%; width: auto; aspect-ratio: .74; transform: translateX(-50%); }
+/* o livreto aberto na tela tem exatamente o formato do manual dentro do estojo (não muda de forma ao ser tirado):
+   Switch 2: 84% da largura × 58% da altura da metade do estojo (0,618) → 0,895; PS5: 86% × 86% (0,766) → 0,766 */
+.livreto[data-plat="switch2"] { --p: .895; }
+.livreto[data-plat="ps5"] { --p: .766; }
+.estojo[data-plat="switch2"] .manual-no-grampo .mn-capa-arte { background-position: 50% 0; }
+/* no formato mais largo do manual do Switch 2, o texto segue a altura da página como antes */
+.livreto[data-plat="switch2"] .pg-in { font-size: 2.62cqw; padding: 5.2cqw 6cqw 7.4cqw; }
+.livreto[data-plat="switch2"] .mn-num { bottom: 3cqw; font-size: max(9px, 2.3cqw); }
+.livreto[data-plat="switch2"] .mn-fontes { font-size: max(8px, 1.9cqw); }
+@media (max-width: 859px) {
+  .livreto[data-plat="switch2"] .pg-in { font-size: max(10.5px, 2.62cqw); }
+  /* se numa tela pequena o texto não couber, a página rola por dentro em vez de cortar */
+  .livreto .pg-in { overflow-y: auto; }
+}
