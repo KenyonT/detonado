@@ -323,3 +323,7 @@
 .bast li { margin-bottom: .5em; font-size: .95em; }
 .bast-links a { display: inline-block; margin: .8em 1em 0 0; font-weight: 700; color: var(--magenta); }
 @media (max-width: 899px) { .anun-grade, .tga-oito { grid-template-columns: 1fr; columns: 1; } }
+/* virando página sem perspectiva: a folha só estreita e alarga, nunca fica maior que a página parada */
+.mesa:has(.folha) { perspective: none; }
+/* as duas páginas ocupam a altura toda do livro, a mesma da folha que vira */
+.dupla .livro { grid-template-rows: 100%; } .dupla .livro .lado { height: 100%; }

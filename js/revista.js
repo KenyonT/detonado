@@ -219,7 +219,7 @@
     const dur = 760;
     const a = folha.animate([
       { transform: 'rotateY(0deg)' },
-      { transform: `rotateY(${ang * 0.5}deg) translateZ(1px)`, offset: 0.5 },
+      { transform: `rotateY(${ang * 0.5}deg)`, offset: 0.5 },
       { transform: `rotateY(${ang}deg)` },
     ], { duration: dur, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
     // sombra que corre pela página enquanto ela gira
