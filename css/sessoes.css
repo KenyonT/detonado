@@ -143,3 +143,13 @@
 .bandeja .cubo-tri { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 1.1; stroke-linejoin: round; }
 .bandeja .cubo-aba { fill: rgba(255,255,255,.22); stroke: rgba(0,0,0,.15); stroke-width: .35; }
 .estojo .anel { box-shadow: none; }
+/* estojo aberto: o manual e a mídia são clicáveis */
+.escolhivel { cursor: pointer; outline: 3px solid transparent; outline-offset: 3px; transition: outline-color .2s, filter .2s; animation: chama 1.6s ease-in-out 2; }
+.escolhivel:hover, .escolhivel:focus-visible { outline-color: var(--amarelo); filter: brightness(1.08); }
+@keyframes chama { 50% { outline-color: rgba(255,212,0,.75); } }
+.anel.escolhivel, .midia.disco.escolhivel { border-radius: 50%; }
+.pe-dica { margin: 0; text-align: center; color: #f3ecdc; font-family: var(--fonte-mono); font-size: 14px; max-width: 560px; }
+@media (prefers-reduced-motion: reduce) { .escolhivel { animation: none; } }
+/* no 3D o fundo do estojo fica atrás do plano da caixa: o estojo deixa o clique passar, menos no que dá para pegar */
+.estojo.aberto, .estojo.aberto * { pointer-events: none; }
+.estojo.aberto .escolhivel, .estojo.aberto .escolhivel * { pointer-events: auto; }

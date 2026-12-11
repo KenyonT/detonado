@@ -211,31 +211,34 @@
     mostrarEscolha();
   }
 
+  // com o estojo aberto, você clica no que quer: no manual para ler, no disco (ou cartucho) para jogar
   function mostrarEscolha() {
     const { j, m } = atual, S = window.DetonadoSessoes;
     const nome = m.plataforma === 'ps5' ? 'disco' : 'cartucho';
     const st = S ? S.situacao(j.slug) : null;
     const cena = document.getElementById('palco-cena');
-    // se a mídia está no videogame, o lugar dela no estojo fica vazio
-    if (st && st.noConsole) cena.querySelectorAll('.midia').forEach(x => x.classList.add('fora'));
+    const manual = cena.querySelector('.manual-no-grampo');
+    const midia = cena.querySelector('.midia');
+    // se a mídia está no videogame, o lugar dela no estojo fica vazio (e clicar ali leva até o console)
+    const lugar = m.plataforma === 'ps5' ? cena.querySelector('.anel') : cena.querySelector('.suporte-cart');
+    if (st && st.noConsole) midia.classList.add('fora');
+    const alvoMidia = !st || st.bloqueio ? null : st.noConsole ? lugar : midia;
     const box = document.getElementById('palco-escolha');
-    box.innerHTML = `
-      <button type="button" class="btn" data-escolha="manual">Ler o manual</button>
-      ${!st ? '' : st.noConsole
-        ? `<button type="button" class="btn sec" data-escolha="ir">O ${nome} está no ${st.console}: ir até lá</button>`
-        : `<button type="button" class="btn" data-escolha="midia" ${st.bloqueio ? 'disabled' : ''}>Pegar o ${nome} e jogar</button>`}
-      ${st && st.bloqueio ? `<p class="pe-aviso">${esc(st.bloqueio)}</p>` : ''}`;
+    box.innerHTML = `<p class="pe-dica">${!st ? 'Clique no manual para ler.'
+      : st.noConsole ? `Clique no manual para ler, ou no lugar do ${nome} para ir até o ${st.console}, onde ele está.`
+      : st.bloqueio ? `Clique no manual para ler. ${esc(st.bloqueio)}`
+      : `Clique no manual para ler, ou no ${nome} para jogar.`}</p>`;
     box.hidden = false;
-    box.querySelector('[data-escolha="manual"]').focus();
-    box.onclick = async e => {
-      const b = e.target.closest('[data-escolha]');
-      if (!b || ocupado) return;
+    const marcar = (el, rot) => { el.classList.add('escolhivel'); el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', rot); };
+    const desmarcar = () => cena.querySelectorAll('.escolhivel').forEach(el => { el.classList.remove('escolhivel'); el.removeAttribute('tabindex'); el.removeAttribute('role'); el.removeAttribute('aria-label'); el.onclick = el.onkeydown = null; });
+    const escolher = async qual => {
+      if (ocupado) return;
       ocupado = true;
+      desmarcar();
       box.hidden = true;
-      if (b.dataset.escolha === 'manual') { await tirarManual(false); ocupado = false; return; }
-      if (b.dataset.escolha === 'ir') { ocupado = false; fechar(); await espera(320); S.irAte(j.slug); return; }
+      if (qual === 'manual') { await tirarManual(false); ocupado = false; return; }
+      if (qual === 'ir') { ocupado = false; fechar(); await espera(320); S.irAte(j.slug); return; }
       // a mídia sobe do estojo, o palco fecha e ela voa até o videogame
-      const midia = cena.querySelector('.midia');
       som('deslizar');
       await midia.animate([{ transform: 'none' }, { transform: 'translateY(-34px) scale(1.04)' }], { duration: reduzir() ? 1 : 420, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
       const de = midia.getBoundingClientRect();
@@ -245,7 +248,16 @@
       await espera(250);
       S.pegar(j.slug, de);
     };
+    const ligar = (el, qual, rot) => {
+      marcar(el, rot);
+      el.onclick = e => { e.stopPropagation(); escolher(qual); };
+      el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolher(qual); } };
+    };
+    ligar(manual, 'manual', 'Pegar o manual para ler');
+    if (alvoMidia) ligar(alvoMidia, st.noConsole ? 'ir' : 'midia', st.noConsole ? `O ${nome} está no ${st.console}: ir até lá` : `Pegar o ${nome} e jogar`);
+    manual.focus({ preventScroll: true });
   }
+
 
   function capaManual(j, m, mini) {
     // a arte própria do manual vem primeiro; se o arquivo ainda não existir, fica a capa do estojo por baixo
