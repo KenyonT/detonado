@@ -29,7 +29,7 @@
     plataforma: 'switch2',
     capa: 'assets/capas/zelda-ocarina-of-time.jpg',   // recortada da foto do estojo enviada pelo leitor
     lombada: 'The Legend of Zelda: Ocarina of Time',
-    lombadaImg: 'assets/capas/zelda-ocarina-of-time-lombada.jpg',   // recortada da foto das lombadas enviada pelo leitor, com o vermelho igualado ao da frente
+    lombadaImg: 'assets/capas/zelda-ocarina-of-time-lombada.jpg?v=2',   // recortada da foto das lombadas enviada pelo leitor, com o vermelho igualado ao da frente
     capaManual: 'assets/manuais/zelda-ocarina-of-time.jpg',   // arte da capa do manual enviada pelo leitor (sem faixa)
     codigoCartucho: 'LB-AA9JA-USA-0',   // impresso no cartucho da foto enviada pelo leitor
     paginas: [
