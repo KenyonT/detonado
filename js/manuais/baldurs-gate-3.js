@@ -31,6 +31,7 @@
     slug: 'baldurs-gate-3',
     plataforma: 'ps5',
     capa: 'assets/capas/baldurs-gate-3.jpg',
+    lombadaImg: 'assets/capas/baldurs-gate-3-lombada.jpg',   // recortada da foto do estojo enviada pelo leitor; faixas alinhadas com as da frente
     capaManual: 'assets/manuais/baldurs-gate-3.jpg',
     disco: 'assets/manuais/baldurs-gate-3-disco.jpg',   // recorte da foto do disco enviada pelo leitor   // arte da capa do manual, enviada pelo leitor (sem faixa)
     paginas: [
