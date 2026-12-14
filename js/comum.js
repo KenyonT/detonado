@@ -137,14 +137,13 @@
     </svg>`;
   // ---------- arte: olho de Deadeye, para builds de gelo de arqueiro (Ice Shot Deadeye) ----------
   // A margem à direita do viewBox evita que a capa (que deixa a arte vazar pela borda) corte o canto do olho.
-  // Olho amendoado de pálpebra afiada e sobrancelha franzida de quem mira; no centro da pupila, um floco de gelo.
+  // Olho amendoado de pálpebra afiada, sem cílios nem sobrancelha; no centro da pupila, um floco de gelo.
   const olho = (cor = '#7fd6ff', tinta = '#141210') => {
     const braco = '<path d="M100,104 V84 M100,93 L93,87 M100,93 L107,87"/>';
     const floco = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 104)">${braco}</g>`).join('');
     const raios = Array.from({ length: 16 }, (_, i) => `<line x1="100" y1="66" x2="100" y2="76" transform="rotate(${i * 22.5} 100 104)"/>`).join('');
     return `
     <svg viewBox="-4 0 240 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <path d="M14,52 L104,30 L186,50 L176,60 L104,44 L22,62 Z" fill="${tinta}"/>
       <path d="M8,104 Q100,22 192,98 L200,82 Q104,12 8,104 Z" fill="${tinta}"/>
       <path d="M8,104 Q100,22 192,98 Q100,186 8,104 Z" fill="#fff" stroke="${tinta}" stroke-width="6" stroke-linejoin="round"/>
       <circle cx="100" cy="104" r="40" fill="${cor}" stroke="${tinta}" stroke-width="5"/>
@@ -153,7 +152,6 @@
       <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${floco}</g>
       <ellipse cx="82" cy="86" rx="7" ry="4.5" fill="#fff" transform="rotate(-35 82 86)"/>
       <path d="M8,104 Q100,22 192,98" fill="none" stroke="${tinta}" stroke-width="9" stroke-linecap="round"/>
-      <path d="M40,138 L32,150 M70,152 L66,166 M130,152 L134,166 M160,138 L168,150" stroke="${tinta}" stroke-width="5" stroke-linecap="round"/>
     </svg>`;
   };
   const ARTES = { triforce, gema, olho };
