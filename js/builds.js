@@ -13,10 +13,55 @@
   const BUILDS = (window.DETONADO_BUILDS || []).slice().sort((a, b) => b.edicao - a.edicao);
   const raiz = document.getElementById('builds');
   const pedida = new URLSearchParams(location.search).get('build');
-  const B = BUILDS.find(b => b.slug === pedida) || BUILDS[0];
-  if (!B) { raiz.innerHTML = '<p class="bd-vazio">Nenhuma build publicada ainda.</p>'; return; }
-
+  if (!BUILDS.length) { raiz.innerHTML = '<p class="bd-vazio">Nenhuma build publicada ainda.</p>'; return; }
   const dois = n => String(n).padStart(2, '0');
+  const linkBuild = b => `builds.html?build=${encodeURIComponent(b.slug)}`;
+
+  // ---------- banca: sem ?build=, cada build é uma revista, como na página das edições ----------
+  // O HTML é o mesmo da página inicial; js/capa.js (carregado depois) monta a capa, as setas e a abertura.
+  const B = BUILDS.find(b => b.slug === pedida);
+  if (!B) {
+    if (pedida) history.replaceState(null, '', 'builds.html');
+    raiz.innerHTML = `
+      <div class="capa" id="edicoes">
+        <div class="banca">
+          <div class="capa-atras" id="capa-atras" aria-hidden="true"></div>
+          <a class="capa-principal" id="capa-destaque" href="#"></a>
+        </div>
+        <div class="lateral">
+          <section class="sumario" aria-labelledby="sumario-t">
+            <span class="kicker">Builds</span>
+            <h2 id="sumario-t">Sumário</h2>
+            <ol id="sumario"></ol>
+          </section>
+          <aside class="box dica">
+            <span class="rotulo">Como usar</span>
+            <p style="margin:6px 0 0">Cada build é uma edição: abra a revista e diga em que nível você está. Ela mostra o que fazer agora, as gemas com os suportes em ordem e o que vem depois, da campanha ao endgame. Tudo fica salvo no navegador.</p>
+          </aside>
+        </div>
+      </div>`;
+    window.DETONADO_CAPA = {
+      itens: BUILDS.map(b => ({
+        edicao: b.edicao, titulo: b.titulo, tituloCurto: b.titulo, cores: b.cores, chamada: b.chamada, recente: b.recente,
+        href: linkBuild(b), plataforma: `${b.jogoCurto || b.jogo} ${b.versao}`, arte: window.Detonado.arte({ arte: 'gema' }, b.cores.b),
+        capaLinhas: [[b.etapas.length, 'etapas de campanha'], [b.variantes.length, 'variantes de endgame'], [b.crafting.length, 'receitas de crafting']],
+        faixa: `Build · ${b.classe} ${b.ascendencia}`,
+        selo: 'Build<br>nível 1<br>ao fim',
+        barras: `Build de ${b.autor}`,
+        aria: `Build nº ${b.edicao}: ${b.titulo}, de ${b.autor}, para ${b.jogo} ${b.versao}`,
+        sub: `${b.jogo} ${b.versao} · ${b.ascendencia} · de ${b.autor}`,
+        miolo: [
+          `Campanha: ${b.etapas.length} etapas, níveis ${b.etapas[0].de} a ${b.etapas[b.etapas.length - 1].ate}`,
+          'O que fazer agora, no seu nível',
+          'Gemas e suportes por prioridade',
+          `Endgame: ${b.variantes.map(v => v.nome).join(', ')}`,
+          `Recompensas: ${b.recompensas.length} marcos da campanha`,
+          `Crafting: ${b.crafting.length} receitas`,
+        ],
+      })),
+    };
+    return;
+  }
   const AREAS = [['campanha', 'Campanha'], ['endgame', 'Endgame'], ['recompensas', 'Recompensas'], ['crafting', 'Crafting']];
   const TIPO = { gema: 'Gema', arma: 'Arma', frasco: 'Frasco', fim: 'Endgame' };
 
@@ -112,7 +157,7 @@
         <p class="bd-originais">Guias originais: <a href="${esc(B.links.leveling)}" target="_blank" rel="noopener">leveling ↗</a> · <a href="${esc(B.links.endgame)}" target="_blank" rel="noopener">endgame ↗</a></p>
       </aside>
     </header>
-    ${outras.length ? `<nav class="bd-outras" aria-label="Outras builds">${outras.map(o => `<a href="builds.html?build=${encodeURIComponent(o.slug)}">Nº ${dois(o.edicao)} · ${esc(o.titulo)}</a>`).join('')}</nav>` : ''}
+    <nav class="bd-outras" aria-label="Outras builds"><a href="builds.html">‹ Banca de builds</a>${outras.map(o => `<a href="${linkBuild(o)}">Nº ${dois(o.edicao)} · ${esc(o.titulo)}</a>`).join('')}</nav>
     <div class="bd-corpo">
       <nav class="bd-nav" aria-label="Áreas da build">
         <div class="bd-abas" role="tablist" aria-label="Áreas">

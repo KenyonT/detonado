@@ -1273,3 +1273,8 @@ html.chegou-revista body { animation: rev-chega .45s ease-out both; }
 .aviso-forno p { margin: 0; font-size: 14px; line-height: 1.45; color: #f6efe2; }
 @media (max-width: 640px) { .aviso-forno { flex-direction: column; align-items: flex-start; } }
 @media print { .aviso-forno .selo-forno { box-shadow: none; } }
+/* capa em tela bem estreita: chamada e selo menores para o selo não cobrir os números da capa */
+@media (max-width: 340px) {
+  .capa-principal .capa-chamada { font-size: 10.5px; }
+  .capa-principal .selo-forno { font-size: 2.2cqw; margin-bottom: 1.5cqw; }
+}

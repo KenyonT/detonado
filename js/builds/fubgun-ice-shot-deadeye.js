@@ -90,7 +90,7 @@
   const B = {
     slug: 'fubgun-ice-shot-deadeye',
     edicao: 1,
-    jogo: 'Path of Exile 2',
+    jogo: 'Path of Exile 2', jogoCurto: 'PoE 2',
     versao: '1.0',
     titulo: 'Ice Shot Deadeye',
     autor: 'Fubgun',

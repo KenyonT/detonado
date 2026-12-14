@@ -17,7 +17,7 @@ detonado/
 ├── <slug>.html             # página de compartilhamento de cada edição (gerada; manda para o guia)
 ├── fitas.html              # fitas de vídeo: coleções com vídeo (fitas.html?fita=<id>)
 ├── secoes.html             # Seções: Dicas & Macetes, Cartas dos leitores, Detonador do mês
-├── builds.html             # Builds: campanha, endgame, recompensas e crafting de cada build (builds.html?build=<slug>)
+├── builds.html             # Builds: sem ?build é a banca (cada build é uma revista, capa de js/capa.js); builds.html?build=<slug> abre a build
 ├── css/revista.css         # todo o visual
 ├── js/
 │   ├── comum.js            # progresso no localStorage, cabeçalho, rodapé, D20, avisos
