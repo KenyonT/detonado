@@ -1253,7 +1253,7 @@ html.chegou-revista body { animation: rev-chega .45s ease-out both; }
 }
 @media (max-width: 420px) { .topo nav a.nav-secoes { display: none; } }
 
-/* ---------- selo de edição recente: carimbo "Saiu do forno · pode conter erros" ---------- */
+/* ---------- selo de edição recente: carimbo "Acesso antecipado · pode conter erros" ---------- */
 .selo-forno { display: inline-grid; justify-items: center; gap: .15em; padding: .45em .8em .5em; color: #ff3b1f; background: rgba(255,250,240,.92);
   border: .22em double #ff3b1f; border-radius: .35em; transform: rotate(-7deg); font-family: var(--fonte-mono); text-transform: uppercase; line-height: 1;
   box-shadow: .25em .3em 0 rgba(0,0,0,.35); pointer-events: none; }

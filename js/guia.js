@@ -79,7 +79,7 @@
           <span class="kicker">Edição nº ${String(J.edicao).padStart(2, '0')} · ${J.tipo === 'platina' ? 'Guia de platina' : 'Guia de 100%'}</span>
           <h1>${esc(J.titulo)}</h1>
           <p class="linha-fina">${esc(J.chamada)}</p>
-          ${J.recente ? `<div class="aviso-forno"><div class="selo-forno" aria-hidden="true"><b>Saiu do forno</b><small>pode conter erros</small></div><p>${esc(J.recente)}</p></div>` : ''}
+          ${J.recente ? `<div class="aviso-forno"><div class="selo-forno" aria-hidden="true"><b>Acesso antecipado</b><small>pode conter erros</small></div><p>${esc(J.recente)}</p></div>` : ''}
         </div>
         <aside class="ficha" aria-label="Ficha técnica">
           <h2>Ficha técnica</h2>
