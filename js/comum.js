@@ -136,22 +136,23 @@
       </g>
     </svg>`;
   // ---------- arte: olho de Deadeye, para builds de gelo de arqueiro (Ice Shot Deadeye) ----------
+  // No desenho do símbolo da ascendência: olho amendoado, íris em anel duplo e um retículo de mira que atravessa tudo.
+  // No centro da mira, no lugar do ponto, um floco de gelo.
   // A margem à direita do viewBox evita que a capa (que deixa a arte vazar pela borda) corte o canto do olho.
-  // Olho amendoado de pálpebra afiada, sem cílios nem sobrancelha; no centro da pupila, um floco de gelo.
   const olho = (cor = '#7fd6ff', tinta = '#141210') => {
-    const braco = '<path d="M100,104 V84 M100,93 L93,87 M100,93 L107,87"/>';
-    const floco = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 104)">${braco}</g>`).join('');
-    const raios = Array.from({ length: 16 }, (_, i) => `<line x1="100" y1="66" x2="100" y2="76" transform="rotate(${i * 22.5} 100 104)"/>`).join('');
+    const braco = '<path d="M100,100 V84 M100,91 L94,86 M100,91 L106,86"/>';
+    const floco = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 100)">${braco}</g>`).join('');
+    const cruz = 'M100,0 V78 M100,122 V200 M22,100 H78 M122,100 H178';
     return `
     <svg viewBox="-4 0 240 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <path d="M8,104 Q100,22 192,98 L200,82 Q104,12 8,104 Z" fill="${tinta}"/>
-      <path d="M8,104 Q100,22 192,98 Q100,186 8,104 Z" fill="#fff" stroke="${tinta}" stroke-width="6" stroke-linejoin="round"/>
-      <circle cx="100" cy="104" r="40" fill="${cor}" stroke="${tinta}" stroke-width="5"/>
-      <g stroke="${tinta}" stroke-width="2" stroke-opacity=".45">${raios}</g>
-      <circle cx="100" cy="104" r="25" fill="${tinta}"/>
+      <path d="M4,100 Q100,8 196,100 Q100,192 4,100 Z" fill="#eefaff" stroke="${tinta}" stroke-width="7" stroke-linejoin="round"/>
+      <circle cx="100" cy="100" r="44" fill="${cor}" stroke="${tinta}" stroke-width="7"/>
+      <path d="M118,62 A40,40 0 0 1 118,138" fill="none" stroke="${tinta}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M78,68 A36,36 0 0 0 80,134" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-opacity=".8"/>
+      <path d="${cruz}" stroke="${tinta}" stroke-width="9" stroke-linecap="round"/>
+      <path d="${cruz}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="22" fill="${tinta}" stroke="#fff" stroke-width="3"/>
       <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${floco}</g>
-      <ellipse cx="82" cy="86" rx="7" ry="4.5" fill="#fff" transform="rotate(-35 82 86)"/>
-      <path d="M8,104 Q100,22 192,98" fill="none" stroke="${tinta}" stroke-width="9" stroke-linecap="round"/>
     </svg>`;
   };
   const ARTES = { triforce, gema, olho };
