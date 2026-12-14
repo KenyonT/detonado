@@ -99,6 +99,7 @@
     arte: 'armadilha', // capa: armadilha com um floco de gelo no centro
     // mapa interativo: variantes 0–4 = etapas s1–s5, 5 = Cluster Traps
     arvore: 'arvores/fubgun-shadow-infiltrator.html',
+    arvoreAsc: 'Shadow2', // no mapa, as 27 ascendências ficam no centro; esta é a do Infiltrator
     links: { endgame: ENDGAME, leveling: LEVELING },
     filtro: ['Abrir filtro de leveling do Fubgun', 'https://www.pathofexile.com/item-filter/LNrnWKcB'],
 

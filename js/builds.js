@@ -383,7 +383,7 @@
         <div><h4>${esc(OPC_ARV[est.arv])}${est.arvAsc ? ' · ascendência' : ''}</h4>
         <p>Para importar no planner, use o <b>Download Build File</b> da página original.</p></div>
         <a class="bd-btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir árvore no Mobalytics ↗</a>
-        <iframe class="bd-arvore-mapa" src="${esc(B.arvore)}?embed=1&amp;visao=build&amp;variante=${est.arv}${est.arvAsc ? '&amp;aba=ascendencia' : ''}" title="Árvore interativa: ${esc(OPC_ARV[est.arv])}"></iframe>
+        <iframe class="bd-arvore-mapa" src="${esc(B.arvore)}?embed=1&amp;visao=build&amp;variante=${est.arv}${est.arvAsc ? `&amp;aba=ascendencia${B.arvoreAsc ? `&amp;asc=${esc(B.arvoreAsc)}` : ''}` : ''}" title="Árvore interativa: ${esc(OPC_ARV[est.arv])}"></iframe>
       </div>
       ${B.ascensao ? `<section class="bd-bloco" aria-labelledby="bd-asc-t">
         <h3 id="bd-asc-t">Ascendência · ${esc(B.ascendencia)}</h3>
