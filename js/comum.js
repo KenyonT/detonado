@@ -135,7 +135,32 @@
         <polyline points="80,74 100,190 120,74" fill="none"/>
       </g>
     </svg>`;
-  const ARTES = { triforce, gema };
+  // ---------- arte: mira de luneta com floco de neve, para builds de gelo de arqueiro (Ice Shot Deadeye) ----------
+  // O anel é a luneta, as hastes são o retículo e o floco fica no centro, com o ponto vermelho da marca.
+  const mira = (cor = '#7fd6ff', tinta = '#141210') => {
+    const braco = '<path d="M100,100 V58 M100,82 L86,70 M100,82 L114,70 M100,68 L91,60 M100,68 L109,60"/>';
+    const floco = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 100)">${braco}</g>`).join('');
+    return `
+    <svg viewBox="0 0 200 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="${tinta}" stroke-width="5">
+        <circle cx="100" cy="100" r="86" fill="${cor}"/>
+        <circle cx="100" cy="100" r="68" fill="#eefaff"/>
+      </g>
+      <g stroke="${tinta}" stroke-width="4" stroke-linecap="round">
+        ${[45, 135, 225, 315].map(a => `<line x1="100" y1="16" x2="100" y2="30" transform="rotate(${a} 100 100)"/>`).join('')}
+      </g>
+      <g stroke="${tinta}" stroke-width="8" stroke-linecap="square">
+        <line x1="100" y1="2" x2="100" y2="44"/><line x1="100" y1="156" x2="100" y2="198"/>
+        <line x1="2" y1="100" x2="44" y2="100"/><line x1="156" y1="100" x2="198" y2="100"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="${tinta}" stroke-width="11">${floco}</g>
+        <g stroke="#fff" stroke-width="5">${floco}</g>
+      </g>
+      <circle cx="100" cy="100" r="8" fill="#e0262e" stroke="${tinta}" stroke-width="4"/>
+    </svg>`;
+  };
+  const ARTES = { triforce, gema, mira };
   const arte = (j, cor) => (ARTES[j.arte] || d20)(cor);
   // Como chamar o que se conta: troféus num guia de platina, itens num guia de 100%.
   const unidade = j => (j.tipo === '100' ? 'itens' : 'troféus');
@@ -209,5 +234,5 @@
   if (document.readyState === 'complete') setTimeout(conferirVersao, 0);
   else addEventListener('load', () => setTimeout(conferirVersao, 0));
 
-  window.Detonado = { progresso, esc, d20, triforce, gema, arte, unidade, itens100, aviso, cabecalho, rodape };
+  window.Detonado = { progresso, esc, d20, triforce, gema, mira, arte, unidade, itens100, aviso, cabecalho, rodape };
 })();

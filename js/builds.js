@@ -43,7 +43,7 @@
     window.DETONADO_CAPA = {
       itens: BUILDS.map(b => ({
         edicao: b.edicao, titulo: b.titulo, tituloCurto: b.titulo, cores: b.cores, chamada: b.chamada, recente: b.recente,
-        href: linkBuild(b), plataforma: `${b.jogoCurto || b.jogo} ${b.versao}`, arte: window.Detonado.arte({ arte: 'gema' }, b.cores.b),
+        href: linkBuild(b), plataforma: `${b.jogoCurto || b.jogo} ${b.versao}`, arte: window.Detonado.arte({ arte: b.arte || 'gema' }, b.cores.b),
         capaLinhas: [[b.etapas.length, 'etapas de campanha'], [b.variantes.length, 'variantes de endgame'], [b.crafting.length, 'receitas de crafting']],
         faixa: `Build · ${b.classe} ${b.ascendencia}`,
         selo: 'Build<br>nível 1<br>ao fim',
