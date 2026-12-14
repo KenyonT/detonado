@@ -118,7 +118,7 @@
           : `<p>A redação não desenhou a árvore nem preencheu os itens do planner: não deu para conferir os dados exatos ${variante ? `da variante <b>${esc(variante)}</b>` : 'de cada etapa'}. Abra no Mobalytics${variante ? `, escolha <b>${esc(variante)}</b>` : ', escolha a etapa'} e use o botão <b>Download Build File</b> da página original: ele exporta a variante selecionada.</p>`}
       </div>
       <a class="bd-btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir árvore no Mobalytics ↗</a>
-      ${B.arvore ? `<iframe class="bd-arvore-mapa" src="${esc(B.arvore)}?embed=1&amp;visao=build&amp;variante=${n}" title="Árvore interativa: ${esc(variante || titulo)}" loading="lazy"></iframe>` : ''}
+      ${B.arvore ? `<iframe class="bd-arvore-mapa" src="${esc(B.arvore)}${B.arvore.includes("?") ? "&amp;" : "?"}embed=1&amp;visao=build&amp;variante=${n}" title="Árvore interativa: ${esc(variante || titulo)}" loading="lazy"></iframe>` : ''}
     </div>`;
   // o iframe é da mesma origem: a altura acompanha o conteúdo, sem barra de rolagem dupla
   raiz.addEventListener('load', ev => {
@@ -398,7 +398,7 @@
         <div><h4>${esc(OPC_ARV[est.arv])}${est.arvAsc ? ' · ascendência' : ''}</h4>
         <p>Para importar no planner, use o <b>Download Build File</b> da página original.</p></div>
         <a class="bd-btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir árvore no Mobalytics ↗</a>
-        <iframe class="bd-arvore-mapa" src="${esc(B.arvore)}?embed=1&amp;visao=build&amp;variante=${est.arv}${est.arvAsc ? `&amp;aba=ascendencia${B.arvoreAsc ? `&amp;asc=${esc(B.arvoreAsc)}` : ''}` : ''}" title="Árvore interativa: ${esc(OPC_ARV[est.arv])}"></iframe>
+        <iframe class="bd-arvore-mapa" src="${esc(B.arvore)}${B.arvore.includes("?") ? "&amp;" : "?"}embed=1&amp;visao=build&amp;variante=${est.arv}${est.arvAsc ? `&amp;aba=ascendencia${B.arvoreAsc ? `&amp;asc=${esc(B.arvoreAsc)}` : ''}` : ''}" title="Árvore interativa: ${esc(OPC_ARV[est.arv])}"></iframe>
       </div>
       ${B.ascensao ? `<section class="bd-bloco" aria-labelledby="bd-asc-t">
         <h3 id="bd-asc-t">Ascendência · ${esc(B.ascendencia)}</h3>

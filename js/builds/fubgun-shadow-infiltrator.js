@@ -98,7 +98,7 @@
     recente: 'A build é do 1.0, que saiu em 11/12/2026, e os guias originais ainda estão sendo atualizados. Pode haver erro na adaptação ou no guia. A árvore interativa usa as alocações do guia sobre a árvore oficial da GGG; confira no Mobalytics antes de gastar orbes.',
     arte: 'armadilha', // capa: armadilha com um floco de gelo no centro
     // mapa interativo: variantes 0–4 = etapas s1–s5, 5 = Cluster Traps
-    arvore: 'arvores/fubgun-shadow-infiltrator.html',
+    arvore: 'arvores/fubgun-shadow-infiltrator.html?v=3',
     arvoreAsc: 'Shadow2', // no mapa, as 27 ascendências ficam no centro; esta é a do Infiltrator
     links: { endgame: ENDGAME, leveling: LEVELING },
     filtro: ['Abrir filtro de leveling do Fubgun', 'https://www.pathofexile.com/item-filter/LNrnWKcB'],
