@@ -17,6 +17,7 @@ detonado/
 ├── <slug>.html             # página de compartilhamento de cada edição (gerada; manda para o guia)
 ├── fitas.html              # fitas de vídeo: coleções com vídeo (fitas.html?fita=<id>)
 ├── secoes.html             # Seções: Dicas & Macetes, Cartas dos leitores, Detonador do mês
+├── builds.html             # Builds: campanha, endgame, recompensas e crafting de cada build (builds.html?build=<slug>)
 ├── css/revista.css         # todo o visual
 ├── js/
 │   ├── comum.js            # progresso no localStorage, cabeçalho, rodapé, D20, avisos
@@ -63,6 +64,15 @@ Os scripts e o CSS são carregados com `?v=` no endereço. Ao mudar um arquivo, 
 7. Gere a prévia de link da edição (veja "Prévia de link" abaixo).
 8. Opcional: builds do grupo num arquivo à parte (`<slug>-builds.js`, carregado só em `guia.html`, depois do guia). Ele preenche `builds` e `buildsIntro`, e a página ganha a parte "Builds do grupo", com uma aba por personagem. Os IDs `b-<personagem>-<nível>` e `b-<personagem>-i<n>` também são progresso salvo.
 9. Jogo sem troféus (guia de 100%): use `tipo: '100'` e siga `zelda-ocarina-of-time.js`. Em vez de troféus, o arquivo traz `objetivos` (grupos com `itens: [id, texto, capítulo]`), `cuidados` (o lugar dos perdíveis) e um `cap` em cada capítulo do roteiro. Os itens aparecem no checklist de 100% e também dentro do capítulo do roteiro indicado, com o mesmo check. Grupos com `extra: true` aparecem no guia, mas ficam fora da porcentagem. `antes` e `fontesNota` trocam os textos de abertura do roteiro e das fontes, e `arte: 'triforce'` troca o D20 da capa.
+
+## Adicionar uma build
+
+1. Crie `js/builds/<slug>.js` seguindo `fubgun-ice-shot-deadeye.js` e carregue em `builds.html`, antes de `builds.js`.
+2. As configurações de gemas ficam em `CONFIGS`, uma vez só; as etapas apontam para elas por `config`. No endgame, a primeira variante tem a lista completa e as outras são derivadas por mudanças (`MUDA`), mas a página sempre mostra a lista inteira.
+3. `marcos` alimentam o "O que fazer agora" de cada etapa (tipo `gema`, `arma`, `frasco` ou `fim`).
+4. Os IDs de `recompensas` e `entradaMapas` são a chave dos checks salvos no navegador. Não mude um ID publicado.
+5. Árvore e itens exatos só entram se der para conferir os dados daquela variante; senão, fica o botão para abrir no site original.
+6. Build de versão recente ganha `recente` (texto do aviso) e o selo "Acesso antecipado · pode conter erros".
 
 ## Prévia de link
 
