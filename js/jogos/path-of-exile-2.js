@@ -251,6 +251,8 @@
     tituloCurto: 'PoE2',
     tipo: 'platina',
     arte: 'gema',
+    // Edição recente: ganha o selo "Saiu do forno · pode conter erros" na capa e no guia.
+    recente: 'O 1.0 saiu em 11/12/2026 e esta edição foi fechada três dias depois. As fontes ainda estão se acertando e o jogo recebe correções quase todo dia, então pode haver erro. Achou um? Mande uma carta pela página Seções.',
     plataforma: 'PS5',
     estudio: 'Grinding Gear Games',
     ano: 2026,

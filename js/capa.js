@@ -29,6 +29,7 @@
       ${(d.capaLinhas || []).length ? `<ul class="capa-linhas">${d.capaLinhas.map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
       <div class="selo">${d.tipo === 'platina' ? 'Platina<br>passo a<br>passo' : '100%<br>completo'}</div>
       <div class="capa-pe">
+        ${d.recente ? '<div class="selo-forno" aria-label="Edição recente: pode conter erros"><b>Saiu do forno</b><small>pode conter erros</small></div>' : ''}
         <h1 class="capa-titulo">${esc(d.titulo)}</h1>
         <p class="capa-chamada">${esc(d.chamada)}</p>
       </div>
