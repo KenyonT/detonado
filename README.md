@@ -18,6 +18,7 @@ detonado/
 ├── fitas.html              # fitas de vídeo: coleções com vídeo (fitas.html?fita=<id>)
 ├── secoes.html             # Seções: Dicas & Macetes, Cartas dos leitores, Detonador do mês
 ├── builds.html             # Builds: sem ?build é a banca (cada build é uma revista, capa de js/capa.js); builds.html?build=<slug> abre a build
+├── arvores/                # mapas interativos da árvore de passivas de cada build (abertos dentro de builds.html com ?embed=1)
 ├── css/revista.css         # todo o visual
 ├── js/
 │   ├── comum.js            # progresso no localStorage, cabeçalho, rodapé, D20, avisos

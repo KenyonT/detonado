@@ -98,14 +98,28 @@
       <thead><tr>${cab.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
       <tbody>${linhas.map(l => `<tr>${l.map((c, i) => i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div>`;
-  const caixaArvore = (titulo, url, variante) => `
-    <div class="bd-arvore">
+  // Árvore: se a build tem o mapa interativo (arvores/<slug>.html), ele entra embutido, já na variante certa.
+  // Ordem das variantes do mapa: as etapas da campanha e depois as variantes de endgame.
+  const caixaArvore = (titulo, url, variante, n) => `
+    <div class="bd-arvore${B.arvore ? ' tem-mapa' : ''}">
       <div>
         <h4>${esc(titulo)}</h4>
-        <p>A redação não desenhou a árvore nem preencheu os itens do planner: não deu para conferir os dados exatos ${variante ? `da variante <b>${esc(variante)}</b>` : 'de cada etapa'}. Abra no Mobalytics${variante ? `, escolha <b>${esc(variante)}</b>` : ', escolha a etapa'} e use o botão <b>Download Build File</b> da página original: ele exporta a variante selecionada.</p>
+        ${B.arvore
+          ? `<p>Mapa interativo com as alocações de Fubgun sobre a árvore oficial da GGG. Arraste, use o zoom e toque num nó para ver o que ele faz; a numeração segue a ordem sugerida e o seletor de pontos separa o Set 1 do Set 2. Para importar no planner, use o <b>Download Build File</b> da página original${variante ? `, com <b>${esc(variante)}</b> escolhida` : ''}.</p>`
+          : `<p>A redação não desenhou a árvore nem preencheu os itens do planner: não deu para conferir os dados exatos ${variante ? `da variante <b>${esc(variante)}</b>` : 'de cada etapa'}. Abra no Mobalytics${variante ? `, escolha <b>${esc(variante)}</b>` : ', escolha a etapa'} e use o botão <b>Download Build File</b> da página original: ele exporta a variante selecionada.</p>`}
       </div>
       <a class="bd-btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir árvore no Mobalytics ↗</a>
+      ${B.arvore ? `<iframe class="bd-arvore-mapa" src="${esc(B.arvore)}?embed=1&amp;variante=${n}" title="Árvore interativa: ${esc(variante || titulo)}" loading="lazy"></iframe>` : ''}
     </div>`;
+  // o iframe é da mesma origem: a altura acompanha o conteúdo, sem barra de rolagem dupla
+  raiz.addEventListener('load', ev => {
+    const f = ev.target;
+    if (!f.classList || !f.classList.contains('bd-arvore-mapa')) return;
+    try {
+      const doc = f.contentDocument, ajustar = () => { f.style.height = doc.documentElement.scrollHeight + 'px'; };
+      ajustar(); new ResizeObserver(ajustar).observe(doc.body);
+    } catch (e) { /* outra origem: fica a altura do CSS */ }
+  }, true);
   const checklistMapas = () => `
     <div class="bd-check-bloco">
       <h4>Checklist de entrada nos mapas</h4>
@@ -265,7 +279,7 @@
         <p>${esc(B.investirArco)}</p>
       </section>
 
-      ${caixaArvore('Árvore da campanha', B.links.leveling, null)}`;
+      ${caixaArvore(`Árvore da campanha: ${e.titulo}`, B.links.leveling, null, B.etapas.indexOf(e))}`;
   }
 
   // ---------- Endgame ----------
@@ -293,7 +307,7 @@
         <span class="kicker">Variante</span>
         <h3 class="bd-etapa-t" id="bd-var-t">${esc(v.nome)}</h3>
         <p><b>Quando:</b> ${esc(v.quando)} <b>O que muda:</b> ${esc(v.muda)}</p>
-        ${caixaArvore('Árvore e itens desta variante', B.links.endgame, v.nome)}
+        ${caixaArvore('Árvore e itens desta variante', B.links.endgame, v.nome, B.etapas.length + B.variantes.indexOf(v))}
         ${muda.length ? `
           <div class="bd-mudancas">
             <h4>Mudanças em relação à ${esc(base.nome)}</h4>

@@ -99,6 +99,8 @@
     chamada: 'Congela, marca e dispara: o Snipe na janela perfeita depois do Barrage. Da praia ao endgame, etapa por etapa.',
     cores: { a: '#0f3b57', b: '#7fd6ff', c: '#0a1620' },
     recente: 'A build é do 1.0, que saiu em 11/12/2026, e o guia original ainda está sendo atualizado. Pode haver erro na adaptação ou no guia. A árvore e os itens exatos ficam no Mobalytics.',
+    // mapa interativo da árvore (enviado pelo leitor): variantes 0–5 = etapas e1–e6, 6–8 = early, midgame, hybrid
+    arvore: 'arvores/fubgun-ice-shot-deadeye.html',
     links: { endgame: ENDGAME, leveling: LEVELING },
 
     buscas: [
