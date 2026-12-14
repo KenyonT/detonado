@@ -250,6 +250,7 @@
         <span class="kicker">${esc(e.sub)}</span>
         <h3 class="bd-etapa-t" id="bd-etapa-t" tabindex="-1">${esc(e.titulo)}</h3>
         ${e.destaque ? `<p class="bd-destaque">${esc(e.destaque)}</p>` : ''}
+        ${e.atalho ? `<p><button type="button" class="bd-limpar bd-atalho" data-etapa="${esc(e.atalho[1])}">${esc(e.atalho[0])} →</button></p>` : ''}
         <ol class="bd-passos">${e.passos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
         ${B.rota && B.rota.etapa === e.id ? blocoRota() : ''}
 

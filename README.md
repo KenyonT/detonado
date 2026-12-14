@@ -73,7 +73,7 @@ Os scripts e o CSS são carregados com `?v=` no endereço. Ao mudar um arquivo, 
 3. `marcos` alimentam o "O que fazer agora" de cada etapa (tipo `gema`, `arma`, `frasco` ou `fim`).
 4. Os IDs de `recompensas` e `entradaMapas` são a chave dos checks salvos no navegador. Não mude um ID publicado.
 5. Árvore: com `arvore: 'arvores/<slug>.html'` (mapa interativo, variantes na ordem etapas da campanha → variantes de endgame), cada etapa ganha o mapa embutido e a build ganha a aba Árvore. `ascensao` (ordem dos notáveis) aparece nessa aba. Sem o mapa, fica só o botão para abrir no site original.
-6. Partes opcionais: `moedas`, `mana`/`manaCondicional`, `diagnostico`, `filtro` (link do filtro de itens), `tituloEntrada`/`tituloInvestir`, `notaRecompensas`/`avisoRecompensas`. Sem `crafting`, a aba Crafting não aparece. `arte` escolhe o desenho da capa na banca (`gema`, `olho`, `armadilha`).
+6. Partes opcionais: `moedas`, `mana`/`manaCondicional`, `diagnostico`, `filtro` (link do filtro de itens), `tituloEntrada`/`tituloInvestir`, `notaRecompensas`/`avisoRecompensas`, `rota` (checklist por área numa etapa), `atlas` (entrada nos mapas, na última etapa e no Endgame), `atalho` numa etapa (botão para outra etapa). Recompensa com escolha leva um 7º campo `{ opcoes: [...], dica? }`: começa sem seleção e fica salva. Em `arvore` pode ir `?v=N` para furar o cache quando o mapa mudar. Sem `crafting`, a aba Crafting não aparece. `arte` escolhe o desenho da capa na banca (`gema`, `olho`, `armadilha`).
 7. Build de versão recente ganha `recente` (texto do aviso) e o selo "Acesso antecipado · pode conter erros".
 
 ## Prévia de link
