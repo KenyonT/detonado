@@ -135,32 +135,28 @@
         <polyline points="80,74 100,190 120,74" fill="none"/>
       </g>
     </svg>`;
-  // ---------- arte: mira de luneta com floco de neve, para builds de gelo de arqueiro (Ice Shot Deadeye) ----------
-  // O anel é a luneta, as hastes são o retículo e o floco fica no centro, com o ponto vermelho da marca.
-  const mira = (cor = '#7fd6ff', tinta = '#141210') => {
-    const braco = '<path d="M100,100 V58 M100,82 L86,70 M100,82 L114,70 M100,68 L91,60 M100,68 L109,60"/>';
-    const floco = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 100)">${braco}</g>`).join('');
+  // ---------- arte: olho de Deadeye, para builds de gelo de arqueiro (Ice Shot Deadeye) ----------
+  // A margem à direita do viewBox evita que a capa (que deixa a arte vazar pela borda) corte o canto do olho.
+  // Olho amendoado de pálpebra afiada e sobrancelha franzida de quem mira; no centro da pupila, um floco de gelo.
+  const olho = (cor = '#7fd6ff', tinta = '#141210') => {
+    const braco = '<path d="M100,104 V84 M100,93 L93,87 M100,93 L107,87"/>';
+    const floco = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 104)">${braco}</g>`).join('');
+    const raios = Array.from({ length: 16 }, (_, i) => `<line x1="100" y1="66" x2="100" y2="76" transform="rotate(${i * 22.5} 100 104)"/>`).join('');
     return `
-    <svg viewBox="0 0 200 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <g stroke="${tinta}" stroke-width="5">
-        <circle cx="100" cy="100" r="86" fill="${cor}"/>
-        <circle cx="100" cy="100" r="68" fill="#eefaff"/>
-      </g>
-      <g stroke="${tinta}" stroke-width="4" stroke-linecap="round">
-        ${[45, 135, 225, 315].map(a => `<line x1="100" y1="16" x2="100" y2="30" transform="rotate(${a} 100 100)"/>`).join('')}
-      </g>
-      <g stroke="${tinta}" stroke-width="8" stroke-linecap="square">
-        <line x1="100" y1="2" x2="100" y2="44"/><line x1="100" y1="156" x2="100" y2="198"/>
-        <line x1="2" y1="100" x2="44" y2="100"/><line x1="156" y1="100" x2="198" y2="100"/>
-      </g>
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <g stroke="${tinta}" stroke-width="11">${floco}</g>
-        <g stroke="#fff" stroke-width="5">${floco}</g>
-      </g>
-      <circle cx="100" cy="100" r="8" fill="#e0262e" stroke="${tinta}" stroke-width="4"/>
+    <svg viewBox="-4 0 240 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14,52 L104,30 L186,50 L176,60 L104,44 L22,62 Z" fill="${tinta}"/>
+      <path d="M8,104 Q100,22 192,98 L200,82 Q104,12 8,104 Z" fill="${tinta}"/>
+      <path d="M8,104 Q100,22 192,98 Q100,186 8,104 Z" fill="#fff" stroke="${tinta}" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="100" cy="104" r="40" fill="${cor}" stroke="${tinta}" stroke-width="5"/>
+      <g stroke="${tinta}" stroke-width="2" stroke-opacity=".45">${raios}</g>
+      <circle cx="100" cy="104" r="25" fill="${tinta}"/>
+      <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${floco}</g>
+      <ellipse cx="82" cy="86" rx="7" ry="4.5" fill="#fff" transform="rotate(-35 82 86)"/>
+      <path d="M8,104 Q100,22 192,98" fill="none" stroke="${tinta}" stroke-width="9" stroke-linecap="round"/>
+      <path d="M40,138 L32,150 M70,152 L66,166 M130,152 L134,166 M160,138 L168,150" stroke="${tinta}" stroke-width="5" stroke-linecap="round"/>
     </svg>`;
   };
-  const ARTES = { triforce, gema, mira };
+  const ARTES = { triforce, gema, olho };
   const arte = (j, cor) => (ARTES[j.arte] || d20)(cor);
   // Como chamar o que se conta: troféus num guia de platina, itens num guia de 100%.
   const unidade = j => (j.tipo === '100' ? 'itens' : 'troféus');
@@ -234,5 +230,5 @@
   if (document.readyState === 'complete') setTimeout(conferirVersao, 0);
   else addEventListener('load', () => setTimeout(conferirVersao, 0));
 
-  window.Detonado = { progresso, esc, d20, triforce, gema, mira, arte, unidade, itens100, aviso, cabecalho, rodape };
+  window.Detonado = { progresso, esc, d20, triforce, gema, olho, arte, unidade, itens100, aviso, cabecalho, rodape };
 })();
