@@ -76,7 +76,7 @@
   // ---------- estado salvo ----------
   const CHAVE = 'detonado-build-' + B.slug;
   const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { return {}; } };
-  const est = Object.assign({ area: 'campanha', nivel: 1, etapa: null, variante: 'early', rec: {}, mapa: {}, arv: null, arvAsc: false }, ler());
+  const est = Object.assign({ area: 'campanha', nivel: 1, etapa: null, variante: 'early', rec: {}, mapa: {}, arv: null, arvAsc: false, rota: {}, atlas: {}, esc: {} }, ler());
   if (!AREAS.some(a => a[0] === est.area)) est.area = 'campanha';
   const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch (e) { /* sem espaço: segue sem salvar */ } };
   const hashArea = location.hash.slice(1);
@@ -137,6 +137,19 @@
       </ul>
       <p class="bd-nota">A mesma lista aparece na Campanha (${esc(B.etapas[B.etapas.length - 1].titulo)}) e no Endgame (${esc(B.variantes[0].nome)}): marcar num lugar marca no outro.</p>
     </div>`;
+
+  // Rota por área (tarefas com gatilho de área, não de nível) e entrada nos mapas (fim da campanha): checklists salvas.
+  const checklist = (titulo, chave, itens, nota, fonte) => `
+    <div class="bd-check-bloco">
+      <h4>${esc(titulo)}</h4>
+      <ol class="bd-check bd-rota">${itens.map(it => {
+        const [id, a, b] = it;
+        return `<li><label><input type="checkbox" data-lista="${chave}" data-item="${esc(id)}"${est[chave][id] ? ' checked' : ''}><span>${b ? `<b>${esc(a)}</b><em>${esc(b)}</em>` : esc(a)}</span></label></li>`;
+      }).join('')}</ol>
+      ${nota ? `<p class="bd-nota">${esc(nota)}${fonte ? ` <a href="${esc(fonte[1])}" target="_blank" rel="noopener">${esc(fonte[0])} ↗</a>` : ''}</p>` : ''}
+    </div>`;
+  const blocoRota = () => (B.rota ? checklist(B.rota.titulo, 'rota', B.rota.itens, B.rota.nota) : '');
+  const blocoAtlas = () => (B.atlas ? checklist(B.atlas.titulo, 'atlas', B.atlas.itens, B.atlas.nota, B.atlas.fonte) : '');
 
   // Totais das recompensas: só o que a tabela lista, sem somar resistências nem defesas automaticamente.
   function totais() {
@@ -238,6 +251,7 @@
         <h3 class="bd-etapa-t" id="bd-etapa-t" tabindex="-1">${esc(e.titulo)}</h3>
         ${e.destaque ? `<p class="bd-destaque">${esc(e.destaque)}</p>` : ''}
         <ol class="bd-passos">${e.passos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+        ${B.rota && B.rota.etapa === e.id ? blocoRota() : ''}
 
         <h4 class="bd-sub-t">Rotações</h4>
         <div class="bd-rots">
@@ -251,6 +265,7 @@
         ${listaGemas(gemas)}
 
         ${e.mapas ? `
+          ${blocoAtlas()}
           ${checklistMapas()}
           ${resumoRec()}
           <button type="button" class="bd-btn bd-continuar" data-ir-endgame="${esc(B.variantes[0].id)}">Continuar para Endgame — ${esc(B.variantes[0].nome)} →</button>` : ''}
@@ -327,7 +342,7 @@
         ${(v.notas || []).length ? `<ul class="bd-notas">${v.notas.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
         <h4 class="bd-sub-t">Gemas · ${esc(v.nome)} <small>(lista completa)</small></h4>
         ${listaGemas(gemas)}
-        ${v.mapas ? checklistMapas() : ''}
+        ${v.mapas ? blocoAtlas() + checklistMapas() : ''}
       </article>
 
       <section class="bd-bloco" aria-labelledby="bd-rot-t">
@@ -416,8 +431,14 @@
       ${B.avisoRecompensas ? `<div class="bd-condicional"><span class="rotulo">Atenção</span><p>${esc(B.avisoRecompensas[0])} <a href="${esc(B.avisoRecompensas[2])}" target="_blank" rel="noopener">${esc(B.avisoRecompensas[1])} ↗</a></p></div>` : ''}
       ${grupos.map(g => `
         <h3 class="bd-sub-t">${esc(g.nome)}</h3>
-        <ul class="bd-check bd-rec">${g.itens.map(([id, , onde, rec]) => `
-          <li><label><input type="checkbox" data-rec="${esc(id)}"${est.rec[id] ? ' checked' : ''}><span><b>${esc(onde)}</b><em>${esc(rec)}</em></span></label></li>`).join('')}
+        <ul class="bd-check bd-rec">${g.itens.map(([id, , onde, rec, , , op]) => `
+          <li><label><input type="checkbox" data-rec="${esc(id)}"${est.rec[id] ? ' checked' : ''}><span><b>${esc(onde)}</b><em>${esc(rec)}</em></span></label>
+          ${op ? `<fieldset class="bd-escolha">
+            <legend>Sua escolha</legend>
+            ${op.opcoes.map((o, i) => `<label><input type="radio" name="esc-${esc(id)}" data-esc="${esc(id)}" value="${i}"${est.esc[id] === i ? ' checked' : ''}><span>${esc(o)}</span></label>`).join('')}
+            ${op.dica ? `<p class="bd-dica"><b>Indicação:</b> ${esc(op.dica)}</p>` : ''}
+            <button type="button" class="bd-limpar" data-limpar-esc="${esc(id)}"${est.esc[id] == null ? ' hidden' : ''}>Limpar escolha</button>
+          </fieldset>` : ''}</li>`).join('')}
         </ul>`).join('')}
       <p class="bd-nota">Esta lista é a mesma que aparece resumida na Campanha e no Endgame.</p>`;
   }
@@ -512,6 +533,12 @@
     if (t.dataset.irEndgame) { est.variante = t.dataset.irEndgame; mostrar('endgame', true); rolarAoTopo(); return; }
     if (t.dataset.arv) { est.arv = Number(t.dataset.arv); gravar(); desenharArvore(); subNav(); document.querySelector(`[data-arv="${t.dataset.arv}"]`).focus(); return; }
     if (t.dataset.arvAsc) { est.arvAsc = t.dataset.arvAsc === '1'; gravar(); desenharArvore(); document.querySelector(`[data-arv-asc="${t.dataset.arvAsc}"]`).focus(); return; }
+    if (t.dataset.limparEsc) {
+      const id = t.dataset.limparEsc;
+      delete est.esc[id]; gravar();
+      document.querySelectorAll(`[data-esc="${id}"]`).forEach(x => { x.checked = false; });
+      t.hidden = true; return;
+    }
     if (t.dataset.copiar) copiar(B.buscas[Number(t.dataset.copiar)][1]);
   });
   // setas do teclado entre as abas (padrão de tablist)
@@ -531,6 +558,18 @@
   raiz.addEventListener('change', e => {
     const t = e.target;
     if (t.id === 'bd-nivel-in') { irNivel(Number(t.value)); document.getElementById('bd-nivel-in').focus(); return; }
+    if (t.dataset.lista) {
+      const l = est[t.dataset.lista];
+      if (t.checked) l[t.dataset.item] = 1; else delete l[t.dataset.item];
+      gravar(); document.querySelectorAll(`[data-lista="${t.dataset.lista}"][data-item="${t.dataset.item}"]`).forEach(x => { x.checked = t.checked; }); return;
+    }
+    if (t.dataset.esc) {
+      // escolher uma opção conta como recompensa feita
+      est.esc[t.dataset.esc] = Number(t.value); est.rec[t.dataset.esc] = 1; gravar();
+      const cb = document.querySelector(`[data-rec="${t.dataset.esc}"]`); if (cb) cb.checked = true;
+      const lb = document.querySelector(`[data-limpar-esc="${t.dataset.esc}"]`); if (lb) lb.hidden = false;
+      atualizarTotais(); return;
+    }
     if (t.dataset.rec) { if (t.checked) est.rec[t.dataset.rec] = 1; else delete est.rec[t.dataset.rec]; gravar(); atualizarTotais(); return; }
     if (t.dataset.mapa) {
       if (t.checked) est.mapa[t.dataset.mapa] = 1; else delete est.mapa[t.dataset.mapa];
