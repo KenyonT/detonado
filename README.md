@@ -72,8 +72,9 @@ Os scripts e o CSS são carregados com `?v=` no endereço. Ao mudar um arquivo, 
 2. As configurações de gemas ficam em `CONFIGS`, uma vez só; as etapas apontam para elas por `config`. No endgame, a primeira variante tem a lista completa e as outras são derivadas por mudanças (`MUDA`), mas a página sempre mostra a lista inteira.
 3. `marcos` alimentam o "O que fazer agora" de cada etapa (tipo `gema`, `arma`, `frasco` ou `fim`).
 4. Os IDs de `recompensas` e `entradaMapas` são a chave dos checks salvos no navegador. Não mude um ID publicado.
-5. Árvore e itens exatos só entram se der para conferir os dados daquela variante; senão, fica o botão para abrir no site original.
-6. Build de versão recente ganha `recente` (texto do aviso) e o selo "Acesso antecipado · pode conter erros".
+5. Árvore: com `arvore: 'arvores/<slug>.html'` (mapa interativo, variantes na ordem etapas da campanha → variantes de endgame), cada etapa ganha o mapa embutido e a build ganha a aba Árvore. `ascensao` (ordem dos notáveis) aparece nessa aba. Sem o mapa, fica só o botão para abrir no site original.
+6. Partes opcionais: `moedas`, `mana`/`manaCondicional`, `diagnostico`, `filtro` (link do filtro de itens), `tituloEntrada`/`tituloInvestir`, `notaRecompensas`/`avisoRecompensas`. Sem `crafting`, a aba Crafting não aparece. `arte` escolhe o desenho da capa na banca (`gema`, `olho`, `armadilha`).
+7. Build de versão recente ganha `recente` (texto do aviso) e o selo "Acesso antecipado · pode conter erros".
 
 ## Prévia de link
 

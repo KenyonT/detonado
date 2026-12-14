@@ -155,7 +155,27 @@
       <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${floco}</g>
     </svg>`;
   };
-  const ARTES = { triforce, gema, olho };
+  // ---------- arte: armadilha de gelo, para builds de traps (Shadow Infiltrator) ----------
+  // Disco de armadilha com dentes de aço em volta, anel de rebites e um floco de gelo no miolo (Freezing Trap).
+  const armadilha = (cor = '#b8f0e0', tinta = '#141210') => {
+    const dente = '<polygon points="88,32 100,4 112,32"/>';
+    const dentes = Array.from({ length: 10 }, (_, i) => `<g transform="rotate(${i * 36} 100 100)">${dente}</g>`).join('');
+    const rebites = Array.from({ length: 10 }, (_, i) => `<circle cx="100" cy="42" r="4" transform="rotate(${18 + i * 36} 100 100)"/>`).join('');
+    const braco = '<path d="M100,100 V66 M100,84 L88,74 M100,84 L112,74 M100,72 L92,65 M100,72 L108,65"/>';
+    const floco = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 100)">${braco}</g>`).join('');
+    return `
+    <svg viewBox="-4 0 240 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#e4e8ea" stroke="${tinta}" stroke-width="5" stroke-linejoin="round">${dentes}</g>
+      <circle cx="100" cy="100" r="70" fill="${cor}" stroke="${tinta}" stroke-width="6"/>
+      <g fill="${tinta}">${rebites}</g>
+      <circle cx="100" cy="100" r="48" fill="${tinta}"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="#fff" stroke-width="5">${floco}</g>
+      </g>
+      <circle cx="100" cy="100" r="7" fill="${cor}" stroke="#fff" stroke-width="3"/>
+    </svg>`;
+  };
+  const ARTES = { triforce, gema, olho, armadilha };
   const arte = (j, cor) => (ARTES[j.arte] || d20)(cor);
   // Como chamar o que se conta: troféus num guia de platina, itens num guia de 100%.
   const unidade = j => (j.tipo === '100' ? 'itens' : 'troféus');
@@ -229,5 +249,5 @@
   if (document.readyState === 'complete') setTimeout(conferirVersao, 0);
   else addEventListener('load', () => setTimeout(conferirVersao, 0));
 
-  window.Detonado = { progresso, esc, d20, triforce, gema, olho, arte, unidade, itens100, aviso, cabecalho, rodape };
+  window.Detonado = { progresso, esc, d20, triforce, gema, olho, armadilha, arte, unidade, itens100, aviso, cabecalho, rodape };
 })();

@@ -44,7 +44,11 @@
       itens: BUILDS.map(b => ({
         edicao: b.edicao, titulo: b.titulo, tituloCurto: b.titulo, cores: b.cores, chamada: b.chamada, recente: b.recente,
         href: linkBuild(b), plataforma: `${b.jogoCurto || b.jogo} ${b.versao}`, arte: window.Detonado.arte({ arte: b.arte || 'gema' }, b.cores.b),
-        capaLinhas: [[b.etapas.length, 'etapas de campanha'], [b.variantes.length, 'variantes de endgame'], [b.crafting.length, 'receitas de crafting']],
+        capaLinhas: [
+          [b.etapas.length, 'etapas de campanha'],
+          [b.variantes.length, b.variantes.length === 1 ? 'setup de endgame' : 'variantes de endgame'],
+          (b.crafting || []).length ? [b.crafting.length, 'receitas de crafting'] : [b.recompensas.length, 'recompensas da campanha'],
+        ],
         faixa: `Build · ${b.classe} ${b.ascendencia}`,
         selo: 'Build<br>nível 1<br>ao fim',
         barras: `Build de ${b.autor}`,
@@ -55,20 +59,25 @@
           'O que fazer agora, no seu nível',
           'Gemas e suportes por prioridade',
           `Endgame: ${b.variantes.map(v => v.nome).join(', ')}`,
+          ...(b.arvore ? [b.ascensao ? `Árvore interativa e ascendência ${b.ascendencia}` : 'Árvore interativa de cada etapa'] : []),
           `Recompensas: ${b.recompensas.length} marcos da campanha`,
-          `Crafting: ${b.crafting.length} receitas`,
+          ...((b.crafting || []).length ? [`Crafting: ${b.crafting.length} receitas`] : []),
         ],
       })),
     };
     return;
   }
-  const AREAS = [['campanha', 'Campanha'], ['endgame', 'Endgame'], ['recompensas', 'Recompensas'], ['crafting', 'Crafting']];
+  // Áreas: Campanha, Endgame, Árvore (se a build tem o mapa interativo), Recompensas e Crafting (se tem receitas).
+  const AREAS = [['campanha', 'Campanha'], ['endgame', 'Endgame'], ...(B.arvore ? [['arvore', 'Árvore']] : []),
+    ['recompensas', 'Recompensas'], ...((B.crafting || []).length ? [['crafting', 'Crafting']] : [])];
+  const numArea = id => dois(AREAS.findIndex(a => a[0] === id) + 1);
   const TIPO = { gema: 'Gema', arma: 'Arma', frasco: 'Frasco', fim: 'Endgame' };
 
   // ---------- estado salvo ----------
   const CHAVE = 'detonado-build-' + B.slug;
   const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { return {}; } };
-  const est = Object.assign({ area: 'campanha', nivel: 1, etapa: null, variante: 'early', rec: {}, mapa: {} }, ler());
+  const est = Object.assign({ area: 'campanha', nivel: 1, etapa: null, variante: 'early', rec: {}, mapa: {}, arv: null, arvAsc: false }, ler());
+  if (!AREAS.some(a => a[0] === est.area)) est.area = 'campanha';
   const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch (e) { /* sem espaço: segue sem salvar */ } };
   const hashArea = location.hash.slice(1);
   if (AREAS.some(a => a[0] === hashArea)) est.area = hashArea;
@@ -109,7 +118,7 @@
           : `<p>A redação não desenhou a árvore nem preencheu os itens do planner: não deu para conferir os dados exatos ${variante ? `da variante <b>${esc(variante)}</b>` : 'de cada etapa'}. Abra no Mobalytics${variante ? `, escolha <b>${esc(variante)}</b>` : ', escolha a etapa'} e use o botão <b>Download Build File</b> da página original: ele exporta a variante selecionada.</p>`}
       </div>
       <a class="bd-btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir árvore no Mobalytics ↗</a>
-      ${B.arvore ? `<iframe class="bd-arvore-mapa" src="${esc(B.arvore)}?embed=1&amp;variante=${n}" title="Árvore interativa: ${esc(variante || titulo)}" loading="lazy"></iframe>` : ''}
+      ${B.arvore ? `<iframe class="bd-arvore-mapa" src="${esc(B.arvore)}?embed=1&amp;visao=build&amp;variante=${n}" title="Árvore interativa: ${esc(variante || titulo)}" loading="lazy"></iframe>` : ''}
     </div>`;
   // o iframe é da mesma origem: a altura acompanha o conteúdo, sem barra de rolagem dupla
   raiz.addEventListener('load', ev => {
@@ -122,11 +131,11 @@
   }, true);
   const checklistMapas = () => `
     <div class="bd-check-bloco">
-      <h4>Checklist de entrada nos mapas</h4>
+      <h4>${esc(B.tituloEntrada || 'Checklist de entrada nos mapas')}</h4>
       <ul class="bd-check">${B.entradaMapas.map(([id, t]) => `
         <li><label><input type="checkbox" data-mapa="${esc(id)}"${est.mapa[id] ? ' checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}
       </ul>
-      <p class="bd-nota">A mesma lista aparece na Campanha (Nível 60+) e no Endgame (Early): marcar num lugar marca no outro.</p>
+      <p class="bd-nota">A mesma lista aparece na Campanha (${esc(B.etapas[B.etapas.length - 1].titulo)}) e no Endgame (${esc(B.variantes[0].nome)}): marcar num lugar marca no outro.</p>
     </div>`;
 
   // Totais das recompensas: só o que a tabela lista, sem somar resistências nem defesas automaticamente.
@@ -204,7 +213,7 @@
     const gemas = B.configs[e.config];
     area('campanha').innerHTML = `
       <div class="bd-area-cab">
-        <span class="kicker">Área 01</span>
+        <span class="kicker">Área ${numArea('campanha')}</span>
         <h2>Campanha</h2>
       </div>
       <div class="bd-nivel">
@@ -232,8 +241,8 @@
 
         <h4 class="bd-sub-t">Rotações</h4>
         <div class="bd-rots">
-          ${rotacao('Limpeza', e.limpeza, 'limpeza')}
-          ${rotacao('Chefe', e.chefe, 'chefe')}
+          ${e.limpeza ? rotacao('Limpeza', e.limpeza, 'limpeza') : ''}
+          ${e.chefe ? rotacao('Chefe', e.chefe, 'chefe') : ''}
         </div>
         ${e.notaRotacao ? `<p class="bd-nota">${esc(e.notaRotacao)}</p>` : ''}
 
@@ -244,7 +253,7 @@
         ${e.mapas ? `
           ${checklistMapas()}
           ${resumoRec()}
-          <button type="button" class="bd-btn bd-continuar" data-ir-endgame="early">Continuar para Endgame — Early →</button>` : ''}
+          <button type="button" class="bd-btn bd-continuar" data-ir-endgame="${esc(B.variantes[0].id)}">Continuar para Endgame — ${esc(B.variantes[0].nome)} →</button>` : ''}
       </article>
 
       <section class="bd-bloco" aria-labelledby="bd-marcos-t">
@@ -253,14 +262,14 @@
         <ol class="bd-marcos">${B.marcos.map(([n, tipo, t]) => `
           <li class="${n <= est.nivel ? 'passou' : ''}"><button type="button" data-ir-nivel="${n}" aria-label="Ir para o nível ${n}">Nv ${n}</button><span class="bd-tipo" data-tipo="${tipo}">${TIPO[tipo]}</span><span>${esc(t)}</span></li>`).join('')}
         </ol>
-        <p class="bd-nota">${esc(B.notaMarcos)}</p>
+        ${B.notaMarcos ? `<p class="bd-nota">${esc(B.notaMarcos)}</p>` : ''}
       </section>
 
-      <section class="bd-bloco" aria-labelledby="bd-moedas-t">
+      ${B.moedas ? `<section class="bd-bloco" aria-labelledby="bd-moedas-t">
         <h3 id="bd-moedas-t">Moedas e qualidade na campanha</h3>
         <ul class="bd-fila">${B.moedas.map(([o, fila]) => `<li><b>${esc(o)}</b><span>${fila.map(esc).join(' <i>→</i> ')}</span></li>`).join('')}</ul>
-        <p class="bd-nota">${esc(B.notaMoedas)}</p>
-      </section>
+        ${B.notaMoedas ? `<p class="bd-nota">${esc(B.notaMoedas)}</p>` : ''}
+      </section>` : ''}
 
       <section class="bd-bloco" aria-labelledby="bd-equip-t">
         <h3 id="bd-equip-t">Equipamento de campanha</h3>
@@ -274,8 +283,10 @@
             <button type="button" class="bd-btn" data-copiar="${i}">Copiar busca</button>
           </div>`).join('')}
         </div>
-        <p><a class="bd-btn bd-btn-claro" href="${esc(B.links.leveling)}" target="_blank" rel="noopener">Abrir filtro de itens ↗</a> <small class="bd-nota">O filtro fica na página original do guia de leveling.</small></p>
-        <h4 class="bd-sub-t">Como investir no arco</h4>
+        <p>${B.filtro
+          ? `<a class="bd-btn bd-btn-claro" href="${esc(B.filtro[1])}" target="_blank" rel="noopener">${esc(B.filtro[0])} ↗</a> <small class="bd-nota">Abre no site oficial do Path of Exile, onde dá para seguir o filtro.</small>`
+          : `<a class="bd-btn bd-btn-claro" href="${esc(B.links.leveling)}" target="_blank" rel="noopener">Abrir filtro de itens ↗</a> <small class="bd-nota">O filtro fica na página original do guia de leveling.</small>`}</p>
+        <h4 class="bd-sub-t">${esc(B.tituloInvestir || 'Como investir no arco')}</h4>
         <p>${esc(B.investirArco)}</p>
       </section>
 
@@ -290,16 +301,16 @@
     const base = v.base && B.variantes.find(x => x.id === v.base);
     area('endgame').innerHTML = `
       <div class="bd-area-cab">
-        <span class="kicker">Área 02</span>
+        <span class="kicker">Área ${numArea('endgame')}</span>
         <h2>Endgame</h2>
       </div>
       <section class="bd-bloco" aria-labelledby="bd-quando-t">
         <h3 id="bd-quando-t">Quando mudar de configuração</h3>
         ${tabela(['Variante', 'Quando usar', 'O que muda'], B.variantes.map(x => [x.nome, x.quando, x.muda]))}
-        <p class="bd-nota">${esc(B.notaVariantes)}</p>
+        ${B.notaVariantes ? `<p class="bd-nota">${esc(B.notaVariantes)}</p>` : ''}
       </section>
 
-      <div class="bd-variantes" role="group" aria-label="Variantes">
+      <div class="bd-variantes" role="group" aria-label="Variantes"${B.variantes.length < 2 ? ' hidden' : ''}>
         ${B.variantes.map(x => `<button type="button" data-variante="${x.id}" aria-pressed="${x.id === v.id}">${esc(x.nome)}</button>`).join('')}
       </div>
 
@@ -325,7 +336,7 @@
           ${rotacao('Mapas', B.rotacaoMapas, 'limpeza')}
           ${rotacao('Chefes', B.rotacaoChefe, 'chefe')}
         </div>
-        <p class="bd-nota">${esc(B.notaChefe)}</p>
+        ${B.notaChefe ? `<p class="bd-nota">${esc(B.notaChefe)}</p>` : ''}
       </section>
 
       <section class="bd-bloco" aria-labelledby="bd-prio-t">
@@ -336,12 +347,49 @@
       <section class="bd-bloco" aria-labelledby="bd-eqe-t">
         <h3 id="bd-eqe-t">Equipamento de endgame</h3>
         ${tabela(['Slot ou objetivo', 'Prioridade'], B.equipEndgame)}
-        <h4 class="bd-sub-t">Mana</h4>
-        <p>${esc(B.mana)}</p>
-        <div class="bd-condicional"><span class="rotulo">Opção condicional</span><p>${esc(B.manaCondicional)}</p></div>
+        ${B.mana ? `<h4 class="bd-sub-t">Mana</h4>
+        <p>${esc(B.mana)}</p>` : ''}
+        ${B.manaCondicional ? `<div class="bd-condicional"><span class="rotulo">Opção condicional</span><p>${esc(B.manaCondicional)}</p></div>` : ''}
       </section>
 
+      ${B.diagnostico ? `<section class="bd-bloco" aria-labelledby="bd-diag-t">
+        <h3 id="bd-diag-t">Diagnóstico rápido</h3>
+        ${tabela(['Sintoma', 'O que conferir'], B.diagnostico)}
+      </section>` : ''}
+
       ${resumoRec()}`;
+  }
+
+  // ---------- Árvore ----------
+  // Um mapa grande com todas as variantes do arquivo (etapas da campanha e depois endgame) e o atalho para a ascendência.
+  const OPC_ARV = [...B.etapas.map(e => `Campanha · ${e.titulo}`), ...B.variantes.map(v => `Endgame · ${v.nome}`)];
+  function desenharArvore() {
+    if (est.arv == null || !OPC_ARV[est.arv]) est.arv = B.etapas.findIndex(x => x.id === est.etapa);
+    const url = est.arv < B.etapas.length ? B.links.leveling : B.links.endgame;
+    area('arvore').innerHTML = `
+      <div class="bd-area-cab">
+        <span class="kicker">Área ${numArea('arvore')}</span>
+        <h2>Árvore de passivas</h2>
+      </div>
+      <p>Mapa interativo com as alocações de Fubgun sobre a árvore oficial da GGG. Arraste, use o zoom e toque num nó para ver o que ele faz. A numeração segue a ordem sugerida; o seletor de pontos separa o Set 1 do Set 2.</p>
+      <div class="bd-etapas" role="group" aria-label="Qual árvore mostrar">
+        ${OPC_ARV.map((t, i) => `<button type="button" data-arv="${i}" aria-pressed="${i === est.arv}">${esc(t.replace('Campanha · Níveis ', '').replace('Campanha · Nível ', '').replace('Endgame · ', 'Endgame: '))}</button>`).join('')}
+      </div>
+      <div class="bd-variantes" role="group" aria-label="Mapa">
+        <button type="button" data-arv-asc="0" aria-pressed="${!est.arvAsc}">Passivas</button>
+        <button type="button" data-arv-asc="1" aria-pressed="${!!est.arvAsc}">Ascendência ${esc(B.ascendencia)}</button>
+      </div>
+      <div class="bd-arvore tem-mapa">
+        <div><h4>${esc(OPC_ARV[est.arv])}${est.arvAsc ? ' · ascendência' : ''}</h4>
+        <p>Para importar no planner, use o <b>Download Build File</b> da página original.</p></div>
+        <a class="bd-btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir árvore no Mobalytics ↗</a>
+        <iframe class="bd-arvore-mapa" src="${esc(B.arvore)}?embed=1&amp;visao=build&amp;variante=${est.arv}${est.arvAsc ? '&amp;aba=ascendencia' : ''}" title="Árvore interativa: ${esc(OPC_ARV[est.arv])}"></iframe>
+      </div>
+      ${B.ascensao ? `<section class="bd-bloco" aria-labelledby="bd-asc-t">
+        <h3 id="bd-asc-t">Ascendência · ${esc(B.ascendencia)}</h3>
+        ${tabela(['Ordem', 'Campanha e transição para mapas'], B.ascensao)}
+        ${B.notaAscensao ? `<p class="bd-nota">${esc(B.notaAscensao)}</p>` : ''}
+      </section>` : ''}`;
   }
 
   // ---------- Recompensas ----------
@@ -355,7 +403,7 @@
     }
     area('recompensas').innerHTML = `
       <div class="bd-area-cab">
-        <span class="kicker">Área 03</span>
+        <span class="kicker">Área ${numArea('recompensas')}</span>
         <h2>Recompensas da campanha</h2>
       </div>
       <div class="bd-totais" aria-live="polite">
@@ -363,8 +411,9 @@
         <div><b data-tot="sp">${t.sp}</b><small>de ${t.spTot}</small><span>Spirit</span></div>
         <div><b data-tot="feitos">${t.feitos}</b><small>de ${t.total}</small><span>recompensas marcadas</span></div>
       </div>
-      <p class="bd-nota">“+2 pontos” são dois pontos passivos de conjunto de armas. A lista original mostra bônus de teste e de missão em linhas separadas, e os nomes foram mantidos. Resistências e defesas não são somadas aqui: confira as escolhas no jogo.</p>
-      <div class="bd-condicional"><span class="rotulo">Atenção</span><p>${esc(B.notaInterludio)} <a href="${esc(B.fonteInterludio[1])}" target="_blank" rel="noopener">${esc(B.fonteInterludio[0])} ↗</a></p></div>
+      <p class="bd-nota">${esc(B.notaRecompensas || '“+2 pontos” são dois pontos passivos de conjunto de armas. A lista original mostra bônus de teste e de missão em linhas separadas, e os nomes foram mantidos. Resistências e defesas não são somadas aqui: confira as escolhas no jogo.')}</p>
+      ${B.notaInterludio ? `<div class="bd-condicional"><span class="rotulo">Atenção</span><p>${esc(B.notaInterludio)} <a href="${esc(B.fonteInterludio[1])}" target="_blank" rel="noopener">${esc(B.fonteInterludio[0])} ↗</a></p></div>` : ''}
+      ${B.avisoRecompensas ? `<div class="bd-condicional"><span class="rotulo">Atenção</span><p>${esc(B.avisoRecompensas[0])} <a href="${esc(B.avisoRecompensas[2])}" target="_blank" rel="noopener">${esc(B.avisoRecompensas[1])} ↗</a></p></div>` : ''}
       ${grupos.map(g => `
         <h3 class="bd-sub-t">${esc(g.nome)}</h3>
         <ul class="bd-check bd-rec">${g.itens.map(([id, , onde, rec]) => `
@@ -377,7 +426,7 @@
   function desenharCrafting() {
     area('crafting').innerHTML = `
       <div class="bd-area-cab">
-        <span class="kicker">Área 04</span>
+        <span class="kicker">Área ${numArea('crafting')}</span>
         <h2>Crafting de endgame</h2>
       </div>
       <p class="bd-nota">Os nomes das moedas ficam em inglês, como no jogo. Confira cada nome no cliente e na <a href="${esc(B.links.endgame)}" target="_blank" rel="noopener">seção de crafting do guia original ↗</a> antes de gastar.</p>
@@ -397,13 +446,15 @@
   }
 
   // ---------- navegação ----------
-  const DESENHA = { campanha: desenharCampanha, endgame: desenharEndgame, recompensas: desenharRecompensas, crafting: desenharCrafting };
+  const DESENHA = { campanha: desenharCampanha, endgame: desenharEndgame, arvore: desenharArvore, recompensas: desenharRecompensas, crafting: desenharCrafting };
   function subNav() {
     const sub = document.getElementById('bd-sub');
     if (est.area === 'campanha') {
       sub.innerHTML = `<label for="bd-sub-sel">Etapa</label><select id="bd-sub-sel" data-sub="etapa">${B.etapas.map(e => `<option value="${e.id}"${e.id === est.etapa ? ' selected' : ''}>${esc(e.titulo)} · ${esc(e.sub)}</option>`).join('')}</select>`;
     } else if (est.area === 'endgame') {
       sub.innerHTML = `<label for="bd-sub-sel">Variante</label><select id="bd-sub-sel" data-sub="variante">${B.variantes.map(v => `<option value="${v.id}"${v.id === est.variante ? ' selected' : ''}>${esc(v.nome)}</option>`).join('')}</select>`;
+    } else if (est.area === 'arvore') {
+      sub.innerHTML = `<label for="bd-sub-sel">Árvore</label><select id="bd-sub-sel" data-sub="arv">${OPC_ARV.map((t, i) => `<option value="${i}"${i === est.arv ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
     } else if (est.area === 'crafting') {
       sub.innerHTML = `<label for="bd-sub-sel">Receita</label><select id="bd-sub-sel" data-sub="craft"><option value="">Escolha…</option>${B.crafting.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>`;
     } else {
@@ -459,6 +510,8 @@
     if (t.dataset.etapa) { est.etapa = t.dataset.etapa; gravar(); desenharCampanha(); subNav(); document.querySelector(`[data-etapa="${t.dataset.etapa}"]`).focus(); return; }
     if (t.dataset.variante) { est.variante = t.dataset.variante; gravar(); desenharEndgame(); subNav(); document.querySelector(`[data-variante="${t.dataset.variante}"]`).focus(); return; }
     if (t.dataset.irEndgame) { est.variante = t.dataset.irEndgame; mostrar('endgame', true); rolarAoTopo(); return; }
+    if (t.dataset.arv) { est.arv = Number(t.dataset.arv); gravar(); desenharArvore(); subNav(); document.querySelector(`[data-arv="${t.dataset.arv}"]`).focus(); return; }
+    if (t.dataset.arvAsc) { est.arvAsc = t.dataset.arvAsc === '1'; gravar(); desenharArvore(); document.querySelector(`[data-arv-asc="${t.dataset.arvAsc}"]`).focus(); return; }
     if (t.dataset.copiar) copiar(B.buscas[Number(t.dataset.copiar)][1]);
   });
   // setas do teclado entre as abas (padrão de tablist)
@@ -484,6 +537,7 @@
       gravar(); document.querySelectorAll(`[data-mapa="${t.dataset.mapa}"]`).forEach(x => { x.checked = t.checked; }); return;
     }
     if (t.dataset.sub === 'etapa') { est.etapa = t.value; gravar(); desenharCampanha(); rolarAoTopo(); return; }
+    if (t.dataset.sub === 'arv') { est.arv = Number(t.value); gravar(); desenharArvore(); rolarAoTopo(); return; }
     if (t.dataset.sub === 'variante') { est.variante = t.value; gravar(); desenharEndgame(); rolarAoTopo(); return; }
     if (t.dataset.sub === 'craft' && t.value) {
       const d = document.getElementById('craft-' + t.value);

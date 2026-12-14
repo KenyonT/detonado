@@ -62,7 +62,7 @@
 .bd-agora h3 { margin: 0 0 8px; font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; font-size: 24px; color: var(--amarelo); }
 .bd-agora h3 small { font-family: var(--fonte-mono); font-size: 12px; color: var(--papel); text-transform: none; margin-left: 6px; }
 .bd-agora ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.bd-agora li { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: baseline; font-size: 15px; }
+.bd-agora li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px; align-items: baseline; font-size: 15px; }
 .bd-agora li b { font-family: var(--fonte-mono); }
 .bd-agora li.ja { color: var(--amarelo); }
 .bd-tipo { font: 700 11px var(--fonte-mono); text-transform: uppercase; letter-spacing: .06em; padding: 2px 6px; border: 2px solid currentColor; white-space: nowrap; }
@@ -186,7 +186,7 @@
   .bd-abertura { grid-template-columns: 1fr; }
   .bd-corpo { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 0; }
   .bd-nav { top: var(--topo-h, 52px); z-index: 15; margin: 0 calc(-1 * clamp(12px, 3vw, 32px)); padding: 8px clamp(12px, 3vw, 32px); background: var(--papel); border-bottom: 3px solid var(--tinta); gap: 8px; }
-  .bd-abas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .bd-abas { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
   .bd-abas [role="tab"] { text-align: center; font-size: 11px; padding: 8px 2px; box-shadow: none; min-height: 44px; }
   .bd-abas [role="tab"] b { display: none; }
   .bd-sub { grid-template-columns: auto 1fr; align-items: center; gap: 8px; }
