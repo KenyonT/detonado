@@ -123,7 +123,20 @@
         <polygon points="146,90 192,172 100,172"/>
       </g>
     </svg>`;
-  const arte = (j, cor) => (j.arte === 'triforce' ? triforce : d20)(cor);
+  // ---------- arte: gema lapidada, para Path of Exile ----------
+  const gema = (cor = '#d9a441', tinta = '#141210') => `
+    <svg viewBox="0 0 200 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="${tinta}" stroke-width="5" stroke-linejoin="round">
+        <polygon points="56,22 144,22 188,74 100,190 12,74" fill="${cor}"/>
+        <polygon points="56,22 80,74 12,74" fill="#fff"/>
+        <polygon points="80,74 120,74 100,190" fill="#fff" fill-opacity=".55"/>
+        <polyline points="12,74 188,74" fill="none"/>
+        <polyline points="56,22 80,74 100,22 120,74 144,22" fill="none"/>
+        <polyline points="80,74 100,190 120,74" fill="none"/>
+      </g>
+    </svg>`;
+  const ARTES = { triforce, gema };
+  const arte = (j, cor) => (ARTES[j.arte] || d20)(cor);
   // Como chamar o que se conta: troféus num guia de platina, itens num guia de 100%.
   const unidade = j => (j.tipo === '100' ? 'itens' : 'troféus');
 
@@ -196,5 +209,5 @@
   if (document.readyState === 'complete') setTimeout(conferirVersao, 0);
   else addEventListener('load', () => setTimeout(conferirVersao, 0));
 
-  window.Detonado = { progresso, esc, d20, triforce, arte, unidade, itens100, aviso, cabecalho, rodape };
+  window.Detonado = { progresso, esc, d20, triforce, gema, arte, unidade, itens100, aviso, cabecalho, rodape };
 })();
