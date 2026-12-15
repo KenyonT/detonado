@@ -123,60 +123,7 @@
         <polygon points="146,90 192,172 100,172"/>
       </g>
     </svg>`;
-  // ---------- arte: gema lapidada, para Path of Exile ----------
-  const gema = (cor = '#d9a441', tinta = '#141210') => `
-    <svg viewBox="0 0 200 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <g stroke="${tinta}" stroke-width="5" stroke-linejoin="round">
-        <polygon points="56,22 144,22 188,74 100,190 12,74" fill="${cor}"/>
-        <polygon points="56,22 80,74 12,74" fill="#fff"/>
-        <polygon points="80,74 120,74 100,190" fill="#fff" fill-opacity=".55"/>
-        <polyline points="12,74 188,74" fill="none"/>
-        <polyline points="56,22 80,74 100,22 120,74 144,22" fill="none"/>
-        <polyline points="80,74 100,190 120,74" fill="none"/>
-      </g>
-    </svg>`;
-  // ---------- arte: olho de Deadeye, para builds de gelo de arqueiro (Ice Shot Deadeye) ----------
-  // No desenho do símbolo da ascendência: olho amendoado, íris em anel duplo e um retículo de mira que atravessa tudo.
-  // No centro da mira, no lugar do ponto, um floco de gelo.
-  // A margem à direita do viewBox evita que a capa (que deixa a arte vazar pela borda) corte o canto do olho.
-  const olho = (cor = '#7fd6ff', tinta = '#141210') => {
-    const braco = '<path d="M100,100 V84 M100,91 L94,86 M100,91 L106,86"/>';
-    const floco = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 100)">${braco}</g>`).join('');
-    const cruz = 'M100,0 V78 M100,122 V200 M22,100 H78 M122,100 H178';
-    return `
-    <svg viewBox="-4 0 240 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <path d="M4,100 Q100,8 196,100 Q100,192 4,100 Z" fill="#eefaff" stroke="${tinta}" stroke-width="7" stroke-linejoin="round"/>
-      <circle cx="100" cy="100" r="44" fill="${cor}" stroke="${tinta}" stroke-width="7"/>
-      <path d="M118,62 A40,40 0 0 1 118,138" fill="none" stroke="${tinta}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M78,68 A36,36 0 0 0 80,134" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-opacity=".8"/>
-      <path d="${cruz}" stroke="${tinta}" stroke-width="9" stroke-linecap="round"/>
-      <path d="${cruz}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="100" cy="100" r="22" fill="${tinta}" stroke="#fff" stroke-width="3"/>
-      <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${floco}</g>
-    </svg>`;
-  };
-  // ---------- arte: armadilha de gelo, para builds de traps (Shadow Infiltrator) ----------
-  // Disco de armadilha com dentes de aço em volta, anel de rebites e um floco de gelo no miolo (Freezing Trap).
-  const armadilha = (cor = '#b8f0e0', tinta = '#141210') => {
-    const dente = '<polygon points="88,32 100,4 112,32"/>';
-    const dentes = Array.from({ length: 10 }, (_, i) => `<g transform="rotate(${i * 36} 100 100)">${dente}</g>`).join('');
-    const rebites = Array.from({ length: 10 }, (_, i) => `<circle cx="100" cy="42" r="4" transform="rotate(${18 + i * 36} 100 100)"/>`).join('');
-    const braco = '<path d="M100,100 V66 M100,84 L88,74 M100,84 L112,74 M100,72 L92,65 M100,72 L108,65"/>';
-    const floco = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 100)">${braco}</g>`).join('');
-    return `
-    <svg viewBox="-4 0 240 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <g fill="#e4e8ea" stroke="${tinta}" stroke-width="5" stroke-linejoin="round">${dentes}</g>
-      <circle cx="100" cy="100" r="70" fill="${cor}" stroke="${tinta}" stroke-width="6"/>
-      <g fill="${tinta}">${rebites}</g>
-      <circle cx="100" cy="100" r="48" fill="${tinta}"/>
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <g stroke="#fff" stroke-width="5">${floco}</g>
-      </g>
-      <circle cx="100" cy="100" r="7" fill="${cor}" stroke="#fff" stroke-width="3"/>
-    </svg>`;
-  };
-  const ARTES = { triforce, gema, olho, armadilha };
-  const arte = (j, cor) => (ARTES[j.arte] || d20)(cor);
+  const arte = (j, cor) => (j.arte === 'triforce' ? triforce : d20)(cor);
   // Como chamar o que se conta: troféus num guia de platina, itens num guia de 100%.
   const unidade = j => (j.tipo === '100' ? 'itens' : 'troféus');
 
@@ -194,7 +141,7 @@
     topo.className = 'topo';
     topo.innerHTML = `
       <a class="marca" href="./" aria-label="Detonado, página inicial"><b>DETONA</b><i>DO</i></a>
-      <nav aria-label="Seções"><a href="./#edicoes">Edições</a><a href="jogos.html" class="nav-jogos">Jogos</a><a href="revista.html" class="nav-revista">Revista</a><a href="fitas.html" class="nav-fitas">Fitas</a><a href="builds.html" class="nav-builds">Builds</a><a href="secoes.html" class="nav-secoes">Seções</a><a href="./#estante">Minha estante</a><a href="./#manifesto">Sobre</a></nav>
+      <nav aria-label="Seções"><a href="./#edicoes">Edições</a><a href="jogos.html" class="nav-jogos">Jogos</a><a href="revista.html" class="nav-revista">Revista</a><a href="fitas.html" class="nav-fitas">Fitas</a><a href="secoes.html" class="nav-secoes">Seções</a><a href="./#estante">Minha estante</a><a href="./#manifesto">Sobre</a></nav>
       <span class="espaco"></span>
       <button class="conta-btn" type="button" data-status="local"><span class="bolinha"></span><span class="txt">Entrar</span></button>`;
     document.body.prepend(topo);
@@ -249,5 +196,5 @@
   if (document.readyState === 'complete') setTimeout(conferirVersao, 0);
   else addEventListener('load', () => setTimeout(conferirVersao, 0));
 
-  window.Detonado = { progresso, esc, d20, triforce, gema, olho, armadilha, arte, unidade, itens100, aviso, cabecalho, rodape };
+  window.Detonado = { progresso, esc, d20, triforce, arte, unidade, itens100, aviso, cabecalho, rodape };
 })();

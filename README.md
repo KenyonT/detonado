@@ -17,8 +17,6 @@ detonado/
 ├── <slug>.html             # página de compartilhamento de cada edição (gerada; manda para o guia)
 ├── fitas.html              # fitas de vídeo: coleções com vídeo (fitas.html?fita=<id>)
 ├── secoes.html             # Seções: Dicas & Macetes, Cartas dos leitores, Detonador do mês
-├── builds.html             # Builds: sem ?build é a banca (cada build é uma revista, capa de js/capa.js); builds.html?build=<slug> abre a build
-├── arvores/                # mapas interativos da árvore de passivas de cada build (abertos dentro de builds.html com ?embed=1)
 ├── css/revista.css         # todo o visual
 ├── js/
 │   ├── comum.js            # progresso no localStorage, cabeçalho, rodapé, D20, avisos
@@ -65,16 +63,6 @@ Os scripts e o CSS são carregados com `?v=` no endereço. Ao mudar um arquivo, 
 7. Gere a prévia de link da edição (veja "Prévia de link" abaixo).
 8. Opcional: builds do grupo num arquivo à parte (`<slug>-builds.js`, carregado só em `guia.html`, depois do guia). Ele preenche `builds` e `buildsIntro`, e a página ganha a parte "Builds do grupo", com uma aba por personagem. Os IDs `b-<personagem>-<nível>` e `b-<personagem>-i<n>` também são progresso salvo.
 9. Jogo sem troféus (guia de 100%): use `tipo: '100'` e siga `zelda-ocarina-of-time.js`. Em vez de troféus, o arquivo traz `objetivos` (grupos com `itens: [id, texto, capítulo]`), `cuidados` (o lugar dos perdíveis) e um `cap` em cada capítulo do roteiro. Os itens aparecem no checklist de 100% e também dentro do capítulo do roteiro indicado, com o mesmo check. Grupos com `extra: true` aparecem no guia, mas ficam fora da porcentagem. `antes` e `fontesNota` trocam os textos de abertura do roteiro e das fontes, e `arte: 'triforce'` troca o D20 da capa.
-
-## Adicionar uma build
-
-1. Crie `js/builds/<slug>.js` seguindo `fubgun-ice-shot-deadeye.js` e carregue em `builds.html`, antes de `builds.js`.
-2. As configurações de gemas ficam em `CONFIGS`, uma vez só; as etapas apontam para elas por `config`. No endgame, a primeira variante tem a lista completa e as outras são derivadas por mudanças (`MUDA`), mas a página sempre mostra a lista inteira.
-3. `marcos` alimentam o "O que fazer agora" de cada etapa (tipo `gema`, `arma`, `frasco` ou `fim`).
-4. Os IDs de `recompensas` e `entradaMapas` são a chave dos checks salvos no navegador. Não mude um ID publicado.
-5. Árvore: com `arvore: 'arvores/<slug>.html'` (mapa interativo, variantes na ordem etapas da campanha → variantes de endgame), cada etapa ganha o mapa embutido e a build ganha a aba Árvore. `ascensao` (ordem dos notáveis) aparece nessa aba. Sem o mapa, fica só o botão para abrir no site original.
-6. Partes opcionais: `moedas`, `mana`/`manaCondicional`, `diagnostico`, `filtro` (link do filtro de itens), `tituloEntrada`/`tituloInvestir`, `notaRecompensas`/`avisoRecompensas`, `rota` (checklist por área numa etapa), `atlas` (entrada nos mapas, na última etapa e no Endgame), `atalho` numa etapa (botão para outra etapa). Recompensa com escolha leva um 7º campo `{ opcoes: [...], dica? }`: começa sem seleção e fica salva. Em `arvore` pode ir `?v=N` para furar o cache quando o mapa mudar. Sem `crafting`, a aba Crafting não aparece. `arte` escolhe o desenho da capa na banca (`gema`, `olho`, `armadilha`).
-7. Build de versão recente ganha `recente` (texto do aviso) e o selo "Acesso antecipado · pode conter erros".
 
 ## Prévia de link
 

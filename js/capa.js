@@ -3,31 +3,13 @@
   // Conta só o grupo principal (com a platina): troféus extras de DLC/atualização ficam de fora.
   const naPlatina = j => (j.tipo === '100' ? window.Detonado.itens100(j).length : j.trofeus.filter(x => !(j.extras && j.extras[x.id])).length);
   const { progresso, esc, arte, unidade, cabecalho, rodape } = window.Detonado;
-  // Outra página (Builds) pode usar a mesma banca: ela monta o HTML da capa e deixa em window.DETONADO_CAPA
-  // a lista de revistas já no formato abaixo. Sem isso, a banca é a das edições de guia.
-  const CFG = window.DETONADO_CAPA;
-  if (!document.getElementById('capa-destaque')) return;
-  if (!CFG) { cabecalho(); rodape(); }
+  cabecalho();
+  rodape();
 
+  const jogos = Object.values(window.DETONADO_JOGOS || {}).sort((a, b) => b.edicao - a.edicao);
   const link = j => `guia.html?jogo=${encodeURIComponent(j.slug)}`;
   const tipoTxt = j => (j.tipo === 'platina' ? 'Guia de platina' : 'Guia de 100%');
   const mes = new Date().toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '').toUpperCase();
-  // cada revista da banca: o que vai na capa, no miolo ("Nesta edição") e no sumário
-  const doGuia = d => ({
-    d, edicao: d.edicao, titulo: d.titulo, tituloCurto: d.tituloCurto, cores: d.cores, chamada: d.chamada, recente: d.recente,
-    capaLinhas: d.capaLinhas, href: link(d), plataforma: d.plataforma, arte: arte(d, d.cores.b),
-    faixa: `${tipoTxt(d)} · do começo ao fim`,
-    selo: d.tipo === 'platina' ? 'Platina<br>passo a<br>passo' : '100%<br>completo',
-    barras: `${naPlatina(d)} ${unidade(d)}`,
-    aria: `Edição ${d.edicao}, ${tipoTxt(d)}: ${d.titulo}`,
-    sub: `${tipoTxt(d)} · ${d.plataforma} · ${naPlatina(d)} ${unidade(d)}`,
-    miolo: [
-      ...(d.roteiro || []).map(r => r.titulo),
-      ...(d.checklists || []).slice(0, 4).map(c => `Checklist: ${c.titulo}`),
-      d.tipo === 'platina' ? `Os ${naPlatina(d)} troféus, um por um` : `Os ${naPlatina(d)} itens do 100%`,
-    ],
-  });
-  const jogos = CFG ? CFG.itens : Object.values(window.DETONADO_JOGOS || {}).sort((a, b) => b.edicao - a.edicao).map(doGuia);
 
   // capa: a edição da frente e a pilha por trás. As setas trocam qual fica na frente.
   const capa = document.getElementById('capa-destaque');
@@ -35,23 +17,22 @@
   let atual = 0;
   function montarCapa() {
     const d = jogos[atual];
-    capa.href = d.href;
+    capa.href = link(d);
     capa.style.background = d.cores.a;
-    capa.setAttribute('aria-label', d.aria);
+    capa.setAttribute('aria-label', `Edição ${d.edicao}, ${tipoTxt(d)}: ${d.titulo}`);
     capa.innerHTML = `
       <div class="capa-cabeca"><span>${esc(mes)}</span><span>${esc(d.plataforma)}</span><span>R$ 0,00</span></div>
       <div class="num-ed"><small>Nº</small><b>${String(d.edicao).padStart(2, '0')}</b></div>
       <div class="logo-gigante" aria-hidden="true">DETONADO</div>
-      <div class="capa-faixa">${esc(d.faixa)}</div>
-      <div class="capa-d20">${d.arte}</div>
+      <div class="capa-faixa">${esc(tipoTxt(d))} · do começo ao fim</div>
+      <div class="capa-d20">${arte(d, d.cores.b)}</div>
       ${(d.capaLinhas || []).length ? `<ul class="capa-linhas">${d.capaLinhas.map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
-      <div class="selo">${d.selo}</div>
+      <div class="selo">${d.tipo === 'platina' ? 'Platina<br>passo a<br>passo' : '100%<br>completo'}</div>
       <div class="capa-pe">
-        ${d.recente ? '<div class="selo-forno" aria-label="Edição recente: pode conter erros"><b>Acesso antecipado</b><small>pode conter erros</small></div>' : ''}
         <h1 class="capa-titulo">${esc(d.titulo)}</h1>
         <p class="capa-chamada">${esc(d.chamada)}</p>
       </div>
-      <div class="codigo-barras"><span></span><small>${esc(d.barras)}</small></div>`;
+      <div class="codigo-barras"><span></span><small>${naPlatina(d)} ${unidade(d)}</small></div>`;
     // As outras edições aparecem por trás, na ordem em que vêm depois da da frente.
     const resto = [];
     for (let k = 1; k < Math.min(jogos.length, 3); k++) resto.push(jogos[(atual + k) % jogos.length]);
@@ -117,7 +98,11 @@
   let abrindo = false;
   const pag = n => String(n).padStart(2, '0');
   function miolo(d) {
-    const itens = d.miolo.slice(0, 7);
+    const itens = [
+      ...(d.roteiro || []).map(r => r.titulo),
+      ...(d.checklists || []).slice(0, 4).map(c => `Checklist: ${c.titulo}`),
+      d.tipo === 'platina' ? `Os ${naPlatina(d)} troféus, um por um` : `Os ${naPlatina(d)} itens do 100%`,
+    ].slice(0, 7);
     return `<div class="rev-cabeca"><b>DETONADO</b><span>Nº ${pag(d.edicao)} · ${esc(d.plataforma)}</span><span>p. 3</span></div>
       <p class="rev-kicker">Nesta edição</p>
       <h2 class="rev-titulo">${esc(d.titulo)}</h2>
@@ -195,16 +180,14 @@
   // sumário
   // Em ordem de edição, para o número da lista bater com o da edição.
   document.getElementById('sumario').innerHTML = [...jogos].reverse().map(j => `
-      <li><div><a href="${j.href}"><strong>${esc(j.titulo)}</strong></a>
-        <small>${esc(j.sub)}</small></div></li>`).join('') +
-    `<li class="em-breve"><div><strong>${CFG ? 'Próxima build' : 'Próxima edição'}</strong><small>Em produção na redação</small></div></li>`;
-
-  if (CFG) return;
+      <li><div><a href="${link(j)}"><strong>${esc(j.titulo)}</strong></a>
+        <small>${esc(tipoTxt(j))} · ${esc(j.plataforma)} · ${naPlatina(j)} ${unidade(j)}</small></div></li>`).join('') +
+    `<li class="em-breve"><div><strong>Próxima edição</strong><small>Em produção na redação</small></div></li>`;
 
   // estante
   function estante() {
     const el = document.getElementById('lista-estante');
-    el.innerHTML = jogos.map(({ d: j }) => {
+    el.innerHTML = jogos.map(j => {
       const p = progresso.percentual(j);
       const cor = p.pct === 100 ? 'var(--platina)' : j.cores.a;
       return `<a class="lombada" href="${link(j)}">
